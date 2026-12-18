@@ -1,0 +1,35 @@
+Lernatlas Bewegungsapparat – Lizenzen und Quellen
+=================================================
+
+3D-MODELLE (models/*.glb)
+  Quelle: Z-Anatomy, "Models of human anatomy"
+  https://github.com/Z-Anatomy/Models-of-human-anatomy
+  Lizenz: Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/deed.de
+  Z-Anatomy baut auf BodyParts3D auf: BodyParts3D, (c) The Database Center for Life Science,
+  Lizenz CC BY-SA 2.1 JP, https://creativecommons.org/licenses/by-sa/2.1/jp/deed.de
+
+  Die Modelle dieser App sind aus Z-Anatomy abgeleitet (Auswahl, Bereinigung, Glättung, Vereinfachung,
+  Zahlenformate verkleinert und mit meshopt gepackt; Bänder aus den Modifiern nachgebaut; Gelenkknorpel
+  erzeugt; Nerven teils aus Linien als Röhren konstruiert). Sie stehen daher ebenfalls unter CC BY-SA 4.0:
+  Wer sie weitergibt oder weiter bearbeitet, nennt Z-Anatomy und BodyParts3D, gibt die Änderungen an und
+  verwendet dieselbe Lizenz.
+
+PROGRAMM
+  three.js (https://threejs.org/), MIT-Lizenz, wird beim Öffnen von cdn.jsdelivr.net geladen.
+  Der Code der App steht unter der MIT-Lizenz.
+
+SCHRIFT
+  Literata (Google Fonts), SIL Open Font License 1.1, wird beim Öffnen von fonts.googleapis.com geladen.
+  Ohne diese Verbindung nutzt die App eine Ersatzschrift.
+
+INHALTE
+  Die Karten zeigen Stichpunkte aus einer eigenen Zusammenfassung von Unterrichtsmaterial einer
+  Physiotherapie-Ausbildung, ergänzt um Angaben mit Beleg aus DocCheck (https://flexikon.doccheck.com/)
+  und Wikipedia (https://de.wikipedia.org/); die Quelle steht an der jeweiligen Karte.
+  Die Inhalte sind ohne Gewähr und ersetzen kein Lehrbuch. Das vollständige Unterrichtsskript
+  ist nicht Teil dieser Seite.
+
+DATENSCHUTZ
+  Es gibt keine Tracker, keine Konten und keine Übertragung des Lernstands. Lernstand, Gemerktes und
+  Hinweise liegen nur im lokalen Speicher deines Browsers auf diesem Gerät.

@@ -1,0 +1,29 @@
+{
+  "name": "Lernatlas Bewegungsapparat",
+  "short_name": "Lernatlas",
+  "description": "3D-Lernatlas des Bewegungsapparats für die Physiotherapie-Ausbildung",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b232b",
+  "theme_color": "#1b232b",
+  "icons": [
+    {
+      "src": "symbol-192.png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "symbol-512.png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "symbol-maskable-512.png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}
