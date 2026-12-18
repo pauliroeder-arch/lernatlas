@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="2d9e41a">
+<meta name="version" content="203d685">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -1098,6 +1098,74 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .karte .engstellen-liste li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .karte .engstellen-liste .leise-knopf { justify-self: start; }
 /* ===== Ende QA-UI ===== */
+/* ===== P9 Mündliche Prüfung üben ===== */
+.pruefung {
+  position: absolute; z-index: 9; left: 50%; translate: -50% 0; width: min(32rem, calc(100% - 16px)); display: flex; flex-direction: column;
+  bottom: calc(var(--sicher-unten) + var(--dock-h) + 8px + var(--pruef-tastatur, 0px)); max-height: min(58svh, calc(var(--pruef-hoehe, 100svh) - 150px)); padding: 0 18px 14px; border-radius: 26px; overflow: hidden;
+  background: var(--glas-dicht-flaeche); opacity: 0; transform: translateY(28px); outline: none;
+  transition: transform var(--d-feder) var(--feder-ruhig), opacity 180ms var(--aus);
+}
+.pruefung.da { opacity: 1; transform: none; }
+.pruefung-kopf { flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.pruefung-kopf h2 { flex: 1 1 auto; margin: 0; font: 600 clamp(17px, 5vw, 20px)/1.2 var(--ui); white-space: nowrap; }
+.pruefung-kopf .schliessen { margin: 0; }
+.pruefung[data-phase="wahl"] #pruefung-beenden, .pruefung[data-phase="ende"] #pruefung-beenden { display: none; }
+.pruefung-inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 14px; align-content: start; padding: 2px 2px 4px 0; }
+.pruef-einleitung, .pruef-sub, .pruef-hinweis, .pruef-meldung { margin: 0; color: var(--leise); font-size: 14px; line-height: 1.4; }
+.pruef-gruppe { display: grid; gap: 8px; }
+.pruef-gruppe h3 { margin: 0; font: 600 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+.pruef-reihe, .pruef-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.pruef-wahl { min-height: 44px; min-width: 44px; padding: 0 16px; font-size: 15px; color: var(--leise); background: transparent; }
+.pruef-wahl[aria-pressed="true"] { color: var(--eis-tief); background: var(--eis); border-color: transparent; }
+.pruef-auswahl { min-height: 44px; width: 100%; padding: 0 12px; font: 500 15px var(--ui); color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar-2); border-radius: 14px; }
+.pruef-schalter { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.pruef-schalter input { width: 22px; height: 22px; accent-color: var(--eis); }
+.pruef-haupt { min-height: 48px; padding: 0 22px; font-size: 16px; color: var(--eis-tief); background: var(--eis); border-color: transparent; }
+.pruef-haupt:hover { background: #a9dcf8; }
+.pruef-leise { min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--text); }
+.pruef-stand { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; color: var(--leise); font-size: 13px; font-variant-numeric: tabular-nums slashed-zero; }
+.pruef-band { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: var(--haar-2); overflow: hidden; }
+.pruef-band span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--eis); transform-origin: left; transform: scaleX(var(--a, 1)); transition: transform 900ms linear; }
+.pruef-frage { margin: 0; font: 500 21px/1.35 var(--schrift); text-wrap: balance; }
+.pruef-eingabe { display: flex; gap: 8px; align-items: flex-start; }
+.pruef-antwort { flex: 1 1 auto; min-width: 0; min-height: 88px; max-height: 30svh; resize: none; padding: 12px 14px; font: 400 17px/1.4 var(--ui); color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar-2); border-radius: 16px; }
+.pruef-antwort:focus-visible, .pruef-auswahl:focus-visible, .pruef-mic:focus-visible { outline: 2px solid var(--eis); outline-offset: 2px; }
+.pruef-mic { flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+.pruef-mic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pruef-mic[aria-pressed="true"] { color: var(--eis-tief); background: var(--eis); }
+.pruef-antwort.fertig { min-height: 0; max-height: 4.6em; padding: 8px 12px; font-size: 15px; color: var(--leise); }
+.pruef-rueck { display: grid; gap: 12px; animation: licht 220ms var(--aus); }
+.pruef-rueck > .pruef-knoepfe { position: sticky; bottom: -4px; padding: 10px 0 4px; background: #182029; box-shadow: 0 -10px 12px -4px #182029; }
+.pruef-feld { display: grid; gap: 6px; }
+.pruef-feld h3 { margin: 0; font: 600 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+.pruef-zeilen { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.pruef-zeile { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.pruef-symbol { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pruef-symbol.getroffen, .pruef-symbol.sicher { color: var(--richtig, #7fd19a); }
+.pruef-symbol.vorab { color: #8fb8a0; }
+.pruef-vorab .pruef-zeile { color: #a9bdb2; font-size: 14px; }
+.pruef-symbol.luecke, .pruef-symbol.teilweise, .pruef-symbol.ueberzaehlig { color: #e8c170; }
+.pruef-symbol.nicht, .pruef-symbol.verwechslung { color: #f0907e; }
+.pruef-karte { font-size: 14px; color: var(--leise); }
+.pruef-karte summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.pruef-karte p { margin: 0 0 6px; }
+.pruef-quelle { display: inline-block; min-height: 32px; margin-right: 10px; color: var(--eis); overflow-wrap: anywhere; }
+.pruef-ki { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--glas-hell); font-size: 15px; line-height: 1.4; }
+.pruef-prozent { margin: 0; font: 600 22px/1.25 var(--ui); }
+.pruef-uebersicht { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.pruef-uzeile { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 52px; padding: 6px 14px 6px 10px; border-radius: 16px; background: var(--glas-hell); }
+.pruef-uname em { font: italic 600 15px/1.25 var(--schrift); }
+.pruef-uname small { display: block; color: var(--leise); font: 400 12.5px/1.3 var(--ui); }
+.pruef-upro { color: var(--leise); font: 500 13px var(--ui); font-variant-numeric: tabular-nums; }
+@media (min-width: 700px) and (max-width: 899.98px) { .pruefung { width: min(600px, calc(100% - 16px)); } }
+@media (min-width: 900px) and (min-height: 501px) { .pruefung { bottom: calc(var(--rand) + var(--dock-h) + 12px + var(--pruef-tastatur, 0px)); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .pruefung { top: var(--sicher-oben); bottom: var(--sq-rand); max-height: none; width: calc(100% - var(--kasten-l) - var(--kasten-r) - 20px); left: calc(var(--kasten-l) + (100% - var(--kasten-l) - var(--kasten-r)) / 2); }
+  .pruef-frage { font-size: 18px; }
+  .pruef-antwort { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .pruef-band span { transition: none; } .pruef-rueck { animation: none; } }
+/* ===== Ende P9 ===== */
 </style>
 <!-- importmap:anfang -->
 <script type="importmap">
@@ -1430,7 +1498,7 @@ function kontaktSchatten(box) {
   scheibe.name = "kontaktschatten";
   return scheibe;
 }
-var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, NAH, NAH_ISOLIERT, SVG4, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
+var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, NAH, NAH_ISOLIERT, SVG5, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
 var init_viewer = __esm({
   "app/js/viewer.js"() {
     init_isolieren();
@@ -1509,7 +1577,7 @@ var init_viewer = __esm({
     FLUGZEIT = 650;
     NAH = 0.08;
     NAH_ISOLIERT = 0.03;
-    SVG4 = "http://www.w3.org/2000/svg";
+    SVG5 = "http://www.w3.org/2000/svg";
     Viewer = class {
       #geplant = false;
       // Tempo: Pixelverhältnis in Bewegung niedrig, nach Ruhe zurück; Notbremse senkt die Obergrenze (siehe #bewegt).
@@ -2695,11 +2763,11 @@ var init_viewer = __esm({
         this.schildEbene = document.createElement("div");
         this.schildEbene.className = "schild-ebene";
         this.schildEbene.hidden = true;
-        const zeichnung = document.createElementNS(SVG4, "svg");
+        const zeichnung = document.createElementNS(SVG5, "svg");
         zeichnung.setAttribute("class", "schildlinie");
         zeichnung.setAttribute("aria-hidden", "true");
-        this.hinweisLinie = document.createElementNS(SVG4, "line");
-        this.hinweisPunkt = document.createElementNS(SVG4, "circle");
+        this.hinweisLinie = document.createElementNS(SVG5, "line");
+        this.hinweisPunkt = document.createElementNS(SVG5, "circle");
         this.hinweisPunkt.setAttribute("r", "3");
         zeichnung.append(this.hinweisLinie, this.hinweisPunkt);
         this.schild = document.createElement("div");
@@ -3172,13 +3240,13 @@ function aktionsKnopf(neu, klasse, d, text) {
   return knopf3;
 }
 function kreuz(dokument) {
-  const SVG5 = "http://www.w3.org/2000/svg";
-  const symbol = dokument.createElementNS(SVG5, "svg");
+  const SVG6 = "http://www.w3.org/2000/svg";
+  const symbol = dokument.createElementNS(SVG6, "svg");
   symbol.setAttribute("viewBox", "0 0 16 16");
   symbol.setAttribute("width", "16");
   symbol.setAttribute("height", "16");
   symbol.setAttribute("aria-hidden", "true");
-  const linie = dokument.createElementNS(SVG5, "path");
+  const linie = dokument.createElementNS(SVG6, "path");
   linie.setAttribute("d", "M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5");
   linie.setAttribute("stroke", "currentColor");
   linie.setAttribute("stroke-width", "1.8");
@@ -3704,8 +3772,8 @@ function damerau(a, b, max = Infinity) {
   return Math.min(vorher[b.length], max + 1);
 }
 function ohneVorsatz(text) {
-  const woerter = text.split(" ");
-  return woerter.length > 1 && VORSATZ.has(woerter[0]) ? woerter.slice(1).join(" ") : text;
+  const woerter2 = text.split(" ");
+  return woerter2.length > 1 && VORSATZ.has(woerter2[0]) ? woerter2.slice(1).join(" ") : text;
 }
 function baueIndex(strukturen) {
   const sichtbar = strukturen.filter((struktur) => !["teil", "punkt"].includes(struktur.typ) || struktur.anker?.length);
@@ -3725,12 +3793,12 @@ function baueIndex(strukturen) {
   });
   return { eintraege };
 }
-function bewerte(name, eingabe, woerter) {
+function bewerte(name, eingabe, woerter2) {
   if (name.text === eingabe) return 100;
   if (name.text.startsWith(eingabe)) return 80;
-  if (woerter.every((wort) => name.woerter.some((namenswort) => namenswort.startsWith(wort)))) return 60;
+  if (woerter2.every((wort) => name.woerter.some((namenswort) => namenswort.startsWith(wort)))) return 60;
   let summe = 0;
-  for (const wort of woerter) {
+  for (const wort of woerter2) {
     const erlaubt = wort.length <= 3 ? 0 : wort.length <= 6 ? 1 : 2;
     let bester = erlaubt + 1;
     for (const namenswort of name.woerter) {
@@ -3749,12 +3817,12 @@ function suche(index, eingabe, max = 6) {
   const text = ohneVorsatz(roh);
   const nervGesucht = text !== roh && NERV_VORSATZ.has(roh.split(" ")[0]);
   if (text.replaceAll(" ", "").length < 2) return [];
-  const woerter = text.split(" ");
+  const woerter2 = text.split(" ");
   const treffer = [];
   for (const eintrag of index.eintraege) {
     let bester = null;
     for (const name of eintrag.namen) {
-      const wert = bewerte(name, text, woerter);
+      const wert = bewerte(name, text, woerter2);
       if (wert <= 0) continue;
       const kandidat = { wert, sprache: SPRACHRANG[name.sprache], laenge: name.text.length };
       if (!bester || vergleiche(kandidat, bester) < 0) bester = kandidat;
@@ -3818,8 +3886,8 @@ function schluessel(struktur) {
   return `${struktur.typ}:${struktur.latein}`;
 }
 function namensform(text) {
-  const woerter = normalisiere(text).split(" ").filter((wort) => !SEITEN.has(wort));
-  return ohneVorsatz(woerter.join(" "));
+  const woerter2 = normalisiere(text).split(" ").filter((wort) => !SEITEN.has(wort));
+  return ohneVorsatz(woerter2.join(" "));
 }
 function grenze(laenge) {
   return laenge <= 8 ? 1 : 2;
@@ -3874,11 +3942,11 @@ function pruefeName(antwort, key, namen) {
   return welcherName(antwort, namen) === key;
 }
 function genannteNerven(text) {
-  const woerter = normalisiere(text).split(" ").map((wort) => wort === "peroneus" || wort === "peronaeus" ? "fibularis" : wort === "posteriores" ? "dorsales" : wort === "pl" ? "plexus" : wort).filter((wort) => wort && !NERV_WOERTER.has(wort));
+  const woerter2 = normalisiere(text).split(" ").map((wort) => wort === "peroneus" || wort === "peronaeus" ? "fibularis" : wort === "posteriores" ? "dorsales" : wort === "pl" ? "plexus" : wort).filter((wort) => wort && !NERV_WOERTER.has(wort));
   const nennt = (nerv) => {
     const k = nerv.split(" ").length;
-    for (let i = 0; i + k <= woerter.length; i++) {
-      if (damerau(woerter.slice(i, i + k).join(" "), nerv, grenze(nerv.length)) <= grenze(nerv.length)) return true;
+    for (let i = 0; i + k <= woerter2.length; i++) {
+      if (damerau(woerter2.slice(i, i + k).join(" "), nerv, grenze(nerv.length)) <= grenze(nerv.length)) return true;
     }
     return false;
   };
@@ -3929,8 +3997,8 @@ function pruefeMuskeln(antwort, erwartet, namen, praefix = "muskel:") {
 }
 function pruefeGebiet(antwort, erwartet, namen) {
   const ergebnis = pruefeMuskeln(antwort, erwartet, namen);
-  const noetig = Math.max(1, Math.ceil(erwartet.length / 2));
-  return { ...ergebnis, noetig, richtig: ergebnis.gefunden.length >= noetig };
+  const noetig2 = Math.max(1, Math.ceil(erwartet.length / 2));
+  return { ...ergebnis, noetig: noetig2, richtig: ergebnis.gefunden.length >= noetig2 };
 }
 
 // app/js/quiz.js
@@ -5089,14 +5157,14 @@ function vorschlag(dokument, eintrag, i) {
   return option;
 }
 function ebenenSymbol(dokument, ebene) {
-  const SVG5 = "http://www.w3.org/2000/svg";
-  const symbol = dokument.createElementNS(SVG5, "svg");
+  const SVG6 = "http://www.w3.org/2000/svg";
+  const symbol = dokument.createElementNS(SVG6, "svg");
   symbol.setAttribute("class", "ebene");
   if (ebene) symbol.setAttribute("data-ebene", ebene);
   symbol.setAttribute("viewBox", "0 0 16 16");
   symbol.setAttribute("aria-hidden", "true");
   const form = (tag, attribute) => {
-    const knoten = dokument.createElementNS(SVG5, tag);
+    const knoten = dokument.createElementNS(SVG6, tag);
     for (const [name, wert] of Object.entries(attribute)) knoten.setAttribute(name, wert);
     symbol.append(knoten);
   };
@@ -5724,9 +5792,9 @@ function ueberlappt(a, b) {
   return !x || !y || x === y || x.includes(y) || y.includes(x);
 }
 function steckt(a, voll) {
-  const woerter = normalisiere(a).split(" ").filter((w) => w.length >= 6);
+  const woerter2 = normalisiere(a).split(" ").filter((w) => w.length >= 6);
   const text = normalisiere(voll);
-  return woerter.length > 0 && woerter.every((w) => text.includes(w));
+  return woerter2.length > 0 && woerter2.every((w) => text.includes(w));
 }
 var nerven = (text) => new Set(genannteNerven(text));
 var teilt = (a, b) => [...a].some((n) => b.has(n));
@@ -7117,13 +7185,13 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, langsamNach = LANG
   };
   try {
     lokalGeht = holeSpeicher() !== null;
-    const lokal = holeLokal(LOKAL_SCHLUESSEL);
-    if (lokal) {
-      allgemeinVon = lokal.von;
-      lokal.geschafft.forEach((s) => (geschafft.add(s), ausAllgemein.geschafft.add(s)));
-      for (const [s, k] of Object.entries(lokal.karten)) karten.set(s, k), ausAllgemein.karten.set(s, k.z);
-      lokal.grab.forEach((s) => (grab.add(s), ausAllgemein.grab.add(s)));
-      heuteDaten = lokal.heute;
+    const lokal2 = holeLokal(LOKAL_SCHLUESSEL);
+    if (lokal2) {
+      allgemeinVon = lokal2.von;
+      lokal2.geschafft.forEach((s) => (geschafft.add(s), ausAllgemein.geschafft.add(s)));
+      for (const [s, k] of Object.entries(lokal2.karten)) karten.set(s, k), ausAllgemein.karten.set(s, k.z);
+      lokal2.grab.forEach((s) => (grab.add(s), ausAllgemein.grab.add(s)));
+      heuteDaten = lokal2.heute;
       ausAllgemein.heute = true;
     }
   } catch {
@@ -7192,7 +7260,7 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, langsamNach = LANG
     }
     return geaendert;
   }
-  async function lies3() {
+  async function lies4() {
     try {
       return gelesen(await dokument.get());
     } catch {
@@ -7210,7 +7278,7 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, langsamNach = LANG
       do {
         nochmal = false;
         if (stand() === bekannt && !grab.size) continue;
-        const frisch = await lies3();
+        const frisch = await lies4();
         const mitgenommen = new Set(grab);
         if (frisch && vereinige(frisch)) melden();
         const jetzt = stand();
@@ -7228,7 +7296,7 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, langsamNach = LANG
   }
   async function aktualisiere() {
     if (status !== "gespeichert" || !dokument || schreibt2) return;
-    const frisch = await lies3();
+    const frisch = await lies4();
     if (!frisch || schreibt2) return;
     if (vereinige(frisch)) {
       bekannt = standVon(frisch.geschafft, frisch.karten, frisch.heute);
@@ -7438,7 +7506,7 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
     if (!(still() || !sichtbar2)) fenster.requestAnimationFrame(() => fenster.requestAnimationFrame(() => r.style.setProperty("--a", String(ziel))));
     return r;
   }
-  function lies3() {
+  function lies4() {
     const jetzt = tagVon(fortschritt2.jetzt());
     const heute = fortschritt2.heute();
     const faellig = faelligVon(alleSchluessel, kontext.karte, jetzt);
@@ -7557,6 +7625,9 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
       faellig.append(bau("p", "", d.hatDaten ? "Nichts fällig – gut gemacht." : "Noch nichts gelernt – such dir ein Kapitel aus oder starte eine Abfrage."), b);
     }
     const teile = [oben, sr, faellig];
+    if (atlas2.pruefung) {
+      teile.push(abschnitt("Prüfung", zeile({ titel: bau("strong", "", "Mündliche Prüfung üben"), sub: "Zeigen, aufsagen, erklären – wie vor dem Prüfer", klasse: "pruefung-zeile", name: "pruefung", aktion: () => (schliesse({ fokus: false }), atlas2.pruefung.oeffne()) })));
+    }
     const weiter = weiterZeile(d.heute.zuletzt);
     if (weiter) teile.push(abschnitt("Weiter, wo du warst", weiter));
     const schwach = schwaechen(d.heute, kapitel, d.jetzt);
@@ -7642,7 +7713,7 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
   const startFaellig = () => startRunde({ schluessel: faelligVon(alleSchluessel, kontext.karte, tagVon(fortschritt2.jetzt())) }, "faellig");
   const startKapitel = (k) => startRunde({ schluessel: k.schluessel }, k.id);
   function zeichne() {
-    const d = lies3();
+    const d = lies4();
     const chipRing = zeichneChip(d);
     if (vorherErreicht === false && d.stand.erreicht && !still()) {
       chipRing.classList.add("glimmt");
@@ -7663,7 +7734,7 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
     chip.setAttribute("aria-expanded", "true");
     blatt.hidden = false;
     blatt.style.transform = "";
-    zeichneBlatt(lies3());
+    zeichneBlatt(lies4());
     void blatt.offsetWidth;
     blatt.classList.add("da");
     blatt.focus({ preventScroll: true });
@@ -7784,7 +7855,7 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
   phoneHoch?.addEventListener?.("change", ordneChips);
   fortschritt2.beiAenderung(() => {
     try {
-      const d = lies3();
+      const d = lies4();
       if (offen || chip.hidden || zeichnung !== JSON.stringify([d.faellig.length, d.stand, d.serie])) zeichne();
     } catch (fehler) {
       console.error("Heute nicht gezeichnet:", fehler);
@@ -7794,514 +7865,739 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
   fortschritt2.bereit.then(() => zeichne());
   ordneChips();
   zeichne();
-  return { oeffne, schliesse, offen: () => offen, zeichne };
+  return { oeffne, schliesse, offen: () => offen, zeichne, startRunde };
 }
 
-// app/js/orientierung.js
-var GESEHEN = "atlas.gesten.gesehen";
-var GEDREHT = "atlas.gesten.gedreht";
-var WEG = 8;
-var AUSBLENDEN = 340;
-var lies = (schluessel2) => {
-  try {
-    return localStorage.getItem(schluessel2) === "1";
-  } catch {
-    return false;
-  }
-};
-var merke = (schluessel2) => {
-  try {
-    localStorage.setItem(schluessel2, "1");
-  } catch {
-  }
-};
-function blende(element, an) {
-  clearTimeout(element.__aus);
-  if (an) {
-    if (!element.hidden && element.classList.contains("da")) return;
-    element.hidden = false;
-    void element.offsetWidth;
-    element.classList.add("da");
-  } else if (!element.hidden) {
-    element.classList.remove("da");
-    element.__aus = setTimeout(() => element.hidden = true, AUSBLENDEN);
-  }
+// app/js/bewertung.js
+var FELDER = ["name", "U", "A", "I", "funktion", "klinik"];
+function wortGrenze(laenge) {
+  return laenge <= 3 ? 0 : laenge <= 7 ? 1 : 2;
 }
-function erstelleOrientierung({ atlas: atlas2, dokument = document, fenster = window }) {
-  const hilfe = dokument.getElementById("gesten");
-  const knopf3 = dokument.getElementById("ansicht-zurueck");
-  const zeiten = { erst: 3e3, wieder: 2e4, sichtbar: 6e3 };
-  let gedreht = lies(GEDREHT);
-  let gesehen = lies(GESEHEN);
-  let planer = null;
-  let verstecker = null;
-  const zeiger = /* @__PURE__ */ new Map();
-  const imQuiz = () => Boolean(atlas2.quiz?.an());
-  const mitZeiger = fenster.matchMedia("(pointer: fine)");
-  const beschriftung = () => {
-    const text = mitZeiger.matches ? { drehen: "Ziehen", zoomen: "Mausrad", tippen: "Klicken", wegnehmen: "Doppelklick: wegnehmen" } : { drehen: "Drehen", zoomen: "Zoomen", tippen: "Antippen", wegnehmen: "Doppeltippen: wegnehmen" };
-    for (const [name, wert] of Object.entries(text)) hilfe.querySelector(`[data-geste="${name}"]`).textContent = wert;
-  };
-  function verberge() {
-    clearTimeout(verstecker);
-    blende(hilfe, false);
-  }
-  function zeige() {
-    if (imQuiz() || gedreht || !atlas2.viewer || atlas2.engstellen?.offen()) return;
-    if (atlas2.willkommen?.offen()) return;
-    beschriftung();
-    blende(hilfe, true);
-    gesehen = true;
-    merke(GESEHEN);
-    clearTimeout(verstecker);
-    verstecker = setTimeout(() => {
-      blende(hilfe, false);
-      plane();
-    }, zeiten.sichtbar);
-  }
-  function plane() {
-    clearTimeout(planer);
-    if (gedreht) return;
-    planer = setTimeout(zeige, gesehen ? zeiten.wieder : zeiten.erst);
-  }
-  function eingabe() {
-    verberge();
-    plane();
-  }
-  function hatGedreht() {
-    if (gedreht) return;
-    gedreht = true;
-    merke(GEDREHT);
-    clearTimeout(planer);
-  }
-  fenster.addEventListener("pointerdown", (ereignis) => {
-    zeiger.set(ereignis.pointerId, { x: ereignis.clientX, y: ereignis.clientY });
-    if (zeiger.size > 1 && dokument.getElementById("ansicht").contains(ereignis.target)) hatGedreht();
-    eingabe();
-  }, true);
-  fenster.addEventListener("pointermove", (ereignis) => {
-    const start2 = zeiger.get(ereignis.pointerId);
-    if (!start2) return;
-    if (!dokument.getElementById("ansicht").contains(ereignis.target)) return;
-    if (Math.hypot(ereignis.clientX - start2.x, ereignis.clientY - start2.y) >= WEG) {
-      hatGedreht();
-      eingabe();
-    }
-  }, true);
-  const ende = (ereignis) => zeiger.delete(ereignis.pointerId);
-  fenster.addEventListener("pointerup", ende, true);
-  fenster.addEventListener("pointercancel", ende, true);
-  fenster.addEventListener("wheel", (ereignis) => {
-    if (dokument.getElementById("ansicht").contains(ereignis.target)) hatGedreht();
-    eingabe();
-  }, { capture: true, passive: true });
-  fenster.addEventListener("keydown", eingabe, true);
-  function pruefeKamera() {
-    if (!atlas2.viewer) return;
-    blende(knopf3, atlas2.viewer.weichtVonStartAb());
-  }
-  knopf3.addEventListener("click", () => atlas2.viewer?.setzeAnsichtZurueck());
-  const karte = dokument.getElementById("karte");
-  function rueckeUeberKarte() {
-    const stil = fenster.getComputedStyle(karte);
-    if (karte.hidden || stil.position !== "fixed" || !karte.offsetHeight) {
-      knopf3.style.removeProperty("bottom");
-      return;
-    }
-    knopf3.style.bottom = `${(parseFloat(stil.bottom) || 0) + karte.offsetHeight + 12}px`;
-  }
-  new ResizeObserver(rueckeUeberKarte).observe(karte);
-  new MutationObserver(rueckeUeberKarte).observe(karte, { attributes: true, attributeFilter: ["hidden"] });
-  return {
-    zeiten,
-    /** Nach dem Laden der 3D-Ansicht: Zeitplan der Hilfe starten, auf Kamerabewegung achten. */
-    starte() {
-      atlas2.viewer.beiKamera(pruefeKamera);
-      pruefeKamera();
-      plane();
-    },
-    plane
-  };
-}
-
-// app/js/willkommen.js
-var GESEHEN2 = "atlas.willkommen.gesehen";
-var VERZOEGERUNG_MS = 1500;
-var lies2 = () => {
-  try {
-    return localStorage.getItem(GESEHEN2) === "1";
-  } catch {
-    return false;
-  }
+var VORSATZ2 = /* @__PURE__ */ new Set(["m", "mm", "musculus", "musculi", "n", "nn", "nervus", "nervi", "lig", "ligg", "ligamentum", "ligamenta"]);
+var FUELL = new Set("der die das des dem den ein eine einen einer eines von vom und oder bzw sowie mit ohne an am im in ins bei beim auf aus ueber unter durch zum zur zu zwischen nach vor hinter neben als auch ca etwa wohl ggf ggfs evtl teils jeweils jeweiligen ist sind wird werden dem dort dann dabei sich es sie er nur noch mehr sehr bis ab fuer gegen entlang unterhalb oberhalb ist das dc wp ein rechts links".split(" "));
+var OPTIONAL_MARKER = /* @__PURE__ */ new Set(["ggf", "ggfs", "evtl", "wohl", "teils", "selten", "manchmal", "variabel", "haeufig", "akzessorisch", "kleiner", "propriozeption", "propriozeptiv", "moeglich"]);
+var QUALIFIER = /* @__PURE__ */ new Set(["anterior", "posterior", "superior", "inferior", "medialis", "lateralis", "mediale", "laterale", "proximal", "distal", "major", "minor", "externa", "interna", "externus", "internus", "superficialis", "profundus", "dorsalis", "ventralis", "proximale", "distale", "medial", "lateral"]);
+var ABK = {
+  proc: ["processus"],
+  procc: ["processus"],
+  proz: ["processus"],
+  tub: ["tuberculum", "tuberositas", "tuber"],
+  tuberc: ["tuberculum"],
+  tuberos: ["tuberositas"],
+  tubercula: ["tuberculum"],
+  art: ["articulatio"],
+  artt: ["articulatio"],
+  for: ["foramen"],
+  fac: ["facies"],
+  lin: ["linea"],
+  mall: ["malleolus"],
+  epic: ["epicondylus"],
+  cond: ["condylus"],
+  spin: ["spina"],
+  sup: ["superior"],
+  inf: ["inferior"],
+  prof: ["profundus"],
+  superf: ["superficialis"],
+  comm: ["communis"],
+  ant: ["anterior"],
+  post: ["posterior"],
+  lat: ["lateralis"],
+  med: ["medialis", "medianus"],
+  pl: ["plexus"],
+  plex: ["plexus"],
+  r: ["ramus"],
+  rr: ["rami"],
+  ramus: ["ramus"],
+  rami: ["rami"],
+  pars: ["pars"],
+  caput: ["caput"],
+  cap: ["caput"],
+  hwk: ["halswirbel"],
+  bwk: ["brustwirbel"],
+  lwk: ["lendenwirbel"]
 };
-var merke2 = () => {
-  try {
-    localStorage.setItem(GESEHEN2, "1");
-  } catch {
-  }
+var SYNONYM = {
+  peroneus: "fibularis",
+  peronaeus: "fibularis",
+  peronealis: "fibularis",
+  peroneal: "fibularis",
+  posteriores: "dorsales",
+  ischiadicus: "ischiadicus",
+  muskel: "",
+  nerv: "",
+  band: "",
+  musculi: "",
+  sehne: "sehne"
 };
-function erstelleWillkommen({ atlas: atlas2, dokument = document, fenster = window }) {
-  const dialog = dokument.getElementById("willkommen");
-  let planer = null;
-  const offen = () => dialog.open;
-  function zeige() {
-    clearTimeout(planer);
-    if (dialog.open) return;
-    dokument.getElementById("quellen")?.close();
-    dialog.showModal();
-    merke2();
-  }
-  dialog.addEventListener("close", () => atlas2.orientierung?.plane());
-  dokument.getElementById("willkommen-zu").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (ereignis) => ereignis.target === dialog && dialog.close());
-  dokument.getElementById("willkommen-los").addEventListener("click", () => dialog.close());
-  dokument.getElementById("willkommen-suche").addEventListener("click", () => {
-    dialog.close();
-    dokument.getElementById("suche").focus();
-  });
-  dokument.getElementById("willkommen-quiz").addEventListener("click", () => {
-    dialog.close();
-    const schalter = dokument.getElementById("quiz-an");
-    if (!schalter.disabled && !schalter.checked) schalter.click();
-  });
-  return {
-    offen,
-    zeige,
-    /** Nach dem Laden der 3D-Ansicht: einmalig für Neue. */
-    planeErsten() {
-      if (fenster.__startHaken?.ohneWillkommen || lies2()) return;
-      clearTimeout(planer);
-      planer = setTimeout(() => {
-        const gestenZeigen = !dokument.getElementById("gesten").hidden;
-        if (atlas2.quiz?.an() || gestenZeigen) return;
-        zeige();
-      }, fenster.__startHaken?.willkommenNach ?? VERZOEGERUNG_MS);
-    }
-  };
+var DEKLINATION = {
+  ulnae: "ulna",
+  tibiae: "tibia",
+  fibulae: "fibula",
+  patellae: "patella",
+  scapulae: "scapula",
+  claviculae: "clavicula",
+  costae: "costa",
+  vertebrae: "vertebra",
+  radii: "radius",
+  humeri: "humerus",
+  cubiti: "cubitus"
+};
+var ZAHLWORT = { null: 0, eins: 1, ein: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12 };
+var SEG_REIHE = [
+  ...Array.from({ length: 8 }, (_, i) => `c${i + 1}`),
+  ...Array.from({ length: 12 }, (_, i) => `th${i + 1}`),
+  ...Array.from({ length: 5 }, (_, i) => `l${i + 1}`),
+  ...Array.from({ length: 5 }, (_, i) => `s${i + 1}`)
+];
+var SEG_POS = new Map(SEG_REIHE.map((seg, i) => [seg, i]));
+function segmentText(roh) {
+  let text = String(roh ?? "").toLowerCase().replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue").replaceAll("ß", "ss");
+  text = text.replace(/\b(th|c|l|s)\s*(null|eins|ein|eine|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf)\b/g, (_, buchstabe, wort) => `${buchstabe}${ZAHLWORT[wort]}`);
+  text = text.replace(/\b(th|c|l|s)(\d{1,2})\s*(?:-|–|—|bis)\s*(\d{1,2})\b/g, (_, buchstabe, a, b) => `${buchstabe}${a}-${buchstabe}${b}`);
+  return text;
 }
-
-// app/js/info.js
-function verbindeInfo({ dokument = document, meldungen: meldungen2, willkommen: willkommen2, version }) {
-  const id = (name) => dokument.getElementById(name);
-  id("version").textContent = version || "Entwicklungsstand";
-  id("willkommen-nochmal").addEventListener("click", () => willkommen2.zeige());
-  const bereich = id("rueckmeldung");
-  const status = id("rueckmeldung-status");
-  const text = id("rueckmeldung-text");
-  const daumen = [...bereich.querySelectorAll("[data-daumen]")];
-  let gewaehlt2 = null;
-  const waehle2 = (wert) => {
-    gewaehlt2 = wert;
-    for (const knopf3 of daumen) knopf3.setAttribute("aria-pressed", String(knopf3.dataset.daumen === wert));
-  };
-  for (const knopf3 of daumen) knopf3.addEventListener("click", () => waehle2(knopf3.dataset.daumen));
-  id("rueckmeldung-senden").addEventListener("click", async () => {
-    if (!gewaehlt2) {
-      status.textContent = "Wähle erst 👍 oder 👎.";
-      return;
-    }
-    const ergebnis = await meldungen2.rueckmeldung({ daumen: gewaehlt2, text: text.value });
-    if (ergebnis === "ok") {
-      status.textContent = "Danke – die Rückmeldung ist angekommen.";
-      text.value = "";
-      waehle2(null);
+function segmente(roh) {
+  const text = segmentText(roh);
+  const muster = /\b(th|c|l|s)\s?(\d{1,2})\b/g;
+  const treffer = [...text.matchAll(muster)].filter((m) => SEG_POS.has(`${m[1]}${m[2]}`));
+  const menge = /* @__PURE__ */ new Set();
+  let rest = "";
+  let ende = 0;
+  let zuletzt = null;
+  for (const m of treffer) {
+    const seg = `${m[1]}${m[2]}`;
+    const zwischen = text.slice(ende, m.index);
+    rest += zuletzt ? " " : text.slice(ende, m.index);
+    if (zuletzt && /^\s*(?:-|–|—|bis|\s)\s*$/.test(zwischen)) {
+      for (let i = SEG_POS.get(zuletzt); i <= SEG_POS.get(seg); i++) menge.add(SEG_REIHE[i]);
     } else {
-      status.textContent = "Das hat gerade nicht geklappt.";
+      if (zuletzt) rest += zwischen;
+      menge.add(seg);
     }
-  });
-  meldungen2.verfuegbar().then((ja) => {
-    bereich.hidden = !ja;
-  });
-}
-
-// app/js/start.js
-var EINFAHRT_MS = 700;
-var AUSBLENDEN_MS = 400;
-var MIN_MS = 1200;
-var REST_MS = 300;
-var GLIMMEN_MS = 300;
-var TAU_MS = 160;
-function ladeAnteil(geladen, gesamt) {
-  if (!(gesamt > 0)) return null;
-  return Math.min(1, Math.max(0, geladen / gesamt));
-}
-function naechsterStand({ p, ziel, dt, abgelaufen, fertigSeit = null, pFertig = 0, min = MIN_MS }) {
-  let grenze2 = Math.min(1, abgelaufen / min);
-  if (fertigSeit !== null) {
-    return Math.max(p, Math.min(grenze2, pFertig + fertigSeit / REST_MS * (1 - pFertig)));
+    zuletzt = seg;
+    ende = m.index + m[0].length;
   }
-  const weich = p + (ziel - p) * (1 - Math.exp(-dt / TAU_MS));
-  return Math.max(p, Math.min(weich, grenze2, ziel));
+  rest += text.slice(ende);
+  return { menge, text: rest };
 }
-function zeitplan(laengen) {
-  const summe = laengen.reduce((a, b) => a + b, 0) || 1;
-  let stand = 0;
-  return laengen.map((laenge) => {
-    const von = stand;
-    stand += laenge / summe;
-    return { von, bis: stand };
-  });
-}
-function erstelleStart(dokument, { ohneBewegung } = {}) {
-  const wurzel = dokument.documentElement;
-  const poster = dokument.getElementById("poster");
-  const fenster = dokument.defaultView;
-  const haken = fenster.__startHaken ?? {};
-  const still = () => (ohneBewegung ?? haken.ohneBewegung) || Boolean(fenster.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  const min = haken.min ?? MIN_MS;
-  let aufgeloest;
-  const beendet = new Promise((weiter2) => aufgeloest = weiter2);
-  let zustand2 = "zeichnet";
-  let modellDa = false;
-  let gezeichnet = false;
-  let ziel = null;
-  let fertigAb = null;
-  let pFertig = 0;
-  let p = 0;
-  let beginn = 0;
-  let letzte = 0;
-  let glimmen = false;
-  const striche = poster ? [...poster.querySelectorAll("[data-z]")] : [];
-  const gruppen = /* @__PURE__ */ new Map();
-  for (const el of striche) {
-    const schluessel2 = `${el.dataset.z}-${el.dataset.i}`;
-    if (!gruppen.has(schluessel2)) gruppen.set(schluessel2, []);
-    gruppen.get(schluessel2).push(el);
+function woerter(text, { fuellwoerter = true } = {}) {
+  const ausgabe = [];
+  for (let wort of normalisiere(text).split(" ")) {
+    if (!wort) continue;
+    if (SYNONYM[wort] !== void 0) wort = SYNONYM[wort];
+    if (!wort || VORSATZ2.has(wort)) continue;
+    if (fuellwoerter && FUELL.has(wort)) continue;
+    if (ABK[wort]?.length === 1) wort = ABK[wort][0];
+    if (DEKLINATION[wort]) wort = DEKLINATION[wort];
+    ausgabe.push(wort);
   }
-  const zeichnung = [...gruppen.values()].map((els) => ({ els, laenge: els[0].getTotalLength?.() ?? 0 }));
-  const plan = zeitplan(zeichnung.map((s) => s.laenge));
-  const punkt = dokument.getElementById("poster-punkt");
-  const strichGruppe = poster?.querySelector(".striche");
-  const bedienung = [...dokument.querySelectorAll(".spalte, .buehne > :not(.ansicht):not(.poster):not(.fehler)")];
-  const setze = (wert) => {
-    zustand2 = wert;
-    wurzel.dataset.start = wert;
-    const gesperrt = wert === "zeichnet" || wert === "laedt";
-    for (const el of bedienung) el.inert = gesperrt;
-  };
-  const verberge = () => {
-    if (poster) poster.hidden = true;
-  };
-  const beende = () => {
-    setze("fertig");
-    aufgeloest();
-  };
-  const raeumeStriche = () => {
-    for (const { els } of zeichnung)
-      for (const el of els) {
-        el.style.strokeDasharray = "";
-        el.style.strokeDashoffset = "";
-        el.style.visibility = "";
+  return ausgabe;
+}
+var Wortschatz = class {
+  constructor() {
+    this.menge = /* @__PURE__ */ new Set();
+    this.nachLaenge = /* @__PURE__ */ new Map();
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  add(wort) {
+    if (this.menge.has(wort)) return;
+    this.menge.add(wort);
+    if (!this.nachLaenge.has(wort.length)) this.nachLaenge.set(wort.length, []);
+    this.nachLaenge.get(wort.length).push(wort);
+    this.cache.clear();
+  }
+  /** Alle Wortschatz-Wörter, die zum Eingabewort passen (exakt zuerst; sonst innerhalb der Grenze). */
+  passende(eingabe) {
+    if (this.cache.has(eingabe)) return this.cache.get(eingabe);
+    let ergebnis;
+    if (this.menge.has(eingabe)) ergebnis = [eingabe];
+    else {
+      ergebnis = [];
+      let bester = Infinity;
+      for (let laenge = eingabe.length - 2; laenge <= eingabe.length + 2; laenge++) {
+        for (const wort of this.nachLaenge.get(laenge) ?? []) {
+          const grenze2 = wortGrenze(Math.min(eingabe.length, wort.length));
+          if (!grenze2) continue;
+          const abstand = damerau(eingabe, wort, grenze2);
+          if (abstand > grenze2 || abstand > bester) continue;
+          if (abstand < bester) {
+            bester = abstand;
+            ergebnis = [];
+          }
+          ergebnis.push(wort);
+        }
       }
-    punkt?.classList.remove("an");
+    }
+    if (this.cache.size > 5e3) this.cache.clear();
+    this.cache.set(eingabe, ergebnis);
+    return ergebnis;
+  }
+};
+function namenAlsWoerter(namen) {
+  const proKey = /* @__PURE__ */ new Map();
+  for (const [key, liste] of namen.nachSchluessel) {
+    proKey.set(key, liste.map((name) => woerter(name)).filter((w) => w.length));
+  }
+  const gruppen = [];
+  for (const [name, keys] of namen.gruppen) gruppen.push({ woerter: woerter(name), keys });
+  return { proKey, gruppen };
+}
+function baueBewertungskontext(strukturen) {
+  const namen = baueNamen(strukturen);
+  const nachId2 = new Map(strukturen.map((s) => [s.id, s]));
+  const nachKey = /* @__PURE__ */ new Map();
+  for (const s of strukturen) if (!nachKey.has(schluessel(s))) nachKey.set(schluessel(s), s);
+  const { proKey, gruppen } = namenAlsWoerter(namen);
+  const wortschatz = new Wortschatz();
+  for (const liste of proKey.values()) for (const w of liste) w.forEach((x) => wortschatz.add(x));
+  for (const g of gruppen) g.woerter.forEach((x) => wortschatz.add(x));
+  const nachRegion = /* @__PURE__ */ new Map();
+  for (const [key, s] of nachKey) {
+    const gk = `${s.typ}|${s.region ?? ""}`;
+    if (!nachRegion.has(gk)) nachRegion.set(gk, []);
+    nachRegion.get(gk).push(key);
+  }
+  const kontext = {
+    strukturen,
+    namen,
+    nachId: nachId2,
+    nachKey,
+    nachRegion,
+    namenWoerter: proKey,
+    gruppenWoerter: gruppen,
+    wortschatz,
+    nerven: /* @__PURE__ */ new Map(),
+    // Wortliste (Text) → Schlüssel; unten gefüllt
+    begriffe: /* @__PURE__ */ new Map(),
+    // `${key}|${feld}` → Kernbegriffe
+    wortIndex: /* @__PURE__ */ new Map()
+    // Wort → Schlüssel der Namen, die es enthalten
   };
-  const einfahren = () => {
-    setze("ein");
-    fenster.requestAnimationFrame(() => {
-      fenster.setTimeout(verberge, AUSBLENDEN_MS);
-      fenster.setTimeout(beende, EINFAHRT_MS);
+  for (const [key, liste] of proKey) for (const w of liste) for (const x of w) {
+    if (!kontext.wortIndex.has(x)) kontext.wortIndex.set(x, /* @__PURE__ */ new Set());
+    kontext.wortIndex.get(x).add(key);
+  }
+  for (const [key, s] of nachKey) {
+    if (s.typ !== "nerv") continue;
+    for (const w of proKey.get(key) ?? []) kontext.nerven.set(w.join(" "), key);
+  }
+  for (const w of BEWEGUNG_WOERTER) wortschatz.add(w);
+  for (const s of nachKey.values()) {
+    if (s.typ !== "muskel" && s.typ !== "punkt") continue;
+    const werte2 = kernWerte(s.kern);
+    for (const feld of ["U", "A", "I"]) if (werte2[feld]) for (const b of begriffeAusText(werte2[feld], feld, kontext, s)) b.alle.forEach((a) => a.forEach((x) => wortschatz.add(x)));
+  }
+  for (const s of nachKey.values()) for (const feld of ["name", "U", "A", "I"]) kernbegriffe(s, feld, kontext);
+  return kontext;
+}
+function noetig(k) {
+  return k <= 4 ? k : Math.ceil(k * 0.75);
+}
+function begriffObjekt(label, aliasListen, extra = {}) {
+  const alle = aliasListen.filter((a) => a.length);
+  return { label, alle, pflicht: true, segmente: /* @__PURE__ */ new Set(), gruppe: null, ...extra };
+}
+function aliaseZu(woerterListe, kontext) {
+  const text = woerterListe.join(" ");
+  const aliase = [woerterListe];
+  for (const [key, liste] of kontext.namenWoerter) {
+    if (!liste.some((w) => w.join(" ") === text)) continue;
+    for (const w of liste) if (w.join(" ") !== text) aliase.push(w);
+  }
+  return aliase;
+}
+function aliasMitVarianten(aliase, kontext) {
+  const neu = [...aliase];
+  for (const alias of aliase) {
+    for (const g of kontext.gruppenWoerter) {
+      if (g.woerter.length < 2 || g.woerter.length >= alias.length - 1) continue;
+      if (g.woerter.every((w, i) => alias[i] === w)) neu.push([...alias.slice(0, g.woerter.length - 1), ...alias.slice(g.woerter.length)]);
+    }
+  }
+  return neu;
+}
+function gruppenAliase(key, kontext) {
+  return kontext.gruppenWoerter.filter((g) => g.keys.includes(key) && g.woerter.length).map((g) => g.woerter);
+}
+function teilstuecke(text) {
+  const ohneKlammer = String(text).replace(/\([^)]*\)/g, " ").replace(/\b(?:DC|WP)\b/g, " ");
+  const stuecke = [];
+  for (const grob of ohneKlammer.split(/[;,+\n]|\s(?:und|sowie|bzw\.?|oder)\s|\s(?:an|über|durch|zu|zur|zum)\s/i)) {
+    const ohneVorlauf = grob.includes(":") ? grob.split(":").slice(1).join(":") : grob;
+    const s = ohneVorlauf.trim();
+    if (s) stuecke.push(s);
+  }
+  return stuecke;
+}
+function enthaeltMarker(text) {
+  return normalisiere(text).split(" ").some((w) => OPTIONAL_MARKER.has(w));
+}
+function begriffeAusText(text, feld, kontext, struktur) {
+  const ergebnis = [];
+  for (const stueck of teilstuecke(text)) {
+    const seg = segmente(stueck);
+    const ws = woerter(seg.text);
+    if (!ws.length || ws.every((w) => QUALIFIER.has(w))) continue;
+    const label = stueck.replace(/\s+/g, " ").trim().replace(/^(?:(?:über|an|durch|zu|zur|zum|der|die|das|des|den|dem)\s+)+/i, "");
+    const b = begriffObjekt(label, aliasMitVarianten(aliaseZu(ws, kontext), kontext), {
+      segmente: seg.menge,
+      pflicht: !enthaeltMarker(stueck)
     });
-  };
-  const weiter = () => {
-    if (!gezeichnet) return;
-    if (modellDa) einfahren();
-    else setze("laedt");
-  };
-  const male = (anteil) => {
-    let spitze = null;
-    zeichnung.forEach((strich, i) => {
-      const { von, bis } = plan[i];
-      const lokal = Math.min(1, Math.max(0, (anteil - von) / (bis - von || 1)));
-      for (const el of strich.els) {
-        el.style.strokeDasharray = `${strich.laenge} ${strich.laenge}`;
-        el.style.strokeDashoffset = String(strich.laenge * (1 - lokal));
-        el.style.visibility = lokal > 0 ? "visible" : "hidden";
+    ergebnis.push(b);
+  }
+  return ergebnis;
+}
+var BEWEGUNGEN = [
+  { id: "Flexion", formen: ["flexion", "beugung", "beugen", "beuger", "flexor", "flektieren", "beugt"] },
+  { id: "Extension", formen: ["extension", "streckung", "strecken", "strecker", "extensor", "streckt"] },
+  { id: "Abduktion", formen: ["abduktion", "abspreizen", "abspreizung", "abduktor", "abspreizer", "spreizen"] },
+  { id: "Adduktion", formen: ["adduktion", "anspreizen", "anspreizung", "adduktor", "heranfuehren", "anfuehren"] },
+  { id: "Innenrotation", formen: ["innenrotation", "einwaertsdrehung", "einwaertsrotation", "innenrotator", "innendrehung", "einwaertsdreher"] },
+  { id: "Außenrotation", formen: ["aussenrotation", "auswaertsdrehung", "auswaertsrotation", "aussenrotator", "aussendrehung", "auswaertsdreher"] },
+  { id: "Pronation", formen: ["pronation", "pronator"] },
+  { id: "Supination", formen: ["supination", "supinator"] },
+  { id: "Anteversion", formen: ["anteversion", "vorfuehren", "vorhebung"] },
+  { id: "Retroversion", formen: ["retroversion", "rueckfuehren", "rueckhebung"] },
+  { id: "Elevation", formen: ["elevation", "heben", "heber"] },
+  { id: "Depression", formen: ["depression", "senken", "senker"] },
+  { id: "Seitneigung", formen: ["seitneigung", "lateralflexion", "seitneiger"] },
+  { id: "Inklination", formen: ["inklination", "vorneigung"] },
+  { id: "Reklination", formen: ["reklination", "rueckneigung"] },
+  { id: "Dorsalextension", formen: ["dorsalextension", "dorsalflexion", "fussheber"] },
+  { id: "Plantarflexion", formen: ["plantarflexion", "fussenker"] },
+  { id: "Inversion", formen: ["inversion", "supinationsstellung"] },
+  { id: "Eversion", formen: ["eversion", "pronationsstellung"] },
+  { id: "Opposition", formen: ["opposition", "opponens"] },
+  { id: "Protraktion", formen: ["protraktion", "protrahieren"] },
+  { id: "Retraktion", formen: ["retraktion", "retrahieren"] },
+  { id: "Rotation", formen: ["rotation", "rotator", "drehung", "dreher"] },
+  { id: "Kapselspannung", formen: ["kapselspanner", "kapselspannung"] },
+  { id: "Stabilisierung", formen: ["stabilisierung", "stabilisiert", "stabilisieren", "stabilisator", "zentriert", "zentrierung"] }
+];
+var BEWEGUNG_WOERTER = BEWEGUNGEN.flatMap((b) => b.formen);
+var BEWEGUNG_ID = new Map(BEWEGUNGEN.flatMap((b) => b.formen.map((f) => [f, b.id])));
+var GELENKE = { huefte: "Hüfte", knie: "Knie", schulter: "Schulter", ellenbogen: "Ellenbogen", lws: "LWS", hws: "HWS", bws: "BWS", handgelenk: "Handgelenk", fuss: "Fuß", oag: "OSG", usg: "USG", daumen: "Daumen", finger: "Finger", zehen: "Zehen", scapula: "Scapula" };
+function bindestrichAuffuellen(text) {
+  return String(text).replace(/(\p{L}+)-\s*(und|oder|bzw\.?|sowie)\s+(\p{L}+?)(rotation|version|duktion|flexion|extension|beuger|strecker|heber|senker|dreher|neigung)/giu, (_, a, w, b, suffix) => `${a}${suffix} ${w} ${b}${suffix}`);
+}
+function bewegungVon(wort) {
+  if (BEWEGUNG_ID.has(wort)) return BEWEGUNG_ID.get(wort);
+  for (const [form, id] of BEWEGUNG_ID) {
+    if (form.length >= 5 && (wort.length >= form.length + 2 ? wort.endsWith(form) || wort.startsWith(form) : false)) return id;
+  }
+  let bester = Infinity;
+  let treffer = /* @__PURE__ */ new Set();
+  for (const [form, id] of BEWEGUNG_ID) {
+    if (form.length < 6 || Math.abs(form.length - wort.length) > 2) continue;
+    const grenze2 = wortGrenze(Math.max(form.length, wort.length));
+    const abstand = damerau(wort, form, grenze2);
+    if (abstand > grenze2) continue;
+    if (abstand < bester) {
+      bester = abstand;
+      treffer = /* @__PURE__ */ new Set([id]);
+    } else if (abstand === bester) treffer.add(id);
+  }
+  return treffer.size === 1 ? [...treffer][0] : null;
+}
+function begriffeFunktion(text) {
+  const zeile = bindestrichAuffuellen(text);
+  const stuecke = zeile.split(/(?<=[.;])\s+|\s(?=\p{Lu}+:)/u);
+  const nach = /* @__PURE__ */ new Map();
+  for (const stueck of stuecke) {
+    const optional = /\b(unterstützt|geringe?|leichte?|nachrangig|schwach|bei Bedarf|ggf|je nach|vordere|hintere|obere|untere|anteile?|fasern)\b/i.test(stueck);
+    const kontextWort = normalisiere(stueck.split(":")[0]).split(" ").find((w) => GELENKE[w]);
+    const stellung = /* @__PURE__ */ new Set();
+    for (const m of stueck.matchAll(/\b(?:in|bei)\s+(\p{L}+(?:\s+(?:und|oder)\s+\p{L}+)?)/giu)) normalisiere(m[1]).split(" ").forEach((w) => stellung.add(w));
+    for (const wort of normalisiere(stueck.replace(/\([^)]*\)/g, " ")).split(" ")) {
+      const id = bewegungVon(wort);
+      if (!id || id === "Stabilisierung" && stuecke.length > 1 && nach.size) continue;
+      if (!nach.has(id)) nach.set(id, { label: id, formen: new Set(BEWEGUNGEN.find((b) => b.id === id).formen), pflicht: false, gelenke: /* @__PURE__ */ new Set() });
+      const eintrag = nach.get(id);
+      if (!optional && !stellung.has(wort)) eintrag.pflicht = true;
+      if (kontextWort) eintrag.gelenke.add(GELENKE[kontextWort]);
+    }
+  }
+  return [...nach.values()].map((e) => ({
+    label: e.gelenke.size ? `${e.label} (${[...e.gelenke].join(", ")})` : e.label,
+    alle: [],
+    formen: e.formen,
+    id: e.label,
+    pflicht: e.pflicht,
+    segmente: /* @__PURE__ */ new Set(),
+    gruppe: null,
+    bewegung: true
+  }));
+}
+var KLINIK_STOP = new Set("Klinik Ausfall Lähmung Lähmungsbild häufige häufig Sportverletzung Sportverletzungen Patient Patienten Parese Schmerz Schmerzen Verletzung Verletzungen Bereich Funktion Muskel Nerv Gelenk Quelle Zeichen Syndrom Hand Fuß Knie Hüfte Schulter Oberschenkel Unterschenkel Unterarm Oberarm Ursache Folge Folgen Beidseits einseitig Beine Arme Kraft Abschwächung Schwäche Dysbalance Faserrisse Überlastung Instabilität Insuffizienz Atrophie".split(" ").map((w) => normalisiere(w)));
+var KLINIK_FACH = /(syndrom|zeichen|hinken|gang|block|luxation|ruptur|itis|pathie|ose|tunnel|hand|reflex|abszess|fraktur|parese|laehmung|atrophie|schwaeche)$/;
+function begriffeKlinik(text) {
+  const ohneKlammer = String(text).replace(/\([^)]*\)/g, " ");
+  const kandidaten = [];
+  for (const treffer of ohneKlammer.matchAll(/\p{Lu}[\p{L}]*(?:[-–]\p{L}+)*/gu)) {
+    const roh = treffer[0];
+    const norm = normalisiere(roh);
+    if (norm.length < 5 || KLINIK_STOP.has(norm) || FUELL.has(norm)) continue;
+    const ws = norm.split(" ");
+    kandidaten.push({ roh, ws, fach: KLINIK_FACH.test(ws[ws.length - 1]) || ws.length > 1 });
+  }
+  const fach = kandidaten.filter((k) => k.fach);
+  const gewaehlt2 = (fach.length ? fach : kandidaten).slice(0, 8);
+  const gesehen = /* @__PURE__ */ new Set();
+  const ergebnis = [];
+  for (const k of gewaehlt2) {
+    const id = k.ws.join(" ");
+    if (gesehen.has(id)) continue;
+    gesehen.add(id);
+    const alle = [k.ws, [k.ws.join("")]];
+    ergebnis.push(begriffObjekt(k.roh, alle, { pflicht: true }));
+  }
+  return ergebnis;
+}
+var NERV_OPTIONAL = /* @__PURE__ */ new Set(["aeste", "aest", "direkte", "ventrale", "dorsale", "laterale", "propriozeptiv", "kleiner", "akzessorisch"]);
+function nervenAusSegment(ws, kontext) {
+  const gefunden = [];
+  for (let i = 0; i < ws.length; ) {
+    let ende = 0;
+    for (let j = ws.length; j > i; j--) {
+      if (kontext.nerven.has(ws.slice(i, j).join(" "))) {
+        ende = j;
+        break;
       }
-      if (lokal > 0 && (spitze === null || lokal < 1 || i > spitze.i)) spitze = { i, strich, lokal };
+    }
+    if (ende) {
+      gefunden.push({ woerter: ws.slice(i, ende), key: kontext.nerven.get(ws.slice(i, ende).join(" ")) });
+      i = ende;
+    } else i++;
+  }
+  return gefunden;
+}
+function begriffeInnervation(text, kontext) {
+  const zeile = String(text);
+  const ohneKlammer = zeile.replace(/\([^)]*\)/g, " ").replace(/\b(?:DC|WP)\b/g, " ");
+  const alleSeg = segmente(zeile);
+  const stuecke = ohneKlammer.split(/[;+]|\sund\s|,\s(?=\p{Lu})/u).map((s) => s.trim()).filter(Boolean);
+  const oder = /\boder\b/i.test(ohneKlammer) ? "oder" : null;
+  const ergebnis = [];
+  const gesehen = /* @__PURE__ */ new Set();
+  for (const stueck of stuecke) {
+    const ws = woerter(segmente(stueck).text, { fuellwoerter: false }).filter((w) => !FUELL.has(w) || w === "oder");
+    const nervenWs = nervenAusSegment(ws.filter((w) => w !== "oder"), kontext);
+    const optionalStueck = ws.some((w) => NERV_OPTIONAL.has(w) || OPTIONAL_MARKER.has(w));
+    for (const n of nervenWs) {
+      const text2 = n.woerter.join(" ");
+      if (gesehen.has(text2)) continue;
+      gesehen.add(text2);
+      const key = n.key;
+      const struktur = kontext.nachKey.get(key);
+      const istPlexus = text2.startsWith("plexus");
+      const label = struktur ? struktur.latein : `N. ${text2}`;
+      const aliase = (kontext.namenWoerter.get(key) ?? [n.woerter]).filter((w) => w.length);
+      ergebnis.push(begriffObjekt(label, aliase, { pflicht: !(optionalStueck || istPlexus), art: "nerv", key }));
+    }
+  }
+  if (!ergebnis.some((b) => b.pflicht) && ergebnis.length) {
+    const erster = ergebnis.find((b) => !b.key?.includes("Plexus")) ?? ergebnis[0];
+    erster.pflicht = true;
+    ergebnis.filter((b) => b.key?.includes("Plexus")).forEach((b) => {
+      b.pflicht = true;
     });
-    wurzel.dataset.zeichnung = anteil.toFixed(3);
-    if (punkt && spitze) {
-      const pt = spitze.strich.els[0].getPointAtLength(spitze.strich.laenge * spitze.lokal);
-      punkt.setAttribute("cx", pt.x.toFixed(2));
-      punkt.setAttribute("cy", pt.y.toFixed(2));
+  }
+  if (!ergebnis.length) {
+    for (const stueck of teilstuecke(text)) {
+      const ws = woerter(segmente(stueck).text);
+      if (ws.length) {
+        ergebnis.push(begriffObjekt(stueck.trim(), [ws], { pflicht: ergebnis.length === 0, art: "nerv" }));
+      }
     }
-  };
-  const abschluss = (mitGlimmen) => {
-    fenster.removeEventListener("pointerdown", ueberspringe, true);
-    fenster.removeEventListener("keydown", ueberspringe, true);
-    raeumeStriche();
-    wurzel.dataset.zeichnung = "1.000";
-    const fertig2 = () => {
-      strichGruppe?.classList.remove("glimmt");
-      gezeichnet = true;
-      weiter();
-    };
-    if (mitGlimmen) {
-      strichGruppe?.classList.add("glimmt");
-      fenster.setTimeout(fertig2, GLIMMEN_MS);
-    } else fertig2();
-  };
-  const schritt = (jetzt) => {
-    if (glimmen) return;
-    if (!beginn) beginn = letzte = jetzt;
-    const bekannt = ziel;
-    const geschaetzt = bekannt ?? 0.85 * (1 - Math.exp(-(jetzt - beginn) / 1500));
-    p = naechsterStand({
-      p,
-      ziel: modellDa ? 1 : geschaetzt,
-      dt: jetzt - letzte,
-      abgelaufen: jetzt - beginn,
-      fertigSeit: fertigAb === null ? null : jetzt - fertigAb,
-      pFertig,
-      min
+  }
+  if (oder) {
+    const pflicht = ergebnis.filter((b) => b.pflicht);
+    if (pflicht.length > 1) pflicht.forEach((b) => {
+      b.gruppe = "oder";
     });
-    letzte = jetzt;
-    male(p);
-    if (p >= 1) {
-      glimmen = true;
-      abschluss(true);
-    } else fenster.requestAnimationFrame(schritt);
-  };
-  function ueberspringe() {
-    if (glimmen || zustand2 !== "zeichnet") return;
-    glimmen = true;
-    p = 1;
-    male(1);
-    abschluss(false);
   }
-  setze("zeichnet");
-  if (still() || !zeichnung.length) {
-    gezeichnet = true;
-    setze("laedt");
-  } else {
-    male(0);
-    punkt?.classList.add("an");
-    fenster.addEventListener("pointerdown", ueberspringe, true);
-    fenster.addEventListener("keydown", ueberspringe, true);
-    fenster.requestAnimationFrame(schritt);
+  if (alleSeg.menge.size) {
+    ergebnis.push({ label: `Segmente ${[...alleSeg.menge].map(segName).join(", ")}`, alle: [], pflicht: false, segmente: alleSeg.menge, gruppe: null, art: "segment" });
   }
-  return {
-    /** Wird mit `start.beendet` fertig, wenn Poster, Heranfahren und Staffel durch sind (auch im Fehlerfall). */
-    beendet,
-    zustand: () => zustand2,
-    /** Echter Ladestand des Modells: die Zeichnung läuft darauf zu. */
-    fortschritt(geladen, gesamt) {
-      const anteil = ladeAnteil(geladen, gesamt);
-      if (anteil !== null) ziel = Math.max(ziel ?? 0, anteil);
-    },
-    /** Das Modell ist da: Rest der Zeichnung in höchstens 300 ms, dann überblenden. */
-    fertig() {
-      if (modellDa) return;
-      modellDa = true;
-      fertigAb = fenster.performance.now();
-      pFertig = p;
-      if (still()) {
-        verberge();
-        beende();
-      } else weiter();
-    },
-    /** Kein WebGL oder Laden gescheitert: Poster weg, der bestehende Fehlerzustand übernimmt. */
-    fehler() {
-      glimmen = true;
-      fenster.removeEventListener("pointerdown", ueberspringe, true);
-      fenster.removeEventListener("keydown", ueberspringe, true);
-      verberge();
-      beende();
-    }
-  };
+  return ergebnis;
 }
-
-// app/js/verlauf.js
-var MAX = 20;
-function erstelleVerlauf() {
-  let ids = [];
-  return {
-    /** Merkt die Struktur, von der aus gesprungen wird. */
-    schiebe(id) {
-      if (!id || ids.at(-1) === id) return;
-      ids.push(id);
-      if (ids.length > MAX) ids = ids.slice(-MAX);
-    },
-    /** Nimmt die letzte Struktur aus dem Verlauf (null, wenn leer). */
-    nimm() {
-      return ids.pop() ?? null;
-    },
-    letzte: () => ids.at(-1) ?? null,
-    leere() {
-      ids = [];
-    },
-    get laenge() {
-      return ids.length;
-    }
-  };
+function segName(seg) {
+  return seg.replace(/^c/, "C").replace(/^th/, "Th").replace(/^l/, "L").replace(/^s/, "S");
 }
-
-// app/js/merken.js
-var SCHLUESSEL = "atlas.gemerkt";
-function erstelleMerken({ speicher } = {}) {
-  const holeSpeicher = () => {
-    try {
-      return speicher ?? localStorage;
-    } catch {
-      return null;
-    }
-  };
-  let ids = [];
-  try {
-    const roh = JSON.parse(holeSpeicher()?.getItem(SCHLUESSEL) ?? "[]");
-    if (Array.isArray(roh)) ids = roh.filter((id) => typeof id === "string");
-  } catch {
+function begriffeName(struktur, kontext) {
+  const key = schluessel(struktur);
+  const eigene = kontext.namenWoerter.get(key) ?? [woerter(struktur.latein)];
+  const latein = woerter(struktur.latein);
+  const alle = aliasMitVarianten([latein, ...eigene.filter((w) => w.join(" ") !== latein.join(" "))], kontext);
+  const b = begriffObjekt(struktur.latein + (struktur.deutsch ? ` (${struktur.deutsch})` : ""), alle, { pflicht: true, art: "name", key, gruppe_alias: gruppenAliase(key, kontext) });
+  return [b];
+}
+function kartenWoerter(struktur, feld, kontext) {
+  const cacheKey = `${schluessel(struktur)}|${feld}|wörter`;
+  if (kontext.begriffe.has(cacheKey)) return kontext.begriffe.get(cacheKey);
+  const roh = feld === "name" ? "" : kernWerte(struktur.kern)[feld] ?? "";
+  const menge = new Set(woerter(segmente(roh).text));
+  kontext.begriffe.set(cacheKey, menge);
+  return menge;
+}
+function kernbegriffe(struktur, feld, kontext) {
+  const cacheKey = `${schluessel(struktur)}|${feld}`;
+  if (kontext.begriffe.has(cacheKey)) return kontext.begriffe.get(cacheKey);
+  let liste = [];
+  const zeilen = [...struktur.kern ?? [], ...struktur.mehr ?? []];
+  const wert = (titel) => zeilen.map((z) => String(z).match(new RegExp(`^\\*\\*${titel}:\\*\\*\\s*(.*)$`))?.[1]).filter(Boolean);
+  if (feld === "name") liste = begriffeName(struktur, kontext);
+  else if (feld === "I") {
+    const roh = kernWerte(struktur.kern).I;
+    if (roh) liste = begriffeInnervation(roh, kontext);
+  } else if (feld === "U" || feld === "A") {
+    const abfrage = struktur.abfrage?.[feld];
+    const roh = kernWerte(struktur.kern)[feld];
+    if (abfrage?.length) {
+      for (const id of abfrage) {
+        const m = kontext.nachId.get(id);
+        if (!m) continue;
+        const key = schluessel(m);
+        const aliase = (kontext.namenWoerter.get(key) ?? []).filter((w) => w.length);
+        if (!liste.some((b) => b.key === key)) liste.push(begriffObjekt(m.latein, aliasMitVarianten(aliase, kontext), { art: "muskel", key, gruppe_alias: gruppenAliase(key, kontext) }));
+      }
+    } else if (roh) liste = begriffeAusText(roh, feld, kontext, struktur);
+  } else if (feld === "funktion") {
+    const roh = wert("Funktion").join(" ");
+    if (roh) liste = begriffeFunktion(roh);
+  } else if (feld === "klinik") {
+    const roh = [...wert("Klinik"), ...wert("Ausfall"), ...wert("Lähmungsbild")].join(" ");
+    if (roh) liste = begriffeKlinik(roh);
   }
-  const sichere = () => {
-    try {
-      holeSpeicher()?.setItem(SCHLUESSEL, JSON.stringify(ids));
-    } catch {
-    }
-  };
-  return {
-    gemerkt: (id) => ids.includes(id),
-    /** Schaltet um und gibt den neuen Stand zurück. Neu Gemerktes steht vorn. */
-    umschalten(id) {
-      const an = !ids.includes(id);
-      ids = an ? [id, ...ids] : ids.filter((x) => x !== id);
-      sichere();
-      return an;
-    },
-    liste: () => [...ids]
-  };
+  kontext.begriffe.set(cacheKey, liste);
+  return liste;
 }
-
-// app/js/tastatur.js
-function schreibt(ziel) {
-  return Boolean(ziel?.closest?.("input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]"));
-}
-function erstelleTastatur({ atlas: atlas2, dokument = document }) {
-  const feld = dokument.getElementById("suche");
-  const quellen = dokument.getElementById("quellen");
-  dokument.addEventListener("keydown", (ereignis) => {
-    if (ereignis.defaultPrevented || ereignis.isComposing || quellen.open || dokument.getElementById("willkommen").open) return;
-    const befehl = ereignis.metaKey || ereignis.ctrlKey;
-    const taste = ereignis.key;
-    if (befehl && !ereignis.altKey && taste.toLowerCase() === "k") {
-      ereignis.preventDefault();
-      feld.focus();
-      feld.select();
-      return;
+function antwortWoerter(antwort, kontext, segmenteAlsWoerter = false) {
+  const seg = segmente(antwort);
+  const roh = woerter(bindestrichAuffuellen(seg.text));
+  const treffer = /* @__PURE__ */ new Set();
+  const exakt = /* @__PURE__ */ new Set();
+  const unerkannt = [];
+  const benutzt = new Array(roh.length).fill(false);
+  const nimm = (wort) => {
+    const kandidaten = ABK[wort] ? [...ABK[wort], wort] : [wort];
+    let gefunden = false;
+    for (const k of kandidaten) {
+      for (const w of kontext.wortschatz.passende(k)) {
+        treffer.add(w);
+        gefunden = true;
+        if (w === k) exakt.add(w);
+      }
     }
-    if (befehl || ereignis.altKey || schreibt(ereignis.target)) return;
-    if (taste === "/") {
-      ereignis.preventDefault();
-      feld.focus();
-      feld.select();
-    } else if (taste === "r" || taste === "R") {
-      atlas2.viewer?.setzeAnsichtZurueck();
-    } else if (/^[1-5]$/.test(taste)) {
-      const name = EBENEN2[Number(taste) - 1];
-      const schalter = dokument.getElementById(`ebene-${name}`);
-      if (!atlas2.viewer || schalter?.disabled) return;
-      atlas2.zeigeEbene(name, !atlas2.ebenenAn()[name]);
+    return gefunden;
+  };
+  for (const laenge of [3, 2]) {
+    for (let i = 0; i + laenge <= roh.length; i++) {
+      if (benutzt.slice(i, i + laenge).every(Boolean)) continue;
+      const teile = roh.slice(i, i + laenge);
+      const verbunden = teile.join("");
+      if (verbunden.length < 7 || teile.some((t) => t.length < 3)) continue;
+      const passend = kontext.wortschatz.passende(verbunden);
+      if (passend.length && !roh.slice(i, i + laenge).every((w) => kontext.wortschatz.menge.has(w))) {
+        passend.forEach((w) => treffer.add(w));
+        for (let j = i; j < i + laenge; j++) benutzt[j] = true;
+      }
     }
+  }
+  roh.forEach((wort, i) => {
+    if (benutzt[i]) return;
+    if (!nimm(wort)) unerkannt.push(wort);
   });
+  if (segmenteAlsWoerter) seg.menge.forEach((x) => treffer.add(x));
+  return { treffer, exakt, segmente: seg.menge, unerkannt, roh };
+}
+function abdeckung(begriff, a) {
+  if (begriff.bewegung) {
+    const hit = [...begriff.formen].some((f) => a.treffer.has(f) || a.roh.some((w) => bewegungVon(w) === begriff.id));
+    return { anteil: hit ? 1 : 0, treffer: hit };
+  }
+  if (begriff.art === "segment") {
+    if (!a.segmente.size) return { anteil: 0, treffer: false };
+    const passt = [...a.segmente].every((s) => begriff.segmente.has(s));
+    return { anteil: passt ? 1 : 0, treffer: passt };
+  }
+  let beste = 0;
+  let trifft = false;
+  for (const alias of begriff.alle) {
+    const dabei = alias.filter((w) => a.treffer.has(w)).length;
+    const anteil = alias.length ? dabei / alias.length : 0;
+    if (anteil > beste) beste = anteil;
+    if (dabei >= noetig(alias.length)) trifft = true;
+  }
+  if (!trifft && begriff.gruppe_alias?.some((alias) => alias.every((w) => a.treffer.has(w)))) beste = Math.max(beste, 0.5);
+  if (trifft && begriff.segmente.size) {
+    const alleDa = [...begriff.segmente].every((s) => a.segmente.has(s));
+    if (!alleDa) return { anteil: Math.min(beste, 0.6), treffer: false, segmenteFalsch: a.segmente.size > 0 };
+  }
+  return { anteil: beste, treffer: trifft };
+}
+function felderTitel(feld) {
+  return { name: "zum Namen", U: "zum Ursprung", A: "zum Ansatz", I: "zur Innervation", funktion: "zur Funktion", klinik: "zur Klinik" }[feld] ?? feld;
+}
+function fremdeBegriffe(struktur, feld, kontext) {
+  const key = schluessel(struktur);
+  const ergebnis = [];
+  if (["U", "A", "I"].includes(feld) || feld === "name") {
+    for (const anderes of ["U", "A", "I"]) {
+      if (anderes === feld) continue;
+      for (const b of kernbegriffe(struktur, anderes, kontext)) if (b.art !== "segment") ergebnis.push({ b, feld: anderes, key, nachbar: false });
+    }
+  }
+  const nachbarn = kontext.nachRegion.get(`${struktur.typ}|${struktur.region ?? ""}`) ?? [];
+  for (const nk of nachbarn) {
+    if (nk === key) continue;
+    const s = kontext.nachKey.get(nk);
+    if (feld === "name") {
+      for (const b of kernbegriffe(s, "name", kontext)) ergebnis.push({ b, feld: "name", key: nk, nachbar: true });
+      continue;
+    }
+    if (!["U", "A", "I"].includes(feld)) continue;
+    for (const f of [feld, ...["U", "A", "I"].filter((x) => x !== feld)]) {
+      for (const b of kernbegriffe(s, f, kontext)) if (b.art !== "segment") ergebnis.push({ b, feld: f, key: nk, nachbar: true });
+    }
+  }
+  return ergebnis;
+}
+function strukturName(kontext, key) {
+  const s = kontext.nachKey.get(key);
+  return s ? s.latein : key;
+}
+function einordnen(struktur, feld, eigene, a, kontext) {
+  const eigeneWoerter = new Set(kartenWoerter(struktur, feld, kontext));
+  for (const b of eigene) for (const alias of b.alle) alias.forEach((w) => eigeneWoerter.add(w));
+  const uebrig = new Set([...a.treffer].filter((w) => !eigeneWoerter.has(w)));
+  const verwechselt = [];
+  const ueberzaehlig = [];
+  if (!uebrig.size) return { verwechselt, ueberzaehlig, erklaert: /* @__PURE__ */ new Set(), fremd: /* @__PURE__ */ new Set() };
+  const erklaert = /* @__PURE__ */ new Set();
+  const gesehen = /* @__PURE__ */ new Set();
+  const fremd = /* @__PURE__ */ new Set();
+  for (const { b, feld: f, key, nachbar } of fremdeBegriffe(struktur, feld, kontext)) {
+    if (!b.alle.length || !b.alle.some((alias) => alias.some((w) => uebrig.has(w)))) continue;
+    if (!b.alle.some((alias) => alias.filter((w) => a.treffer.has(w)).length >= noetig(alias.length) && alias.some((w) => uebrig.has(w)))) continue;
+    if (b.alle.some((alias) => eigene.some((e) => e.alle.some((ea) => ea.join(" ") === alias.join(" "))))) continue;
+    const basis = strukturName(kontext, key).replace(/,.*$/, "");
+    const merk = `${basis}|${f}|${b.label}`;
+    if (gesehen.has(merk)) continue;
+    gesehen.add(merk);
+    b.alle.forEach((alias) => alias.forEach((w) => {
+      if (uebrig.has(w)) erklaert.add(w);
+    }));
+    const eigene_ = key === schluessel(struktur);
+    const wo = f === "name" && nachbar ? `ist eine Nachbarstruktur (${struktur.region})` : eigene_ ? `gehört ${felderTitel(f)} dieser Struktur` : `gehört ${felderTitel(f)} von ${basis}`;
+    b.alle.forEach((alias) => alias.forEach((w) => fremd.add(w)));
+    verwechselt.push({ begriff: b.label, gehoertZu: { feld: f, struktur: eigene_ ? null : basis, nachbar }, hinweis: `${b.label} ${wo}.` });
+  }
+  const eindeutig2 = /* @__PURE__ */ new Map();
+  for (const v of verwechselt.sort((x, y) => Number(x.gehoertZu.nachbar) - Number(y.gehoertZu.nachbar))) {
+    const merk = `${v.begriff}|${v.gehoertZu.feld}`;
+    if (!eindeutig2.has(merk)) eindeutig2.set(merk, { ...v, weitere: 0 });
+    else eindeutig2.get(merk).weitere++;
+  }
+  const gekuerzt = [...eindeutig2.values()].map(({ weitere, ...v }) => weitere ? { ...v, hinweis: v.hinweis.replace(/\.$/, ` (und ${weitere} weitere).`) } : v);
+  return { verwechselt: gekuerzt, ueberzaehlig, erklaert, uebrig, fremd };
+}
+function ueberzaehligeNamen(uebrig, erklaert, kontext, struktur) {
+  const rest = [...uebrig].filter((w) => !erklaert.has(w));
+  if (!rest.length) return [];
+  const kandidaten = /* @__PURE__ */ new Set();
+  for (const w of rest) for (const key of kontext.wortIndex.get(w) ?? []) kandidaten.add(key);
+  const ergebnis = [];
+  const abgedeckt = /* @__PURE__ */ new Set();
+  const eigeneKey = schluessel(struktur);
+  const fertig2 = [...kandidaten].map((key) => ({ key, aliase: kontext.namenWoerter.get(key) ?? [] }));
+  fertig2.sort((x, y) => Math.max(...y.aliase.map((a) => a.length), 0) - Math.max(...x.aliase.map((a) => a.length), 0));
+  for (const { key, aliase } of fertig2) {
+    if (key === eigeneKey) continue;
+    const alias = aliase.find((al) => al.length && al.filter((w) => rest.includes(w) && !abgedeckt.has(w)).length >= noetig(al.length));
+    if (!alias) continue;
+    alias.forEach((w) => abgedeckt.add(w));
+    const s = kontext.nachKey.get(key);
+    ergebnis.push({ begriff: s.latein, struktur: s.latein, hinweis: `${s.latein} gehört hier nicht dazu.` });
+  }
+  return ergebnis;
+}
+function sicherAus(feld, begriffe, treffer) {
+  const pflicht = begriffe.filter((b) => b.pflicht);
+  if (!pflicht.length) return false;
+  const getroffenPflicht = pflicht.filter((b) => treffer.get(b));
+  if (feld === "funktion") return getroffenPflicht.length >= Math.ceil(pflicht.length * 2 / 3);
+  if (feld === "klinik") return getroffenPflicht.length >= 1;
+  const gruppen = new Set(pflicht.filter((b) => b.gruppe).map((b) => b.gruppe));
+  const einzel = pflicht.filter((b) => !b.gruppe);
+  const gruppeOk = [...gruppen].every((g) => pflicht.some((b) => b.gruppe === g && treffer.get(b)));
+  return einzel.every((b) => treffer.get(b)) && gruppeOk;
+}
+function bewerteAntwort({ antwort, feld, struktur, kontext }) {
+  const leer = { feld, getroffen: [], fehlt: [], teilweise: [], verwechselt: [], ueberzaehlig: [], unerkannt: [], sicher: false, anteil: 0 };
+  if (!struktur || !kontext || !FELDER.includes(feld)) return leer;
+  const begriffe = kernbegriffe(struktur, feld, kontext);
+  const pflicht = begriffe.filter((b) => b.pflicht);
+  const text = String(antwort ?? "").trim();
+  if (!begriffe.length) return leer;
+  if (!text) return { ...leer, fehlt: pflicht.map((b) => ({ begriff: b.label })) };
+  for (const b of begriffe) for (const alias of b.alle) for (const w of alias) kontext.wortschatz.add(w);
+  const a = antwortWoerter(text.split(/\s+/).slice(0, 600).join(" "), kontext, feld === "name");
+  const treffer = /* @__PURE__ */ new Map();
+  const getroffen = [];
+  const fehlt = [];
+  const teilweise = [];
+  const ueberzaehlig = [];
+  const gruppenTreffer = /* @__PURE__ */ new Set();
+  for (const b of begriffe) {
+    const d = abdeckung(b, a);
+    treffer.set(b, d.treffer);
+    if (d.treffer) {
+      getroffen.push({ begriff: b.label, pflicht: b.pflicht });
+      if (b.gruppe) gruppenTreffer.add(b.gruppe);
+    }
+  }
+  for (const b of begriffe) {
+    if (treffer.get(b)) continue;
+    const d = abdeckung(b, a);
+    if (b.art === "segment") {
+      if (a.segmente.size) ueberzaehlig.push({ begriff: [...a.segmente].map(segName).join(", "), hinweis: `Segmente stimmen nicht (Karte: ${[...b.segmente].map(segName).join(", ")}).` });
+      continue;
+    }
+    if (!b.pflicht) continue;
+    if (b.gruppe && gruppenTreffer.has(b.gruppe)) continue;
+    if (d.anteil >= 0.5) teilweise.push({ begriff: b.label, anteil: Math.round(d.anteil * 100) / 100 });
+    fehlt.push({ begriff: b.label, ...d.segmenteFalsch ? { hinweis: "Segmente stimmen nicht" } : {} });
+  }
+  let verwechselt = [];
+  if (feld !== "funktion" && feld !== "klinik") {
+    const ein = einordnen(struktur, feld, begriffe, a, kontext);
+    verwechselt = ein.verwechselt;
+    const eigeneWoerter = new Set(kartenWoerter(struktur, feld, kontext));
+    for (const b of begriffe) for (const alias of b.alle) alias.forEach((w) => eigeneWoerter.add(w));
+    const uebrig = new Set([...a.exakt].filter((w) => !eigeneWoerter.has(w)));
+    ueberzaehlig.push(...ueberzaehligeNamen(uebrig, ein.erklaert ?? /* @__PURE__ */ new Set(), kontext, struktur));
+    for (let i = teilweise.length - 1; i >= 0; i--) {
+      const b = begriffe.find((x) => x.label === teilweise[i].begriff);
+      const gesagt = (b?.alle ?? []).flat().filter((w) => a.treffer.has(w));
+      if (ein.fremd?.size && gesagt.length && gesagt.every((w) => ein.fremd.has(w))) teilweise.splice(i, 1);
+    }
+  }
+  const gruppenAnzahl = new Set(pflicht.filter((b) => b.gruppe).map((b) => b.gruppe)).size;
+  const zaehler = pflicht.filter((b) => !b.gruppe).length + gruppenAnzahl;
+  const getroffenGewertet = pflicht.filter((b) => !b.gruppe && treffer.get(b)).length + [...gruppenTreffer].length;
+  const anteil = zaehler ? Math.min(1, getroffenGewertet / zaehler) : 0;
+  return {
+    feld,
+    getroffen,
+    fehlt,
+    teilweise,
+    verwechselt,
+    ueberzaehlig,
+    unerkannt: a.unerkannt.filter((w) => !bewegungVon(w) && !GELENKE[w]),
+    sicher: sicherAus(feld, begriffe, treffer) && verwechselt.length === 0,
+    anteil
+  };
 }
 
 // app/js/engstellen.js
@@ -8579,11 +8875,11 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     const zurueck = neu("button", "leise-knopf zurueck-knopf");
     zurueck.type = "button";
     zurueck.setAttribute("aria-label", "Lähmungsbild beenden, zurück");
-    const SVG5 = "http://www.w3.org/2000/svg";
-    const pfeil = dokument.createElementNS(SVG5, "svg");
+    const SVG6 = "http://www.w3.org/2000/svg";
+    const pfeil = dokument.createElementNS(SVG6, "svg");
     pfeil.setAttribute("viewBox", "0 0 20 20");
     pfeil.setAttribute("aria-hidden", "true");
-    const pfad = dokument.createElementNS(SVG5, "path");
+    const pfad = dokument.createElementNS(SVG6, "path");
     pfad.setAttribute("d", "M16 10H4.5M9.500 4.500 4 10l5.500 5.500");
     pfeil.append(pfad);
     zurueck.append(pfeil, dokument.createTextNode("zurück"));
@@ -8644,6 +8940,1478 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     /** Karte oder Lähmungsbild offen (die Gesten-Hilfe zeigt sich dann nicht). */
     offen: () => Boolean(karte || modus)
   };
+}
+
+// app/js/pruefung.js
+var DAUERN = [5, 10, 15];
+var STANDARD_DAUER = 10;
+var SEKUNDEN = { zeigen: 25, erkennen: 20, uai: 75, punkt: 40, funktion: 40, nachfrage: 40, liste: 40 };
+var LUECKE_AB = 0.25;
+var FELD_TITEL = { name: "Name", U: "Ursprung", A: "Ansatz", I: "Innervation", funktion: "Funktion", klinik: "Klinik", gebiet: "Versorgungsgebiet", partner: "Gelenkpartner", engstelle: "Engstelle" };
+var MARKEN = /(?:\b(Ursprung|Urspr(?:ü|ue)nge|entspringt|Ansatz|Ans(?:ä|ae)tze|setzt\s+an|inseriert|Innervation|innerviert)\b|(?:^|[\s,;.])([UAI])\s*:)\s*:?/gi;
+var MARKE_FELD = (m) => {
+  const w = m.toLowerCase().replace(/\s+/g, " ");
+  if (/^(u|ursprung|urspr|entspringt)/.test(w)) return "U";
+  if (/^(a|ansatz|ans|setzt an|inseriert)/.test(w)) return "A";
+  return "I";
+};
+function teileUAI(text) {
+  const t = String(text ?? "");
+  const marken = [...t.matchAll(MARKEN)].map((m) => ({ feld: MARKE_FELD(m[1] ?? m[2]), start: m.index, ende: m.index + m[0].length }));
+  const teile = { U: "", A: "", I: "" };
+  if (marken.length < 2) return { teile, markiert: false };
+  marken.forEach((m, i) => {
+    const bis = i + 1 < marken.length ? marken[i + 1].start : t.length;
+    teile[m.feld] += ` ${t.slice(m.ende, bis)}`;
+  });
+  return { teile, markiert: true };
+}
+function bewerteUAI({ antwort, struktur, kontext, felder = ["U", "A", "I"] }) {
+  const { teile, markiert } = teileUAI(antwort);
+  const aus = {};
+  for (const feld of felder) {
+    const text = markiert && teile[feld].trim() ? teile[feld] : antwort;
+    const r = bewerteAntwort({ antwort: text, feld, struktur, kontext });
+    if (!(markiert && teile[feld].trim())) {
+      r.verwechselt = r.verwechselt.filter((v) => !(v.gehoertZu && !v.gehoertZu.struktur && v.gehoertZu.feld !== feld && felder.includes(v.gehoertZu.feld)));
+      r.ueberzaehlig = r.ueberzaehlig.filter((u) => !/Segmente/.test(u.hinweis ?? ""));
+      r.sicher = !r.verwechselt.length && !r.fehlt.length && r.getroffen.some((g) => g.pflicht !== false);
+    }
+    aus[feld] = r;
+  }
+  return aus;
+}
+function ohneFeldverwechslung(r) {
+  const vorher = r.verwechselt.length;
+  r.verwechselt = r.verwechselt.filter((v) => !(v.gehoertZu && !v.gehoertZu.struktur));
+  if (vorher && !r.verwechselt.length) r.sicher = !r.fehlt.length && r.getroffen.some((g) => g.pflicht !== false);
+  return r;
+}
+function bewerteListe({ antwort, erwartet, mindestens }) {
+  const a = woerter(String(antwort ?? ""));
+  const hat = (name) => {
+    const w = woerter(name);
+    return w.length > 0 && w.every((x) => a.some((y) => damerau(x, y) <= wortGrenze(Math.min(x.length, y.length))));
+  };
+  const getroffen = erwartet.filter((e) => hat(e.name)).map((e) => ({ begriff: e.name, pflicht: true }));
+  const fehlt = erwartet.filter((e) => !hat(e.name)).map((e) => ({ begriff: e.name }));
+  const noetig2 = Math.max(1, mindestens ?? erwartet.length);
+  return {
+    getroffen,
+    fehlt: getroffen.length >= noetig2 ? [] : fehlt,
+    teilweise: [],
+    verwechselt: [],
+    ueberzaehlig: [],
+    unerkannt: [],
+    sicher: getroffen.length >= noetig2,
+    anteil: erwartet.length ? Math.min(1, getroffen.length / noetig2) : 0
+  };
+}
+var uaiFrage = (felder) => `Nennen Sie ${felder.map((f) => FELD_TITEL[f]).join(", ").replace(/, ([^,]*)$/, " und $1")}.`;
+var hatBegriffe = (struktur, feld, kontext) => kernbegriffe(struktur, feld, kontext).some((b) => b.pflicht);
+function schritteFuer(struktur, { kontext, nachId: nachId2, engstellen: engstellen2 = [], partnerVon, zufall = Math.random }) {
+  const schritte = [];
+  const nameText = struktur.deutsch ? `${struktur.latein} (${struktur.deutsch})` : struktur.latein;
+  if (struktur.typ !== "punkt" && struktur.typ !== "teil" && istZeigbar(struktur) && zufall() < 0.7) {
+    schritte.push({ id: "zeigen", art: "zeigen", frage: `Zeigen Sie mir: ${nameText}.`, ziele: [schluessel(struktur)], ebene: EBENE_DER_ART[struktur.typ] });
+  } else {
+    schritte.push({ id: "erkennen", art: "erkennen", felder: ["name"], frage: "Was ist das?" });
+  }
+  if (struktur.typ === "muskel") {
+    const roh = kernWerte(struktur.kern);
+    const felder = ["U", "A", "I"].filter((f) => roh[f] && hatBegriffe(struktur, f, kontext));
+    if (felder.length) {
+      schritte.push({ id: "uai", art: "uai", felder, frage: uaiFrage(felder) });
+    }
+    if (hatBegriffe(struktur, "funktion", kontext)) schritte.push({ id: "funktion", art: "frei", felder: ["funktion"], frage: "Welche Funktion hat der Muskel?" });
+    if (hatBegriffe(struktur, "klinik", kontext)) schritte.push({ id: "klinik", art: "frei", felder: ["klinik"], nachfrage: true, frage: "Und was ist klinisch wichtig, was passiert bei Ausfall oder Überlastung?" });
+  } else if (struktur.typ === "punkt") {
+    for (const f of ["U", "A"]) {
+      if (struktur.abfrage?.[f]?.length) schritte.push({ id: f, art: "frei", felder: [f], frage: f === "U" ? "Welche Muskeln entspringen hier?" : "Welche Muskeln setzen hier an?" });
+    }
+  } else if (struktur.typ === "nerv") {
+    const gebiet = [...new Map((struktur.gebiet ?? []).map((id) => nachId2.get(id)).filter(Boolean).map((m) => [schluessel(m), { name: m.latein }])).values()];
+    if (gebiet.length) schritte.push({ id: "gebiet", art: "liste", feld: "gebiet", erwartet: gebiet, mindestens: Math.min(3, Math.ceil(gebiet.length / 2)), frage: "Welche Muskeln versorgt er? Nennen Sie einige." });
+    const eng = engstellen2.filter((e) => e.nerv === struktur.id && e.name);
+    if (eng.length) schritte.push({ id: "engstelle", art: "liste", feld: "engstelle", erwartet: eng.map((e) => ({ name: e.name })), mindestens: 1, nachfrage: true, frage: "Wo ist er besonders gefährdet, durch welche Engstelle läuft er?" });
+    if (hatBegriffe(struktur, "klinik", kontext)) schritte.push({ id: "klinik", art: "frei", felder: ["klinik"], nachfrage: true, frage: "Was passiert bei einem Ausfall?" });
+  } else if (struktur.typ === "band") {
+    if (hatBegriffe(struktur, "funktion", kontext)) schritte.push({ id: "funktion", art: "frei", felder: ["funktion"], frage: "Welche Funktion hat das Band?" });
+    if (hatBegriffe(struktur, "klinik", kontext)) schritte.push({ id: "klinik", art: "frei", felder: ["klinik"], nachfrage: true, frage: "Was ist klinisch wichtig?" });
+  } else if (struktur.typ === "knochen") {
+    const partner = [...new Map((partnerVon?.(struktur) ?? []).map((s) => [schluessel(s), { name: s.latein }])).values()];
+    if (partner.length) schritte.push({ id: "partner", art: "liste", feld: "partner", erwartet: partner, mindestens: Math.min(partner.length, 2), nachfrage: true, frage: "Mit welchen Knochen bildet er Gelenke?" });
+  }
+  return schritte;
+}
+var dauerVon = (schritte) => schritte.reduce((n, s) => n + (SEKUNDEN[s.art === "frei" ? s.nachfrage ? "nachfrage" : "funktion" : s.art] ?? 30), 0);
+var mische2 = (liste, zufall) => {
+  const a = [...liste];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function planeGespraech({ strukturen, schluesselListe, dauer = STANDARD_DAUER, zufall = Math.random, kontext, engstellen: engstellen2 = [], partnerVon }) {
+  const nachId2 = new Map(strukturen.map((s) => [s.id, s]));
+  const vertreter = /* @__PURE__ */ new Map();
+  for (const s of strukturen) {
+    if (!(s.typ in EBENE_DER_ART) || s.typ === "teil") continue;
+    const key = schluessel(s);
+    if (!vertreter.has(key) || vertreter.get(key).seite !== "rechts" && s.seite === "rechts") vertreter.set(key, s);
+  }
+  const erlaubt = schluesselListe?.length ? new Set(schluesselListe) : null;
+  const kandidaten = [];
+  for (const [key, s] of vertreter) {
+    if (erlaubt && !erlaubt.has(key)) continue;
+    const schritte = schritteFuer(s, { kontext, nachId: nachId2, engstellen: engstellen2, partnerVon, zufall });
+    if (schritte.length < 2) continue;
+    kandidaten.push({ key, struktur: s, schritte });
+  }
+  const budget = dauer * 60;
+  const plan = [];
+  let summe = 0;
+  for (const k of mische2(kandidaten, zufall)) {
+    const d = dauerVon(k.schritte);
+    if (plan.length && summe + d > budget) continue;
+    plan.push(k);
+    summe += d;
+    if (summe >= budget) break;
+  }
+  return plan;
+}
+function kartenzeilen(struktur, feld, quellen = {}) {
+  const zeilen = [...struktur.kern ?? [], ...struktur.mehr ?? []];
+  const titel = { U: "U", A: "A", I: "I", funktion: "Funktion", klinik: "Klinik" }[feld];
+  const treffer = feld === "name" ? [] : zeilen.filter((z) => new RegExp(`^\\*\\*${titel}:\\*\\*`).test(z) || feld === "klinik" && /^\*\*(Ausfall|Lähmungsbild):\*\*/.test(z));
+  const q = (struktur.quellen ?? []).map((k) => quellen[k]).filter(Boolean).map((x) => ({ titel: x.titel, url: x.url }));
+  return { zeilen: treffer.map((z) => z.replace(/\*\*/g, "")), quellen: q };
+}
+function zeilenAus(r, feld) {
+  const z = [];
+  for (const g of r.getroffen.filter((x) => x.pflicht !== false)) z.push({ art: "getroffen", text: g.begriff });
+  for (const f of r.fehlt) {
+    const teil = r.teilweise.find((t) => t.begriff === f.begriff);
+    z.push({ art: "luecke", text: `${FELD_TITEL[feld]} fehlt: ${f.begriff}${f.hinweis ? ` (${f.hinweis})` : teil ? " (angedeutet)" : ""}` });
+  }
+  for (const v of r.verwechselt) z.push({ art: "verwechslung", text: v.hinweis ? `Du hast ${v.hinweis.replace(/^(.*?) gehört/, "„$1“ genannt – das gehört")}` : `„${v.begriff}“ gehört woanders hin.` });
+  for (const u of r.ueberzaehlig) z.push({ art: "ueberzaehlig", text: u.hinweis ? `${u.begriff}: ${u.hinweis}` : `${u.begriff} passt hier nicht.` });
+  return z;
+}
+function zaehle(r) {
+  const treffer = r.getroffen.filter((g) => g.pflicht !== false).length;
+  return { treffer, gesamt: treffer + r.fehlt.length };
+}
+function erstellePruefung({ plan, dauer = STANDARD_DAUER, uhr = () => Date.now(), kontext, quellen = {}, engstellen: engstellen2 = [] }) {
+  const start2 = uhr();
+  const ende = start2 + dauer * 6e4;
+  let i = 0;
+  let j = 0;
+  let beendet = plan.length === 0;
+  let schritt = null;
+  let vorabHinweise = [];
+  const protokoll = plan.map((p) => ({ key: p.key, struktur: p.struktur, eintraege: [], vorab: {} }));
+  const aktuell = () => {
+    if (beendet) return null;
+    const p = plan[i];
+    return { struktur: p.struktur, key: p.key, schritt, nr: i + 1, von: plan.length, schrittNr: j + 1, schritte: p.schritte.length, vorab: vorabHinweise };
+  };
+  const verbleibendMs = () => Math.max(0, ende - uhr());
+  const abgelaufen = () => uhr() >= ende;
+  function baueFeld(struktur, art, feld, rr, extra = {}) {
+    const karte = kartenzeilen(struktur, feld, quellen);
+    return { feld, titel: FELD_TITEL[feld], zeilen: zeilenAus(rr, feld), sicher: rr.sicher, anteil: rr.anteil, ...zaehle(rr), karte: art === "liste" ? { zeilen: [], quellen: karte.quellen } : karte, bewertung: rr, ...extra };
+  }
+  function betritt() {
+    vorabHinweise = [];
+    while (!beendet) {
+      const p = plan[i];
+      const s = p.schritte[j];
+      const kredit = protokoll[i].vorab;
+      const felder = s.felder ?? [];
+      const schon = s.art === "uai" || s.art === "frei" ? felder.filter((f) => kredit[f]) : [];
+      if (schon.length === felder.length && schon.length) {
+        protokoll[i].eintraege.push({ schritt: s.id, vorab: true, felder: schon.map((f) => baueFeld(p.struktur, s.art, f, kredit[f], { vorab: true })) });
+        vorabHinweise.push(...schon.map((f) => FELD_TITEL[f]));
+        if (j + 1 < p.schritte.length) {
+          j += 1;
+          continue;
+        }
+        if (i + 1 >= plan.length || abgelaufen()) {
+          beendet = true;
+          schritt = null;
+          return;
+        }
+        i += 1;
+        j = 0;
+        vorabHinweise = [];
+        continue;
+      }
+      if (schon.length) {
+        const rest = felder.filter((f) => !kredit[f]);
+        schritt = { ...s, felder: rest, vorabFelder: schon, frage: s.art === "uai" ? uaiFrage(rest) : s.frage };
+        vorabHinweise.push(...schon.map((f) => FELD_TITEL[f]));
+      } else schritt = s;
+      return;
+    }
+    schritt = null;
+  }
+  if (!beendet) betritt();
+  function trage(eintrag) {
+    protokoll[i].eintraege.push(eintrag);
+  }
+  function offeneFelder() {
+    const p = plan[i];
+    const aus = /* @__PURE__ */ new Set();
+    for (const s of p.schritte.slice(j + 1)) if (s.art === "uai" || s.art === "frei") {
+      for (const f of s.felder ?? []) if (!protokoll[i].vorab[f]) aus.add(f);
+    }
+    return aus;
+  }
+  function antworte(text) {
+    const a = aktuell();
+    if (!a || a.schritt.art === "zeigen") return null;
+    const { struktur, schritt: s } = a;
+    const ergebnisse = [];
+    const t = String(text ?? "");
+    if (s.art === "liste") {
+      const r = bewerteListe({ antwort: t, erwartet: s.erwartet, mindestens: s.mindestens });
+      ergebnisse.push({ feld: s.feld, r });
+    } else if (s.art === "uai") {
+      const alle = bewerteUAI({ antwort: t, struktur, kontext, felder: s.felder });
+      for (const f of s.felder) ergebnisse.push({ feld: f, r: alle[f] });
+    } else {
+      for (const f of s.felder) {
+        const r = ohneFeldverwechslung(bewerteAntwort({ antwort: t, feld: f, struktur, kontext }));
+        ergebnisse.push({ feld: f, r });
+      }
+    }
+    const notizen = [];
+    if (t.trim() && s.art !== "liste") {
+      for (const f of offeneFelder()) {
+        if (s.felder?.includes(f)) continue;
+        const r = ohneFeldverwechslung(bewerteAntwort({ antwort: t, feld: f, struktur, kontext }));
+        const pflicht = r.getroffen.filter((g) => g.pflicht !== false);
+        if (!pflicht.length) continue;
+        notizen.push({ feld: f, titel: FELD_TITEL[f], begriffe: pflicht.map((g) => g.begriff), sicher: r.sicher });
+        if (r.sicher) protokoll[i].vorab[f] = r;
+      }
+    }
+    return abschliesse(a, t, ergebnisse, { notizen });
+  }
+  function zeigenErgebnis({ richtig, hilfe = false }) {
+    const a = aktuell();
+    if (!a || a.schritt.art !== "zeigen") return null;
+    const r = { feld: "name", getroffen: richtig ? [{ begriff: a.struktur.latein, pflicht: true }] : [], fehlt: richtig ? [] : [{ begriff: a.struktur.latein }], teilweise: [], verwechselt: [], ueberzaehlig: [], unerkannt: [], sicher: richtig && !hilfe, anteil: richtig && !hilfe ? 1 : 0 };
+    return abschliesse(a, "", [{ feld: "name", r }], { zeigen: true });
+  }
+  function weissNicht() {
+    const a = aktuell();
+    if (!a) return null;
+    if (a.schritt.art === "zeigen") return zeigenErgebnis({ richtig: false, hilfe: true });
+    return antworte("");
+  }
+  function abschliesse(a, antwort, ergebnisse, extra = {}) {
+    const felder = ergebnisse.map(({ feld, r }) => {
+      let rr = r;
+      if (!rr.getroffen.length && !rr.fehlt.length && a.schritt.art !== "liste") {
+        rr = bewerteAntwort({ antwort: "", feld, struktur: a.struktur, kontext });
+      }
+      return baueFeld(a.struktur, a.schritt.art, feld, rr);
+    });
+    for (const f of a.schritt.vorabFelder ?? []) felder.push(baueFeld(a.struktur, a.schritt.art, f, protokoll[i].vorab[f], { vorab: true }));
+    const eintrag = { schritt: a.schritt.id, antwort, felder, ...extra };
+    trage(eintrag);
+    return { schritt: a.schritt, felder, sicher: felder.every((f) => f.sicher), antwort, vorab: a.vorab, ...extra };
+  }
+  function weiter() {
+    if (beendet) return null;
+    const p = plan[i];
+    if (j + 1 < p.schritte.length) {
+      j += 1;
+    } else if (i + 1 >= plan.length || abgelaufen()) {
+      beendet = true;
+      return null;
+    } else {
+      i += 1;
+      j = 0;
+    }
+    betritt();
+    return aktuell();
+  }
+  function beende() {
+    beendet = true;
+  }
+  function uebersicht() {
+    const zeilen = [];
+    let treffer = 0;
+    let gesamt = 0;
+    for (const p of protokoll) {
+      if (!p.eintraege.length) continue;
+      const felder = p.eintraege.flatMap((e) => e.felder);
+      const t = felder.reduce((n, f) => n + f.treffer, 0);
+      const g = felder.reduce((n, f) => n + f.gesamt, 0);
+      treffer += t;
+      gesamt += g;
+      const anteil = g ? t / g : 0;
+      const alleSicher = felder.every((f) => f.sicher);
+      const status = alleSicher ? "sicher" : anteil >= LUECKE_AB ? "luecke" : "nicht";
+      zeilen.push({ key: p.key, struktur: p.struktur, status, anteil, treffer: t, gesamt: g, luecken: felder.filter((f) => !f.sicher).map((f) => f.titel) });
+    }
+    const rang = { nicht: 0, luecke: 1, sicher: 2 };
+    const wiederholen = zeilen.filter((z) => z.status !== "sicher").sort((a, b) => rang[a.status] - rang[b.status] || a.anteil - b.anteil).slice(0, 3);
+    return { zeilen, wiederholen, getroffenProzent: gesamt ? Math.round(treffer / gesamt * 100) : 0, besprochen: zeilen.length };
+  }
+  return { aktuell, antworte, zeigenErgebnis, weissNicht, weiter, beende, uebersicht, verbleibendMs, abgelaufen, protokoll: () => protokoll, beendet: () => beendet, anzahl: plan.length };
+}
+function baueSampleAnfrage({ frage: frage2, antwort, felder }) {
+  const zeilen = felder.flatMap((f) => f.karte.zeilen.map((z) => `- ${z}`));
+  const quellen = [...new Set(felder.flatMap((f) => f.karte.quellen.map((q) => q.titel)))].map((q) => `- ${q}`);
+  return [
+    "Du bist ein freundlicher Prüfer für Physiotherapie-Anatomie. Bewerte die Antwort NUR gegen die Kartenzeilen unten. Nenne in höchstens 3 Sätzen auf Deutsch, was stimmt und welche Punkte der Kartenzeilen fehlen. Ergänze nichts, was nicht in den Kartenzeilen steht, und erfinde nichts.",
+    `Frage: ${frage2}`,
+    `Antwort: ${antwort || "(keine Antwort)"}`,
+    `Kartenzeilen:
+${zeilen.join("\n") || "- (keine)"}`,
+    `Quellen:
+${quellen.join("\n") || "- (keine)"}`
+  ].join("\n\n");
+}
+
+// app/js/pruefungsblatt.js
+var SVG4 = "http://www.w3.org/2000/svg";
+var ZU_MS2 = 340;
+var SPRECHER_KEY = "lernatlas:pruefer-spricht";
+var IOS_HINWEIS_KEY = "lernatlas:diktat-hinweis";
+var NOTE = { sicher: "gut", luecke: "schwer", nicht: "nochmal" };
+var STATUS_TEXT = { sicher: "sicher", luecke: "lückenhaft", nicht: "nicht gewusst" };
+var SYMBOL = {
+  sicher: "M4.5 12.5 9.5 17.5 19.5 6.5",
+  getroffen: "M4.5 12.5 9.5 17.5 19.5 6.5",
+  luecke: "M4 13c2.5-4 4.500-4 6.500 0s4 4 6.500 0",
+  nicht: "M6 6l12 12M18 6 6 18",
+  vorab: "M4.5 12.5 9.5 17.5 19.5 6.5",
+  verwechslung: "M7 8h11l-3-3M17 16H6l3 3",
+  ueberzaehlig: "M12 6v7M12 17v.5",
+  teilweise: "M4 13c2.5-4 4.500-4 6.500 0s4 4 6.500 0"
+};
+var lokal = () => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+var lies = (k) => {
+  try {
+    return lokal()?.getItem(k) ?? null;
+  } catch {
+    return null;
+  }
+};
+var schreib = (k, w) => {
+  try {
+    lokal()?.setItem(k, w);
+  } catch {
+  }
+};
+var mmss = (ms) => {
+  const s = Math.ceil(ms / 1e3);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, strukturen, gelenke = [], dokument = document, fenster = window, uhr = () => Date.now(), zufall = Math.random }) {
+  const blatt = dokument.getElementById("pruefung");
+  const inhalt = dokument.getElementById("pruefung-inhalt");
+  const nachId2 = new Map(strukturen.map((s) => [s.id, s]));
+  const idsVonKey = /* @__PURE__ */ new Map();
+  for (const s of strukturen) {
+    const key = schluessel(s);
+    if (!idsVonKey.has(key)) idsVonKey.set(key, []);
+    idsVonKey.get(key).push(s.id);
+  }
+  const kapitel = kapitelAus(strukturen);
+  const zeigen = erstelleZeigen({ atlas: atlas2, nachId: nachId2, idsVon: (key) => idsVonKey.get(key) ?? [] });
+  const still = () => Boolean(fenster.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  let offen = false;
+  let schliessTimer = null;
+  let kontext = null;
+  let engstellen2 = null;
+  let lauf = null;
+  let ebenenVorher = null;
+  let wahl = { thema: "querbeet", fokus: null, kapitel: null, dauer: STANDARD_DAUER };
+  const claudeNutzen = async (name) => {
+    try {
+      return await fenster.claude?.use?.(name) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const faehig = { tts: null, dictation: null, sample: null, geprueft: false };
+  async function pruefeFaehigkeiten() {
+    if (faehig.geprueft) return;
+    faehig.geprueft = true;
+    [faehig.tts, faehig.dictation, faehig.sample] = await Promise.all(["tts", "dictation", "sample"].map(claudeNutzen));
+    if (lauf) zeichneGespraech();
+    else if (offen) zeichneWahl();
+  }
+  const synthese = () => fenster.speechSynthesis ?? null;
+  const deutscheStimme = () => synthese()?.getVoices?.().find((v) => /^de/i.test(v.lang)) ?? null;
+  const sprechenMoeglich = () => Boolean(faehig.tts || synthese() && deutscheStimme());
+  const prueferSpricht = () => sprechenMoeglich() && lies(SPRECHER_KEY) === "ja";
+  function sprich(text) {
+    if (!prueferSpricht() || !text) return;
+    if (faehig.tts) return void faehig.tts.speak(text, { language: "de" }).catch(() => {
+    });
+    try {
+      synthese().cancel();
+      const u = new fenster.SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      u.voice = deutscheStimme();
+      synthese().speak(u);
+    } catch {
+    }
+  }
+  const stoppeSprache = () => {
+    try {
+      faehig.tts?.stop?.();
+      synthese()?.cancel?.();
+    } catch {
+    }
+  };
+  const bau = (tag, klasse, text) => {
+    const k = dokument.createElement(tag);
+    if (klasse) k.className = klasse;
+    if (text !== void 0) k.textContent = text;
+    return k;
+  };
+  const knopf3 = (text, klasse, rueckruf, extra = {}) => {
+    const b = bau("button", klasse, text);
+    b.type = "button";
+    for (const [n, w] of Object.entries(extra)) b.setAttribute(n, w);
+    b.addEventListener("click", rueckruf);
+    return b;
+  };
+  function symbol(art) {
+    const s = dokument.createElementNS(SVG4, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+    s.setAttribute("class", `pruef-symbol ${art}`);
+    const p = dokument.createElementNS(SVG4, "path");
+    p.setAttribute("d", SYMBOL[art] ?? SYMBOL.luecke);
+    s.append(p);
+    return s;
+  }
+  const lateinText = (s) => bau("em", "", s.latein);
+  function fokusListe() {
+    return atlas2.quiz?.fokusDaten?.liste?.() ?? [];
+  }
+  function zeichneWahl() {
+    stoppeSprache();
+    const teile = [];
+    teile.push(bau("p", "pruef-einleitung", "Wie vor dem Prüfer: Er zeigt oder fragt, du antwortest frei – und er hakt nach."));
+    const thema = bau("div", "pruef-gruppe");
+    thema.setAttribute("role", "group");
+    thema.setAttribute("aria-label", "Thema");
+    thema.append(bau("h3", "", "Thema"));
+    const reihe = bau("div", "pruef-reihe");
+    for (const [id, text] of [["fokus", "Knochen/Gelenk"], ["kapitel", "Kapitel"], ["querbeet", "Querbeet"]]) {
+      const b = knopf3(text, "pruef-wahl", () => {
+        wahl.thema = id;
+        zeichneWahl();
+      }, { "aria-pressed": String(wahl.thema === id), "data-thema": id });
+      reihe.append(b);
+    }
+    thema.append(reihe);
+    if (wahl.thema === "fokus") {
+      const liste = fokusListe();
+      const sel = bau("select", "pruef-auswahl");
+      sel.setAttribute("aria-label", "Knochen oder Gelenk wählen");
+      sel.id = "pruefung-fokus";
+      for (const e of liste) {
+        const o = bau("option", "", e.deutsch ? `${e.latein} (${e.deutsch})` : e.latein);
+        o.value = e.id;
+        sel.append(o);
+      }
+      if (!wahl.fokus || !liste.some((e) => e.id === wahl.fokus)) wahl.fokus = liste[0]?.id ?? null;
+      sel.value = wahl.fokus ?? "";
+      sel.addEventListener("change", () => wahl.fokus = sel.value);
+      thema.append(sel);
+    } else if (wahl.thema === "kapitel") {
+      const sel = bau("select", "pruef-auswahl");
+      sel.setAttribute("aria-label", "Kapitel wählen");
+      sel.id = "pruefung-kapitel";
+      for (const k of kapitel) {
+        const o = bau("option", "", k.titel);
+        o.value = k.id;
+        sel.append(o);
+      }
+      if (!wahl.kapitel || !kapitel.some((k) => k.id === wahl.kapitel)) wahl.kapitel = kapitel[0]?.id ?? null;
+      sel.value = wahl.kapitel ?? "";
+      sel.addEventListener("change", () => wahl.kapitel = sel.value);
+      thema.append(sel);
+    }
+    teile.push(thema);
+    const dauer = bau("div", "pruef-gruppe");
+    dauer.setAttribute("role", "group");
+    dauer.setAttribute("aria-label", "Dauer");
+    dauer.append(bau("h3", "", "Dauer"));
+    const dr = bau("div", "pruef-reihe");
+    for (const d of DAUERN) {
+      dr.append(knopf3(`${d} min`, "pruef-wahl", () => {
+        wahl.dauer = d;
+        zeichneWahl();
+      }, { "aria-pressed": String(wahl.dauer === d), "data-dauer": String(d) }));
+    }
+    dauer.append(dr);
+    teile.push(dauer);
+    if (sprechenMoeglich()) teile.push(sprecherSchalter());
+    const meldung = bau("p", "pruef-meldung");
+    meldung.id = "pruefung-meldung";
+    meldung.setAttribute("role", "status");
+    const start2 = knopf3("Prüfung starten", "pruef-haupt", () => starte(meldung), { id: "pruefung-start" });
+    teile.push(start2, meldung);
+    inhalt.replaceChildren(...teile);
+    blatt.dataset.phase = "wahl";
+    el("pruefung-titel").textContent = "Mündliche Prüfung";
+  }
+  const el = (id) => dokument.getElementById(id);
+  function sprecherSchalter() {
+    const label = bau("label", "pruef-schalter");
+    const cb = bau("input");
+    cb.type = "checkbox";
+    cb.checked = lies(SPRECHER_KEY) === "ja";
+    cb.id = "pruefung-spricht";
+    cb.addEventListener("change", () => {
+      schreib(SPRECHER_KEY, cb.checked ? "ja" : "nein");
+      if (!cb.checked) stoppeSprache();
+      else if (lauf?.aktuell) sprich(lauf.aktuell.schritt.frage);
+    });
+    label.append(cb, bau("span", "", "Prüfer spricht"));
+    return label;
+  }
+  async function starte(meldung) {
+    kontext ??= baueBewertungskontext(strukturen);
+    engstellen2 ??= await ladeEngstellen(dokument).catch(() => []);
+    const fokusDaten = atlas2.quiz?.fokusDaten;
+    let liste = null;
+    if (wahl.thema === "fokus" && wahl.fokus) liste = (fokusDaten?.pool(wahl.fokus)?.schluessel ?? []).filter((k) => !k.startsWith("fokus:"));
+    else if (wahl.thema === "kapitel") liste = kapitel.find((k) => k.id === wahl.kapitel)?.schluessel ?? [];
+    const partnerVon = (s) => (fokusDaten?.pool(s.id)?.gruppen.partner ?? []).map((id) => nachId2.get(id)).filter(Boolean);
+    const plan = planeGespraech({ strukturen, schluesselListe: liste, dauer: wahl.dauer, zufall, kontext, engstellen: engstellen2, partnerVon });
+    if (!plan.length) {
+      meldung.textContent = "Dazu gibt es noch kein Gespräch – wähle ein anderes Thema.";
+      return;
+    }
+    atlas2.waehle?.(null, { karte: false });
+    atlas2.viewer?.setzeMarkStil?.("eis");
+    ebenenVorher ??= { ...atlas2.ebenenAn?.() ?? {} };
+    lauf = { p: erstellePruefung({ plan, dauer: wahl.dauer, uhr, kontext, quellen: atlas2.daten?.quellen ?? {}, engstellen: engstellen2 }), dauer: wahl.dauer, takt: null, aktuell: null, rueck: null, mic: null };
+    lauf.aktuell = lauf.p.aktuell();
+    lauf.takt = fenster.setInterval(zeitBand, 1e3);
+    zeichneGespraech();
+  }
+  function zeitBand() {
+    if (!lauf) return;
+    const rest = lauf.p.verbleibendMs();
+    const band = el("pruefung-band");
+    if (band) band.style.setProperty("--a", String(Math.max(0, rest / (lauf.dauer * 6e4))));
+    const z = el("pruefung-zeit");
+    if (z) z.textContent = rest > 0 ? mmss(rest) : "Zeit um";
+  }
+  function kopfZeile(a) {
+    const kopf = bau("div", "pruef-stand");
+    const t = bau("span", "", `Frage ${a.nr} von ${a.von}`);
+    const z = bau("span", "pruef-zeit", "");
+    z.id = "pruefung-zeit";
+    const b = bau("div", "pruef-band");
+    b.id = "pruefung-band";
+    b.setAttribute("role", "presentation");
+    b.append(bau("span", ""));
+    kopf.append(t, z, b);
+    return kopf;
+  }
+  function zeichneGespraech() {
+    if (!lauf) return;
+    const a = lauf.aktuell;
+    if (!a) return zeichneEnde();
+    if (!lauf.rueck) zeigen.abbrechen();
+    blatt.dataset.phase = "gespraech";
+    const teile = [kopfZeile(a)];
+    const s = a.struktur;
+    const frage2 = bau("p", "pruef-frage", a.schritt.frage);
+    frage2.id = "pruefung-frage";
+    if (a.vorab?.length && !lauf.rueck) {
+      const v = bau("ul", "pruef-zeilen pruef-vorab");
+      v.id = "pruefung-vorab";
+      for (const titel of a.vorab) v.append(zeile("vorab", `${titel} hast du schon genannt`));
+      teile.push(v);
+    }
+    teile.push(frage2);
+    if (a.schritt.art === "zeigen") teile.push(...zeigenTeile(a));
+    else teile.push(...antwortTeile(a));
+    if (lauf.rueck) teile.push(rueckmeldung(lauf.rueck, a));
+    inhalt.replaceChildren(...teile);
+    el("pruefung-titel").textContent = "Mündliche Prüfung";
+    zeitBand();
+    if (!lauf.rueck) {
+      if (a.schritt.art === "erkennen") zeigeStruktur(s);
+      else if (a.schritt.art === "zeigen") atlas2.waehle?.(null, { karte: false });
+      else if (a.schritt.art === "frei" && s.typ === "punkt") zeigeStruktur(s);
+      sprich(a.schritt.frage);
+      if (a.schritt.art === "zeigen") starteZeigen(a);
+      else el("pruefung-antwort")?.focus({ preventScroll: true });
+    }
+  }
+  function zeigeStruktur(s) {
+    atlas2.waehle?.(s.id, { fliegen: true, karte: false, schild: false, ohneGebiet: true });
+    if (["knochen", "teil", "punkt"].includes(s.typ)) atlas2.quizZeige?.(s);
+  }
+  function zeigenTeile(a) {
+    const teile = [];
+    const hinweis = bau("p", "pruef-hinweis", "Tippe im Modell darauf.");
+    hinweis.id = "pruefung-zeige-hinweis";
+    hinweis.setAttribute("role", "status");
+    const reihe = bau("div", "pruef-knoepfe");
+    lauf.zielKnopf = knopf3("Ziel zeigen", "pruef-leise", () => zeigen.zielZeigen(), { id: "pruefung-ziel" });
+    lauf.zielKnopf.hidden = true;
+    reihe.append(knopf3("Weiß ich nicht", "pruef-leise", () => zeigen.aktiv() ? zeigen.zielZeigen() : null, { id: "pruefung-weiss-nicht" }), lauf.zielKnopf);
+    teile.push(hinweis, reihe);
+    return teile;
+  }
+  function starteZeigen(a) {
+    const schritt = a.schritt;
+    const meldung = el("pruefung-zeige-hinweis");
+    zeigen.zeigeAuf({
+      ziele: new Set(schritt.ziele),
+      modus: "eine",
+      ebenen: [schritt.ebene ?? EBENE_DER_ART[a.struktur.typ]],
+      beiFehl: ({ name, hilfe }) => {
+        if (meldung) meldung.textContent = `Das ist: ${name}. Versuch es noch einmal.`;
+        if (hilfe && lauf?.zielKnopf) lauf.zielKnopf.hidden = false;
+      },
+      beiFertig: ({ richtig, hilfe }) => {
+        if (!lauf || lauf.aktuell !== a) return;
+        lauf.rueck = lauf.p.zeigenErgebnis({ richtig, hilfe });
+        zeichneGespraech();
+      }
+    });
+  }
+  function antwortTeile(a) {
+    const teile = [];
+    const feld = bau("textarea", "pruef-antwort");
+    feld.id = "pruefung-antwort";
+    feld.rows = a.schritt.art === "uai" ? 4 : 3;
+    feld.setAttribute("aria-labelledby", "pruefung-frage");
+    feld.setAttribute("autocapitalize", "sentences");
+    feld.setAttribute("autocomplete", "off");
+    feld.setAttribute("spellcheck", "false");
+    feld.placeholder = a.schritt.art === "uai" ? "z. B. Ursprung …, Ansatz …, Innervation …" : "Deine Antwort";
+    feld.disabled = Boolean(lauf.rueck);
+    if (lauf.rueck) {
+      feld.rows = 2;
+      feld.classList.add("fertig");
+    }
+    if (lauf.rueck) feld.value = lauf.rueck.antwort;
+    feld.addEventListener("focus", () => fenster.setTimeout(() => feld.scrollIntoView?.({ block: "nearest" }), 250));
+    feld.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        gibAb(feld);
+      }
+    });
+    const zeile2 = bau("div", "pruef-eingabe");
+    zeile2.append(feld);
+    if (faehig.dictation && !lauf.rueck) zeile2.append(mikrofon(feld));
+    teile.push(zeile2);
+    if (!lauf.rueck) {
+      const h = diktierHinweis();
+      if (h) teile.push(h);
+      const reihe = bau("div", "pruef-knoepfe");
+      reihe.append(
+        knopf3("Antworten", "pruef-haupt", () => gibAb(feld), { id: "pruefung-antworten" }),
+        knopf3("Weiß ich nicht", "pruef-leise", () => {
+          lauf.rueck = lauf.p.weissNicht();
+          zeichneGespraech();
+        }, { id: "pruefung-weiss-nicht" })
+      );
+      teile.push(reihe);
+    }
+    return teile;
+  }
+  function gibAb(feld) {
+    if (!lauf || lauf.rueck) return;
+    lauf.mic?.beenden?.();
+    lauf.rueck = lauf.p.antworte(feld.value);
+    zeichneGespraech();
+  }
+  function diktierHinweis() {
+    if (faehig.dictation || lies(IOS_HINWEIS_KEY) === "ja") return null;
+    const ua = fenster.navigator?.userAgent ?? "";
+    const ios = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && (fenster.navigator?.maxTouchPoints ?? 0) > 1;
+    if (!ios) return null;
+    schreib(IOS_HINWEIS_KEY, "ja");
+    const p = bau("p", "pruef-hinweis diktat-hinweis", "Tipp: Sprich deine Antwort mit der Diktiertaste (Mikrofon) deiner Tastatur ein.");
+    return p;
+  }
+  function mikrofon(feld) {
+    const b = knopf3("", "pruef-mic", () => {
+    }, { "aria-label": "Antwort diktieren", "aria-pressed": "false", id: "pruefung-mic" });
+    const s = dokument.createElementNS(SVG4, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    const p = dokument.createElementNS(SVG4, "path");
+    p.setAttribute("d", "M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3ZM6 11.500a6 6 0 0 0 12 0M12 17.500V21");
+    s.append(p);
+    b.append(s);
+    let basis = "";
+    const d = faehig.dictation;
+    const stand = (an) => b.setAttribute("aria-pressed", String(an));
+    d.onState?.(({ state }) => stand(state === "listening" || state === "starting"));
+    d.onPartial?.(({ text }) => feld.value = `${basis}${text}`);
+    d.onFinal?.(({ text }) => {
+      basis = `${basis}${text} `;
+      feld.value = basis;
+    });
+    lauf.mic = { beenden: () => d.stop?.().catch?.(() => {
+    }) };
+    b.addEventListener("click", () => {
+      if (b.getAttribute("aria-pressed") === "true") return void d.stop().catch(() => {
+      });
+      basis = feld.value ? `${feld.value.trimEnd()} ` : "";
+      stoppeSprache();
+      d.start().catch((e) => {
+        if (e?.code === "not_granted") b.hidden = true;
+      });
+    });
+    return b;
+  }
+  function rueckmeldung(r, a) {
+    const box = bau("div", "pruef-rueck");
+    box.id = "pruefung-rueck";
+    box.setAttribute("role", "status");
+    for (const f of r.felder) {
+      const abschnitt = bau("section", "pruef-feld");
+      abschnitt.dataset.feld = f.feld;
+      abschnitt.dataset.sicher = f.sicher ? "ja" : "nein";
+      abschnitt.append(bau("h3", "", f.vorab ? `${f.titel} · schon genannt` : f.titel));
+      const ul = bau("ul", "pruef-zeilen");
+      if (!f.zeilen.length) ul.append(zeile("luecke", "Dazu gab es keine Antwort."));
+      for (const z of f.zeilen) ul.append(zeile(z.art, z.text));
+      abschnitt.append(ul);
+      if (f.karte.zeilen.length || f.karte.quellen.length) abschnitt.append(kartenzeile(f.karte));
+      box.append(abschnitt);
+    }
+    if (r.notizen?.length) {
+      const n = bau("ul", "pruef-zeilen pruef-vorab");
+      n.setAttribute("aria-label", "Schon richtig genannt");
+      for (const x of r.notizen.filter((x2) => x2.sicher || x2.begriffe.length)) n.append(zeile("vorab", `Richtig – gehört ${{ Ursprung: "zum Ursprung", Ansatz: "zum Ansatz", Innervation: "zur Innervation", Funktion: "zur Funktion", Klinik: "zur Klinik" }[x.titel] ?? `zu: ${x.titel}`}: ${x.begriffe.join(", ")} (wird gleich gefragt)`));
+      box.append(n);
+    }
+    const reihe = bau("div", "pruef-knoepfe");
+    const sample = sampleKnopf(r, a, box);
+    if (sample) reihe.append(sample);
+    const weiter = knopf3(lauf.p.abgelaufen() && a.schrittNr === a.schritte ? "Zur Übersicht" : "Weiter", "pruef-haupt", naechster, { id: "pruefung-weiter" });
+    reihe.append(weiter);
+    box.append(reihe);
+    fenster.setTimeout(() => weiter.focus({ preventScroll: true }), 0);
+    return box;
+  }
+  function zeile(art, text) {
+    const li = bau("li", `pruef-zeile ${art}`);
+    li.append(symbol(art), bau("span", "", text));
+    return li;
+  }
+  function kartenzeile(karte) {
+    const d = bau("details", "pruef-karte");
+    d.append(bau("summary", "", "Kartenzeile & Quelle"));
+    for (const z of karte.zeilen) d.append(bau("p", "", z));
+    for (const q of karte.quellen) {
+      if (q.url && /^https:\/\//.test(q.url)) {
+        const a = bau("a", "pruef-quelle", q.titel);
+        a.href = q.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        d.append(a);
+      } else d.append(bau("p", "pruef-quelle", q.titel));
+    }
+    return d;
+  }
+  function sampleKnopf(r, a, box) {
+    if (!faehig.sample || !r.antwort) return null;
+    const b = knopf3("Ausführliche Rückmeldung", "pruef-leise", async () => {
+      b.disabled = true;
+      const aus = bau("p", "pruef-ki");
+      aus.setAttribute("role", "status");
+      aus.textContent = "Einen Moment …";
+      box.insertBefore(aus, box.lastChild);
+      try {
+        const res = await faehig.sample(baueSampleAnfrage({ frage: a.schritt.frage, antwort: r.antwort, felder: r.felder }), { modelTier: "default", cache: false });
+        aus.textContent = res.text;
+        b.remove();
+      } catch (e) {
+        if (e?.code === "not_granted") {
+          aus.remove();
+          b.remove();
+        } else {
+          aus.textContent = e?.code === "rate_limited" ? "Gerade zu viele Anfragen – versuch es später noch einmal." : "Das hat gerade nicht geklappt.";
+          b.disabled = false;
+        }
+      }
+    }, { id: "pruefung-sample" });
+    return b;
+  }
+  function naechster() {
+    if (!lauf) return;
+    lauf.rueck = null;
+    lauf.mic?.beenden?.();
+    stoppeSprache();
+    lauf.aktuell = lauf.p.weiter();
+    zeichneGespraech();
+  }
+  function stelleEbenenWiederHer() {
+    const vorher = ebenenVorher;
+    ebenenVorher = null;
+    if (!vorher) return;
+    const jetzt = atlas2.ebenenAn?.() ?? {};
+    for (const [ebene, an] of Object.entries(vorher)) if (jetzt[ebene] !== an) atlas2.zeigeEbene?.(ebene, an);
+  }
+  function zeichneEnde() {
+    zeigen.abbrechen();
+    stoppeSprache();
+    fenster.clearInterval(lauf.takt);
+    atlas2.viewer?.setzeMarkStil?.("karmin");
+    atlas2.quizZeige?.(null);
+    atlas2.waehle?.(null, { karte: false });
+    stelleEbenenWiederHer();
+    const u = lauf.p.uebersicht();
+    blatt.dataset.phase = "ende";
+    const teile = [];
+    if (!lauf.gemeldet) {
+      lauf.gemeldet = true;
+      for (const z of u.zeilen) {
+        fortschritt2.bewerte(z.key, NOTE[z.status]);
+        fortschritt2.meldeAntwort({ kapitel: kapitelId(z.struktur), richtig: z.status === "sicher" });
+      }
+    }
+    teile.push(bau("p", "pruef-prozent", `Kernbegriffe getroffen: ${u.getroffenProzent} %`));
+    teile.push(bau("p", "pruef-sub", u.besprochen ? `${u.besprochen} ${u.besprochen === 1 ? "Struktur" : "Strukturen"} besprochen` : "Noch nichts besprochen."));
+    const ul = bau("ul", "pruef-uebersicht");
+    for (const z of u.zeilen) {
+      const li = bau("li", `pruef-uzeile ${z.status}`);
+      li.dataset.status = z.status;
+      const text = bau("span", "pruef-uname");
+      text.append(lateinText(z.struktur), bau("small", "", z.status === "sicher" ? STATUS_TEXT.sicher : `${STATUS_TEXT[z.status]}${z.luecken.length ? ` · ${z.luecken.join(", ")}` : ""}`));
+      li.append(symbol(z.status), text, bau("span", "pruef-upro", `${Math.round(z.anteil * 100)} %`));
+      ul.append(li);
+    }
+    teile.push(ul);
+    const reihe = bau("div", "pruef-knoepfe");
+    if (u.wiederholen.length) {
+      reihe.append(knopf3(`Diese ${u.wiederholen.length} wiederholen`, "pruef-haupt", () => {
+        const keys = u.wiederholen.map((z) => z.key);
+        beende();
+        atlas2.heute?.startRunde?.({ schluessel: keys }, null);
+      }, { id: "pruefung-wiederholen" }));
+    }
+    reihe.append(knopf3("Noch eine Runde", "pruef-leise", () => {
+      lauf = null;
+      zeichneWahl();
+    }, { id: "pruefung-nochmal" }), knopf3("Fertig", "pruef-leise", () => schliesse(), { id: "pruefung-fertig" }));
+    teile.push(reihe);
+    inhalt.replaceChildren(...teile);
+    el("pruefung-titel").textContent = "Übersicht";
+    el("pruefung-wiederholen")?.focus({ preventScroll: true }) ?? el("pruefung-fertig").focus({ preventScroll: true });
+  }
+  function beende() {
+    if (lauf) {
+      fenster.clearInterval(lauf.takt);
+      lauf.mic?.beenden?.();
+      lauf = null;
+    }
+    zeigen.abbrechen();
+    stoppeSprache();
+    atlas2.viewer?.setzeMarkStil?.("karmin");
+    atlas2.quizZeige?.(null);
+    schliesse({ fokus: false });
+  }
+  function vorzeitig() {
+    if (!lauf || blatt.dataset.phase === "ende") return schliesse();
+    lauf.p.beende();
+    lauf.aktuell = null;
+    lauf.rueck = null;
+    zeichneEnde();
+  }
+  function oeffne(optionen = {}) {
+    if (atlas2.quiz?.an?.()) {
+      const an = el("quiz-an");
+      if (an?.checked) {
+        an.checked = false;
+        an.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    atlas2.touren?.beende?.();
+    if (optionen.fokus) wahl = { ...wahl, thema: "fokus", fokus: optionen.fokus };
+    clearTimeout(schliessTimer);
+    pruefeFaehigkeiten();
+    if (!offen) {
+      offen = true;
+      blatt.hidden = false;
+      void blatt.offsetWidth;
+      blatt.classList.add("da");
+    }
+    if (lauf) zeichneGespraech();
+    else zeichneWahl();
+    blatt.focus({ preventScroll: true });
+    passeTastaturAn();
+  }
+  function schliesse({ fokus = true } = {}) {
+    if (!offen) return;
+    if (lauf && blatt.dataset.phase !== "ende") {
+      fenster.clearInterval(lauf.takt);
+      lauf.mic?.beenden?.();
+      lauf = null;
+    } else if (lauf) lauf = null;
+    zeigen.abbrechen();
+    stoppeSprache();
+    atlas2.viewer?.setzeMarkStil?.("karmin");
+    atlas2.quizZeige?.(null);
+    stelleEbenenWiederHer();
+    offen = false;
+    blatt.classList.remove("da");
+    clearTimeout(schliessTimer);
+    schliessTimer = setTimeout(() => blatt.hidden = true, still() ? 0 : ZU_MS2);
+    if (fokus) fenster.document?.getElementById("heute-chip")?.focus?.({ preventScroll: true });
+  }
+  function passeTastaturAn() {
+    const vv = fenster.visualViewport;
+    if (!vv) return;
+    const verdeckt = Math.max(0, fenster.innerHeight - vv.height - vv.offsetTop);
+    blatt.style.setProperty("--pruef-tastatur", `${Math.round(verdeckt)}px`);
+    blatt.style.setProperty("--pruef-hoehe", `${Math.round(vv.height)}px`);
+  }
+  fenster.visualViewport?.addEventListener("resize", passeTastaturAn);
+  fenster.visualViewport?.addEventListener("scroll", passeTastaturAn);
+  el("pruefung-zu").addEventListener("click", () => schliesse());
+  el("pruefung-beenden").addEventListener("click", () => vorzeitig());
+  dokument.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && offen && !e.defaultPrevented && !dokument.querySelector("dialog[open]")) {
+      e.preventDefault();
+      schliesse();
+    }
+  });
+  el("quiz-an")?.addEventListener("change", () => {
+    if (el("quiz-an").checked) schliesse({ fokus: false });
+  });
+  return { oeffne, schliesse, offen: () => offen, laeuft: () => Boolean(lauf), pruefeFaehigkeiten, zeigen, aktuell: () => lauf?.aktuell ?? null };
+}
+
+// app/js/orientierung.js
+var GESEHEN = "atlas.gesten.gesehen";
+var GEDREHT = "atlas.gesten.gedreht";
+var WEG = 8;
+var AUSBLENDEN = 340;
+var lies2 = (schluessel2) => {
+  try {
+    return localStorage.getItem(schluessel2) === "1";
+  } catch {
+    return false;
+  }
+};
+var merke = (schluessel2) => {
+  try {
+    localStorage.setItem(schluessel2, "1");
+  } catch {
+  }
+};
+function blende(element, an) {
+  clearTimeout(element.__aus);
+  if (an) {
+    if (!element.hidden && element.classList.contains("da")) return;
+    element.hidden = false;
+    void element.offsetWidth;
+    element.classList.add("da");
+  } else if (!element.hidden) {
+    element.classList.remove("da");
+    element.__aus = setTimeout(() => element.hidden = true, AUSBLENDEN);
+  }
+}
+function erstelleOrientierung({ atlas: atlas2, dokument = document, fenster = window }) {
+  const hilfe = dokument.getElementById("gesten");
+  const knopf3 = dokument.getElementById("ansicht-zurueck");
+  const zeiten = { erst: 3e3, wieder: 2e4, sichtbar: 6e3 };
+  let gedreht = lies2(GEDREHT);
+  let gesehen = lies2(GESEHEN);
+  let planer = null;
+  let verstecker = null;
+  const zeiger = /* @__PURE__ */ new Map();
+  const imQuiz = () => Boolean(atlas2.quiz?.an());
+  const mitZeiger = fenster.matchMedia("(pointer: fine)");
+  const beschriftung = () => {
+    const text = mitZeiger.matches ? { drehen: "Ziehen", zoomen: "Mausrad", tippen: "Klicken", wegnehmen: "Doppelklick: wegnehmen" } : { drehen: "Drehen", zoomen: "Zoomen", tippen: "Antippen", wegnehmen: "Doppeltippen: wegnehmen" };
+    for (const [name, wert] of Object.entries(text)) hilfe.querySelector(`[data-geste="${name}"]`).textContent = wert;
+  };
+  function verberge() {
+    clearTimeout(verstecker);
+    blende(hilfe, false);
+  }
+  function zeige() {
+    if (imQuiz() || gedreht || !atlas2.viewer || atlas2.engstellen?.offen()) return;
+    if (atlas2.willkommen?.offen()) return;
+    beschriftung();
+    blende(hilfe, true);
+    gesehen = true;
+    merke(GESEHEN);
+    clearTimeout(verstecker);
+    verstecker = setTimeout(() => {
+      blende(hilfe, false);
+      plane();
+    }, zeiten.sichtbar);
+  }
+  function plane() {
+    clearTimeout(planer);
+    if (gedreht) return;
+    planer = setTimeout(zeige, gesehen ? zeiten.wieder : zeiten.erst);
+  }
+  function eingabe() {
+    verberge();
+    plane();
+  }
+  function hatGedreht() {
+    if (gedreht) return;
+    gedreht = true;
+    merke(GEDREHT);
+    clearTimeout(planer);
+  }
+  fenster.addEventListener("pointerdown", (ereignis) => {
+    zeiger.set(ereignis.pointerId, { x: ereignis.clientX, y: ereignis.clientY });
+    if (zeiger.size > 1 && dokument.getElementById("ansicht").contains(ereignis.target)) hatGedreht();
+    eingabe();
+  }, true);
+  fenster.addEventListener("pointermove", (ereignis) => {
+    const start2 = zeiger.get(ereignis.pointerId);
+    if (!start2) return;
+    if (!dokument.getElementById("ansicht").contains(ereignis.target)) return;
+    if (Math.hypot(ereignis.clientX - start2.x, ereignis.clientY - start2.y) >= WEG) {
+      hatGedreht();
+      eingabe();
+    }
+  }, true);
+  const ende = (ereignis) => zeiger.delete(ereignis.pointerId);
+  fenster.addEventListener("pointerup", ende, true);
+  fenster.addEventListener("pointercancel", ende, true);
+  fenster.addEventListener("wheel", (ereignis) => {
+    if (dokument.getElementById("ansicht").contains(ereignis.target)) hatGedreht();
+    eingabe();
+  }, { capture: true, passive: true });
+  fenster.addEventListener("keydown", eingabe, true);
+  function pruefeKamera() {
+    if (!atlas2.viewer) return;
+    blende(knopf3, atlas2.viewer.weichtVonStartAb());
+  }
+  knopf3.addEventListener("click", () => atlas2.viewer?.setzeAnsichtZurueck());
+  const karte = dokument.getElementById("karte");
+  function rueckeUeberKarte() {
+    const stil = fenster.getComputedStyle(karte);
+    if (karte.hidden || stil.position !== "fixed" || !karte.offsetHeight) {
+      knopf3.style.removeProperty("bottom");
+      return;
+    }
+    knopf3.style.bottom = `${(parseFloat(stil.bottom) || 0) + karte.offsetHeight + 12}px`;
+  }
+  new ResizeObserver(rueckeUeberKarte).observe(karte);
+  new MutationObserver(rueckeUeberKarte).observe(karte, { attributes: true, attributeFilter: ["hidden"] });
+  return {
+    zeiten,
+    /** Nach dem Laden der 3D-Ansicht: Zeitplan der Hilfe starten, auf Kamerabewegung achten. */
+    starte() {
+      atlas2.viewer.beiKamera(pruefeKamera);
+      pruefeKamera();
+      plane();
+    },
+    plane
+  };
+}
+
+// app/js/willkommen.js
+var GESEHEN2 = "atlas.willkommen.gesehen";
+var VERZOEGERUNG_MS = 1500;
+var lies3 = () => {
+  try {
+    return localStorage.getItem(GESEHEN2) === "1";
+  } catch {
+    return false;
+  }
+};
+var merke2 = () => {
+  try {
+    localStorage.setItem(GESEHEN2, "1");
+  } catch {
+  }
+};
+function erstelleWillkommen({ atlas: atlas2, dokument = document, fenster = window }) {
+  const dialog = dokument.getElementById("willkommen");
+  let planer = null;
+  const offen = () => dialog.open;
+  function zeige() {
+    clearTimeout(planer);
+    if (dialog.open) return;
+    dokument.getElementById("quellen")?.close();
+    dialog.showModal();
+    merke2();
+  }
+  dialog.addEventListener("close", () => atlas2.orientierung?.plane());
+  dokument.getElementById("willkommen-zu").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (ereignis) => ereignis.target === dialog && dialog.close());
+  dokument.getElementById("willkommen-los").addEventListener("click", () => dialog.close());
+  dokument.getElementById("willkommen-suche").addEventListener("click", () => {
+    dialog.close();
+    dokument.getElementById("suche").focus();
+  });
+  dokument.getElementById("willkommen-quiz").addEventListener("click", () => {
+    dialog.close();
+    const schalter = dokument.getElementById("quiz-an");
+    if (!schalter.disabled && !schalter.checked) schalter.click();
+  });
+  return {
+    offen,
+    zeige,
+    /** Nach dem Laden der 3D-Ansicht: einmalig für Neue. */
+    planeErsten() {
+      if (fenster.__startHaken?.ohneWillkommen || lies3()) return;
+      clearTimeout(planer);
+      planer = setTimeout(() => {
+        const gestenZeigen = !dokument.getElementById("gesten").hidden;
+        if (atlas2.quiz?.an() || gestenZeigen) return;
+        zeige();
+      }, fenster.__startHaken?.willkommenNach ?? VERZOEGERUNG_MS);
+    }
+  };
+}
+
+// app/js/info.js
+function verbindeInfo({ dokument = document, meldungen: meldungen2, willkommen: willkommen2, version }) {
+  const id = (name) => dokument.getElementById(name);
+  id("version").textContent = version || "Entwicklungsstand";
+  id("willkommen-nochmal").addEventListener("click", () => willkommen2.zeige());
+  const bereich = id("rueckmeldung");
+  const status = id("rueckmeldung-status");
+  const text = id("rueckmeldung-text");
+  const daumen = [...bereich.querySelectorAll("[data-daumen]")];
+  let gewaehlt2 = null;
+  const waehle2 = (wert) => {
+    gewaehlt2 = wert;
+    for (const knopf3 of daumen) knopf3.setAttribute("aria-pressed", String(knopf3.dataset.daumen === wert));
+  };
+  for (const knopf3 of daumen) knopf3.addEventListener("click", () => waehle2(knopf3.dataset.daumen));
+  id("rueckmeldung-senden").addEventListener("click", async () => {
+    if (!gewaehlt2) {
+      status.textContent = "Wähle erst 👍 oder 👎.";
+      return;
+    }
+    const ergebnis = await meldungen2.rueckmeldung({ daumen: gewaehlt2, text: text.value });
+    if (ergebnis === "ok") {
+      status.textContent = "Danke – die Rückmeldung ist angekommen.";
+      text.value = "";
+      waehle2(null);
+    } else {
+      status.textContent = "Das hat gerade nicht geklappt.";
+    }
+  });
+  meldungen2.verfuegbar().then((ja) => {
+    bereich.hidden = !ja;
+  });
+}
+
+// app/js/start.js
+var EINFAHRT_MS = 700;
+var AUSBLENDEN_MS = 400;
+var MIN_MS = 1200;
+var REST_MS = 300;
+var GLIMMEN_MS = 300;
+var TAU_MS = 160;
+function ladeAnteil(geladen, gesamt) {
+  if (!(gesamt > 0)) return null;
+  return Math.min(1, Math.max(0, geladen / gesamt));
+}
+function naechsterStand({ p, ziel, dt, abgelaufen, fertigSeit = null, pFertig = 0, min = MIN_MS }) {
+  let grenze2 = Math.min(1, abgelaufen / min);
+  if (fertigSeit !== null) {
+    return Math.max(p, Math.min(grenze2, pFertig + fertigSeit / REST_MS * (1 - pFertig)));
+  }
+  const weich = p + (ziel - p) * (1 - Math.exp(-dt / TAU_MS));
+  return Math.max(p, Math.min(weich, grenze2, ziel));
+}
+function zeitplan(laengen) {
+  const summe = laengen.reduce((a, b) => a + b, 0) || 1;
+  let stand = 0;
+  return laengen.map((laenge) => {
+    const von = stand;
+    stand += laenge / summe;
+    return { von, bis: stand };
+  });
+}
+function erstelleStart(dokument, { ohneBewegung } = {}) {
+  const wurzel = dokument.documentElement;
+  const poster = dokument.getElementById("poster");
+  const fenster = dokument.defaultView;
+  const haken = fenster.__startHaken ?? {};
+  const still = () => (ohneBewegung ?? haken.ohneBewegung) || Boolean(fenster.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const min = haken.min ?? MIN_MS;
+  let aufgeloest;
+  const beendet = new Promise((weiter2) => aufgeloest = weiter2);
+  let zustand2 = "zeichnet";
+  let modellDa = false;
+  let gezeichnet = false;
+  let ziel = null;
+  let fertigAb = null;
+  let pFertig = 0;
+  let p = 0;
+  let beginn = 0;
+  let letzte = 0;
+  let glimmen = false;
+  const striche = poster ? [...poster.querySelectorAll("[data-z]")] : [];
+  const gruppen = /* @__PURE__ */ new Map();
+  for (const el of striche) {
+    const schluessel2 = `${el.dataset.z}-${el.dataset.i}`;
+    if (!gruppen.has(schluessel2)) gruppen.set(schluessel2, []);
+    gruppen.get(schluessel2).push(el);
+  }
+  const zeichnung = [...gruppen.values()].map((els) => ({ els, laenge: els[0].getTotalLength?.() ?? 0 }));
+  const plan = zeitplan(zeichnung.map((s) => s.laenge));
+  const punkt = dokument.getElementById("poster-punkt");
+  const strichGruppe = poster?.querySelector(".striche");
+  const bedienung = [...dokument.querySelectorAll(".spalte, .buehne > :not(.ansicht):not(.poster):not(.fehler)")];
+  const setze = (wert) => {
+    zustand2 = wert;
+    wurzel.dataset.start = wert;
+    const gesperrt = wert === "zeichnet" || wert === "laedt";
+    for (const el of bedienung) el.inert = gesperrt;
+  };
+  const verberge = () => {
+    if (poster) poster.hidden = true;
+  };
+  const beende = () => {
+    setze("fertig");
+    aufgeloest();
+  };
+  const raeumeStriche = () => {
+    for (const { els } of zeichnung)
+      for (const el of els) {
+        el.style.strokeDasharray = "";
+        el.style.strokeDashoffset = "";
+        el.style.visibility = "";
+      }
+    punkt?.classList.remove("an");
+  };
+  const einfahren = () => {
+    setze("ein");
+    fenster.requestAnimationFrame(() => {
+      fenster.setTimeout(verberge, AUSBLENDEN_MS);
+      fenster.setTimeout(beende, EINFAHRT_MS);
+    });
+  };
+  const weiter = () => {
+    if (!gezeichnet) return;
+    if (modellDa) einfahren();
+    else setze("laedt");
+  };
+  const male = (anteil) => {
+    let spitze = null;
+    zeichnung.forEach((strich, i) => {
+      const { von, bis } = plan[i];
+      const lokal2 = Math.min(1, Math.max(0, (anteil - von) / (bis - von || 1)));
+      for (const el of strich.els) {
+        el.style.strokeDasharray = `${strich.laenge} ${strich.laenge}`;
+        el.style.strokeDashoffset = String(strich.laenge * (1 - lokal2));
+        el.style.visibility = lokal2 > 0 ? "visible" : "hidden";
+      }
+      if (lokal2 > 0 && (spitze === null || lokal2 < 1 || i > spitze.i)) spitze = { i, strich, lokal: lokal2 };
+    });
+    wurzel.dataset.zeichnung = anteil.toFixed(3);
+    if (punkt && spitze) {
+      const pt = spitze.strich.els[0].getPointAtLength(spitze.strich.laenge * spitze.lokal);
+      punkt.setAttribute("cx", pt.x.toFixed(2));
+      punkt.setAttribute("cy", pt.y.toFixed(2));
+    }
+  };
+  const abschluss = (mitGlimmen) => {
+    fenster.removeEventListener("pointerdown", ueberspringe, true);
+    fenster.removeEventListener("keydown", ueberspringe, true);
+    raeumeStriche();
+    wurzel.dataset.zeichnung = "1.000";
+    const fertig2 = () => {
+      strichGruppe?.classList.remove("glimmt");
+      gezeichnet = true;
+      weiter();
+    };
+    if (mitGlimmen) {
+      strichGruppe?.classList.add("glimmt");
+      fenster.setTimeout(fertig2, GLIMMEN_MS);
+    } else fertig2();
+  };
+  const schritt = (jetzt) => {
+    if (glimmen) return;
+    if (!beginn) beginn = letzte = jetzt;
+    const bekannt = ziel;
+    const geschaetzt = bekannt ?? 0.85 * (1 - Math.exp(-(jetzt - beginn) / 1500));
+    p = naechsterStand({
+      p,
+      ziel: modellDa ? 1 : geschaetzt,
+      dt: jetzt - letzte,
+      abgelaufen: jetzt - beginn,
+      fertigSeit: fertigAb === null ? null : jetzt - fertigAb,
+      pFertig,
+      min
+    });
+    letzte = jetzt;
+    male(p);
+    if (p >= 1) {
+      glimmen = true;
+      abschluss(true);
+    } else fenster.requestAnimationFrame(schritt);
+  };
+  function ueberspringe() {
+    if (glimmen || zustand2 !== "zeichnet") return;
+    glimmen = true;
+    p = 1;
+    male(1);
+    abschluss(false);
+  }
+  setze("zeichnet");
+  if (still() || !zeichnung.length) {
+    gezeichnet = true;
+    setze("laedt");
+  } else {
+    male(0);
+    punkt?.classList.add("an");
+    fenster.addEventListener("pointerdown", ueberspringe, true);
+    fenster.addEventListener("keydown", ueberspringe, true);
+    fenster.requestAnimationFrame(schritt);
+  }
+  return {
+    /** Wird mit `start.beendet` fertig, wenn Poster, Heranfahren und Staffel durch sind (auch im Fehlerfall). */
+    beendet,
+    zustand: () => zustand2,
+    /** Echter Ladestand des Modells: die Zeichnung läuft darauf zu. */
+    fortschritt(geladen, gesamt) {
+      const anteil = ladeAnteil(geladen, gesamt);
+      if (anteil !== null) ziel = Math.max(ziel ?? 0, anteil);
+    },
+    /** Das Modell ist da: Rest der Zeichnung in höchstens 300 ms, dann überblenden. */
+    fertig() {
+      if (modellDa) return;
+      modellDa = true;
+      fertigAb = fenster.performance.now();
+      pFertig = p;
+      if (still()) {
+        verberge();
+        beende();
+      } else weiter();
+    },
+    /** Kein WebGL oder Laden gescheitert: Poster weg, der bestehende Fehlerzustand übernimmt. */
+    fehler() {
+      glimmen = true;
+      fenster.removeEventListener("pointerdown", ueberspringe, true);
+      fenster.removeEventListener("keydown", ueberspringe, true);
+      verberge();
+      beende();
+    }
+  };
+}
+
+// app/js/verlauf.js
+var MAX = 20;
+function erstelleVerlauf() {
+  let ids = [];
+  return {
+    /** Merkt die Struktur, von der aus gesprungen wird. */
+    schiebe(id) {
+      if (!id || ids.at(-1) === id) return;
+      ids.push(id);
+      if (ids.length > MAX) ids = ids.slice(-MAX);
+    },
+    /** Nimmt die letzte Struktur aus dem Verlauf (null, wenn leer). */
+    nimm() {
+      return ids.pop() ?? null;
+    },
+    letzte: () => ids.at(-1) ?? null,
+    leere() {
+      ids = [];
+    },
+    get laenge() {
+      return ids.length;
+    }
+  };
+}
+
+// app/js/merken.js
+var SCHLUESSEL = "atlas.gemerkt";
+function erstelleMerken({ speicher } = {}) {
+  const holeSpeicher = () => {
+    try {
+      return speicher ?? localStorage;
+    } catch {
+      return null;
+    }
+  };
+  let ids = [];
+  try {
+    const roh = JSON.parse(holeSpeicher()?.getItem(SCHLUESSEL) ?? "[]");
+    if (Array.isArray(roh)) ids = roh.filter((id) => typeof id === "string");
+  } catch {
+  }
+  const sichere = () => {
+    try {
+      holeSpeicher()?.setItem(SCHLUESSEL, JSON.stringify(ids));
+    } catch {
+    }
+  };
+  return {
+    gemerkt: (id) => ids.includes(id),
+    /** Schaltet um und gibt den neuen Stand zurück. Neu Gemerktes steht vorn. */
+    umschalten(id) {
+      const an = !ids.includes(id);
+      ids = an ? [id, ...ids] : ids.filter((x) => x !== id);
+      sichere();
+      return an;
+    },
+    liste: () => [...ids]
+  };
+}
+
+// app/js/tastatur.js
+function schreibt(ziel) {
+  return Boolean(ziel?.closest?.("input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]"));
+}
+function erstelleTastatur({ atlas: atlas2, dokument = document }) {
+  const feld = dokument.getElementById("suche");
+  const quellen = dokument.getElementById("quellen");
+  dokument.addEventListener("keydown", (ereignis) => {
+    if (ereignis.defaultPrevented || ereignis.isComposing || quellen.open || dokument.getElementById("willkommen").open) return;
+    const befehl = ereignis.metaKey || ereignis.ctrlKey;
+    const taste = ereignis.key;
+    if (befehl && !ereignis.altKey && taste.toLowerCase() === "k") {
+      ereignis.preventDefault();
+      feld.focus();
+      feld.select();
+      return;
+    }
+    if (befehl || ereignis.altKey || schreibt(ereignis.target)) return;
+    if (taste === "/") {
+      ereignis.preventDefault();
+      feld.focus();
+      feld.select();
+    } else if (taste === "r" || taste === "R") {
+      atlas2.viewer?.setzeAnsichtZurueck();
+    } else if (/^[1-5]$/.test(taste)) {
+      const name = EBENEN2[Number(taste) - 1];
+      const schalter = dokument.getElementById(`ebene-${name}`);
+      if (!atlas2.viewer || schalter?.disabled) return;
+      atlas2.zeigeEbene(name, !atlas2.ebenenAn()[name]);
+    }
+  });
 }
 
 // app/js/rueckweg-stapel.js
@@ -9086,7 +10854,7 @@ function fokusKnoepfe(struktur) {
   if (!struktur || !fokus || atlas.quiz.an()) return [];
   const gelenk = (g) => ({ text: `${g.deutsch || g.latein} abfragen`, beiKlick: () => atlas.starteFokus(g.id) });
   if (struktur.typ === "knochen" && fokus.pool(struktur.id)?.schluessel.length) {
-    return [{ text: "Darüber abfragen", beiKlick: () => atlas.starteFokus(struktur.id) }, ...fokus.gelenkeDes(struktur.id).map(gelenk)];
+    return [{ text: "Darüber abfragen", beiKlick: () => atlas.starteFokus(struktur.id) }, { text: "Mündlich prüfen", beiKlick: () => atlas.pruefung?.oeffne({ fokus: struktur.id }) }, ...fokus.gelenkeDes(struktur.id).map(gelenk)];
   }
   if (struktur.typ === "knorpel") return fokus.gelenkeDesKnorpels(struktur).map(gelenk);
   return [];
@@ -9106,8 +10874,8 @@ var fokusEbenenVorher = null;
 atlas.fokusAn = async (pool) => {
   if (!atlas.viewer) return;
   fokusEbenenVorher ??= atlas.ebenenAn();
-  const noetig = new Set(pool.sichtbar.map((id) => atlas.daten.strukturen.find((s) => s.id === id)?.ebene).filter((e) => e && e !== "organe"));
-  for (const ebene of noetig) if (!atlas.ebenenAn()[ebene]) await atlas.zeigeEbene(ebene, true);
+  const noetig2 = new Set(pool.sichtbar.map((id) => atlas.daten.strukturen.find((s) => s.id === id)?.ebene).filter((e) => e && e !== "organe"));
+  for (const ebene of noetig2) if (!atlas.ebenenAn()[ebene]) await atlas.zeigeEbene(ebene, true);
   const ids = pool.sichtbar.filter((id) => atlas.viewer.objekte.has(id));
   if (!ids.length || !atlas.viewer.isoliere(pool.sichtbar)) return;
   fokusKugel = [...pool.gruppen.knochen, ...pool.gruppen.partner];
@@ -9200,6 +10968,7 @@ async function ladeInhalte() {
     nachId = new Map(atlas.daten.strukturen.map((struktur) => [struktur.id, struktur]));
     ui.zeigeQuellen(Object.values(atlas.daten.quellen ?? {}));
     atlas.quiz = erstelleQuiz({ atlas, ui, strukturen: atlas.daten.strukturen, gelenke: atlas.daten.gelenke ?? [], fortschritt, zufall: window.__quizZufall ?? Math.random });
+    atlas.pruefung = erstellePruefungsblatt({ atlas, fortschritt, strukturen: atlas.daten.strukturen, gelenke: atlas.daten.gelenke ?? [], zufall: window.__quizZufall ?? Math.random });
     atlas.heute = erstelleHeute({ atlas, fortschritt, strukturen: atlas.daten.strukturen });
     ui.verbindeQuiz({
       schalter: (an) => {
@@ -9407,6 +11176,15 @@ async function ladeAnsicht() {
       <button type="button" id="heute-zu" class="schliessen" aria-label="Schließen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div id="heute-inhalt" class="heute-inhalt"></div>
+  </section>
+  <!-- P9 Mündliche Prüfung üben -->
+  <section id="pruefung" class="pruefung glas" role="dialog" aria-modal="false" aria-labelledby="pruefung-titel" tabindex="-1" hidden>
+    <div class="pruefung-kopf">
+      <h2 id="pruefung-titel">Mündliche Prüfung</h2>
+      <button type="button" id="pruefung-beenden" class="leise-knopf">Beenden</button>
+      <button type="button" id="pruefung-zu" class="schliessen" aria-label="Schließen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="pruefung-inhalt" class="pruefung-inhalt"></div>
   </section>
   <section id="tour" class="tour glas einblend" role="group" aria-label="Geführte Tour" hidden>
     <div class="tour-kopf">
