@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="0e36409">
+<meta name="version" content="4974389">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -43,11 +43,11 @@
   --knochen: #e4d6b8;
   --band: #cdd7de;
   --nerv: #e8c14a;
-  --muskel: #d0645b;
+  --muskel: #d0655b; /* Rot: Muskel, Karmin, Falsch teilen den Farbton 5° (QA B12); Organ bleibt als Rosé (356°) bewusst eigen */
   --organ: #d98a8f;
-  --karmin: #ff6b6b;
+  --karmin: #ff776b;
   --richtig: #7fd19a;
-  --falsch: #ff8f80;
+  --falsch: #ff8b80;
   --schatten: 0 18px 48px -12px rgb(4 10 16 / .6), 0 2px 6px rgb(4 10 16 / .35);
   --schrift: "Literata", Georgia, "Times New Roman", serif;
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
@@ -85,7 +85,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 body {
   height: 100svh; background: var(--vitrine); color: var(--text);
   font: 400 15px/1.45 var(--ui); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
-  font-variant-numeric: slashed-zero; hanging-punctuation: first last; overflow-wrap: anywhere;
+  font-variant-numeric: slashed-zero; hanging-punctuation: first last; overflow-wrap: break-word; hyphens: auto; /* QA B9: Silbentrennung statt Bruch mitten im Wort */
 }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--eis); outline-offset: 2px; }
@@ -115,7 +115,7 @@ button:active { transform: scale(.95); transition: transform 100ms var(--aus), b
 input[type="search"], .quiz-feld input, #fehlerzeile {
   font: 400 16px/1.3 var(--ui); color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar);
 }
-input::placeholder, textarea::placeholder { color: var(--leise); opacity: 1; }
+input::placeholder, textarea::placeholder { color: #a3acb4; opacity: 1; } /* QA B13: ≥ 4,5:1 auf Glas */
 /* Schalter: Schiene mit Knopf, der Knopf federt mit Nachschwingen */
 input[type="checkbox"][role="switch"] {
   appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0;
@@ -271,6 +271,13 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 #quiz-start, #quiz-ende { grid-column: 2; grid-row: 1; }
 .quizleiste:has(#quiz-start:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .quizleiste:has(#quiz-start:not([hidden])) #quiz-start { grid-column: 3; }
+/* Freies Üben: Stand über die ganze Breite, darunter Balken (und „Heute fällig“), dann die Knöpfe in eigener Zeile – nie übereinander */
+.quizleiste:has(#quiz-start:not([hidden])) .quiz-stand { grid-column: 1 / -1; grid-row: 1; }
+.quizleiste:has(#quiz-start:not([hidden])) .quiz-balken { grid-row: 2; }
+.quizleiste:has(#quiz-start:not([hidden])) .quiz-faellig { grid-column: 1; grid-row: 3; justify-self: start; }
+.quizleiste:has(#quiz-start:not([hidden])) #quiz-start { grid-row: 3; }
+.quizleiste:has(#quiz-start:not([hidden])) .quiz-fokus { grid-column: 2; grid-row: 3; }
+.quizleiste:has(#quiz-start:not([hidden])) .quiz-hinweis { grid-row: 4; }
 /* Ladezustand von „Abfrage starten“: Ring vor dem Text */
 #quiz-start.laedt { display: inline-flex; align-items: center; gap: 8px; opacity: .85; cursor: progress; }
 #quiz-start.laedt::before {
@@ -278,7 +285,6 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
   animation: quiz-ring 800ms linear infinite;
 }
 @keyframes quiz-ring { to { transform: rotate(360deg); } }
-.quizleiste:has(.quiz-faellig:not([hidden])) .quiz-balken { grid-column: 1; }
 .quiz-anweisung { font-weight: 600; font-size: 16px; line-height: 1.25; }
 .quiz-zahl { color: var(--leise); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums slashed-zero; white-space: nowrap; }
 .quiz-balken { grid-column: 1 / -1; grid-row: 2; height: 6px; border-radius: 99px; background: rgb(222 234 245 / .12); overflow: hidden; }
@@ -294,12 +300,13 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .quizleiste:has(#quiz-ende:not([hidden])) .quiz-hinweis { display: none; }
 /* Eine Zeile: Stand (kürzt mit …), schmaler Balken, „Abfrage beenden“; die lange Zahl bleibt nur für Vorlesehilfen */
 .quizleiste:has(#quiz-ende:not([hidden])) .quiz-stand { flex: 1 1 0; min-width: 0; display: flex; }
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-anweisung { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.quizleiste:has(#quiz-ende:not([hidden])) .quiz-anweisung { min-width: 0; align-self: center; white-space: normal; overflow-wrap: normal; font-size: 15px; line-height: 1.2; } /* bricht um statt abzuschneiden */
 .quizleiste:has(#quiz-ende:not([hidden])) .quiz-zahl {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .quizleiste:has(#quiz-ende:not([hidden])) .quiz-balken { flex: 0 0 clamp(36px, 14vw, 72px); }
 .quizleiste:has(#quiz-ende:not([hidden])) #quiz-ende { flex: none; padding: 0 12px; }
+@media (orientation: landscape) and (max-height: 500px) { .quizleiste:has(#quiz-ende:not([hidden])) .quiz-balken { flex-basis: 28px; } }
 
 /* Hinweis als schwebende Zeile unter der Suche */
 .hinweis {
@@ -388,7 +395,7 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .dock-item[data-ebene] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .regler-titel { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 600; font-size: 14px; }
 .regler-titel output { color: var(--leise); font-variant-numeric: tabular-nums slashed-zero; }
-.regler input[type="range"] { width: 100%; height: 40px; margin: 0; }
+.regler input[type="range"] { width: 100%; height: 44px; margin: 0; } /* QA B1: Schieberfläche ≥ 44 px */
 
 /* ---------- Karte: Blatt von unten (Handy), Spalte im Panel (ab 900 px) ---------- */
 .karte {
@@ -425,7 +432,7 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .karte-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
 .karte h2 {
   grid-column: 1; margin: 0; font: italic 600 28px/1.12 var(--schrift); font-optical-sizing: auto; letter-spacing: -.005em;
-  text-wrap: balance; overflow-wrap: anywhere;
+  text-wrap: balance; overflow-wrap: break-word; hyphens: auto;
 }
 .karte .untertitel { grid-column: 1; margin: 6px 0 0; color: var(--leise); font-size: 15px; }
 .karte-kopf:has(.merken-knopf) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 4px; }
@@ -434,7 +441,7 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
   grid-column: 2; grid-row: 1 / span 2; justify-self: end; width: 44px; min-height: 44px; height: 44px; padding: 0; display: grid; place-items: center;
   border-radius: 50%; margin: -6px 0 0; color: var(--leise);
 }
-.merken-knopf svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: fill var(--d-farbe) linear, color var(--d-farbe) linear; }
+.merken-knopf svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: fill var(--d-farbe) var(--aus), color var(--d-farbe) var(--aus); }
 .merken-knopf[aria-pressed="true"] { color: var(--eis); }
 .merken-knopf[aria-pressed="true"] svg { fill: var(--eis); }
 .merken-knopf.ploppt svg { animation: ploppen var(--d-feder) var(--feder); }
@@ -444,13 +451,13 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 }
 .schliessen::before { content: ""; position: absolute; inset: -6px; }
 .fokus-ring { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; }
-.fokus-ring i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--eis); box-shadow: 0 0 14px rgb(143 208 245 / .6); animation: fokus-puls 1.6s ease-out infinite; }
+.fokus-ring i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--eis); box-shadow: 0 0 0 2px rgb(13 40 56 / .9), 0 0 14px rgb(143 208 245 / .6); animation: fokus-puls 1.6s ease-out 3; }
 @keyframes fokus-puls { 0% { transform: scale(.6); opacity: .95; } 70% { transform: scale(1.25); opacity: .4; } 100% { transform: scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fokus-ring i { animation: none; } }
 .karte-aktionen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .aktion-knopf { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
 .aktion-knopf svg { flex: none; }
-.fokus-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: min(50vh, 26rem); overflow-y: auto; }
+.fokus-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: min(50svh, 26rem); overflow-y: auto; }
 .fokus-eintrag { width: 100%; min-height: 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; align-items: center; padding: 8px 14px; }
 .fokus-eintrag strong { font: italic 600 15px/1.2 var(--schrift); color: var(--eis); }
 .fokus-eintrag .art { color: var(--leise); font: 400 12px/1.2 var(--ui); }
@@ -496,7 +503,7 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .mehr { animation: ort-aufklappen var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus); }
 .mehr-zeilen { margin: 4px 0 0; padding-left: 1.1rem; display: grid; gap: 8px; font: 400 16px/1.5 var(--schrift); }
 .karte-fuss { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--haar); display: grid; gap: 6px; justify-items: start; }
-.melden { min-height: 40px; padding: 0 10px; margin-left: -10px; color: var(--leise); background: transparent; border-color: transparent; font-weight: 500; font-size: 14px; }
+.melden { min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--leise); background: transparent; border-color: transparent; font-weight: 500; font-size: 14px; }
 .melden:hover { color: var(--text); background: var(--glas-hell); }
 .melde-status { margin: 0; font-size: 13px; color: var(--leise); }
 .melde-status:empty { display: none; }
@@ -527,6 +534,79 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .quiz-schritt[data-gefuellt="ja"]:not([aria-current="step"])::before { content: "✓ "; }
 .quiz-frage .quiz-knoepfe button { padding: 0 12px; font-size: 14px; }
 .quiz-frage .quiz-knoepfe button:first-child { color: var(--text); background: var(--glas-hell); border-color: var(--haar); }
+/* Antwortarten (P1b): Zeigen, Chips, Karteikarte; das Blatt bleibt das kompakte Frage-Blatt (data-quiz="frage") */
+.antwort-frage { gap: 8px; }
+.karte[data-quiz="frage"] .antwort-frage { margin-top: 8px; gap: 8px; }
+.antwort-koerper { display: grid; gap: 8px; min-width: 0; }
+.antwort-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.karte[data-quiz="frage"][data-mehrfach] { max-height: min(46svh, 30rem); }
+.antwort-chip {
+  display: flex; align-items: flex-start; gap: 6px; min-width: 0; min-height: 48px; padding: 8px 10px; text-align: left;
+  font-size: 14px; line-height: 1.25; white-space: normal; color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar-2); border-radius: 14px;
+  transition: background var(--d-farbe) var(--aus), border-color var(--d-farbe) var(--aus), transform var(--d-feder) var(--feder);
+}
+.antwort-chip:not(:disabled):active { transform: scale(.97); }
+.antwort-chip:not(:disabled):hover { background: var(--glas-hell-2); }
+.antwort-chip[aria-pressed="true"] { color: var(--eis); background: var(--eis-grund); border-color: rgb(143 208 245 / .5); }
+.antwort-chip:disabled { opacity: 1; cursor: default; }
+.chip-marke { flex: none; width: 1.1em; font-weight: 700; }
+.chip-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; flex: 1;
+  overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+.antwort-chip:focus-visible .chip-text, .antwort-chip[data-voll] .chip-text { -webkit-line-clamp: unset; line-clamp: unset; }
+.antwort-chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.antwort-aktion { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.antwort-aktion .antwort-meldung { display: block; }
+.antwort-chip[data-zustand="richtig"] { border-color: var(--richtig); background: color-mix(in srgb, var(--richtig) 14%, transparent); }
+.antwort-chip[data-zustand="richtig"] .chip-marke { color: var(--richtig); }
+.antwort-chip[data-zustand="falsch"] { border-color: var(--falsch); background: color-mix(in srgb, var(--falsch) 14%, transparent); animation: falsch 420ms var(--aus); }
+.antwort-chip[data-zustand="falsch"] .chip-marke { color: var(--falsch); }
+.antwort-meldung { margin: 0; min-height: 1.3em; font-size: 14px; line-height: 1.3; color: var(--leise); }
+.antwort-meldung:empty { display: none; }
+.antwort-meldung[data-art="ja"] { color: var(--richtig); font-weight: 600; }
+.antwort-meldung[data-art="nein"] { color: var(--falsch); font-weight: 600; }
+.antwort-frage .quiz-schritt[data-richtig="true"]:not([aria-current="step"])::before { content: "✓ "; color: var(--richtig); }
+.antwort-frage .quiz-schritt[data-richtig="false"]:not([aria-current="step"])::before { content: "✗ "; color: var(--falsch); }
+.antwort-frage .quiz-knoepfe button { padding: 0 12px; font-size: 14px; }
+.antwort-frage .quiz-schritte { gap: 4px; }
+.antwort-frage .quiz-schritt { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
+.antwort-zeigen-knoepfe button:first-child:not(.haupt) { color: var(--text); background: var(--glas-hell); border-color: var(--haar); }
+.antwort-liste { display: grid; gap: 6px; }
+.antwort-liste input { width: 100%; height: 44px; padding: 0 14px; border-radius: 14px; }
+.antwort-treffer { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.antwort-vorschlag { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; font-size: 14px; background: transparent; border-color: var(--haar); }
+.antwort-weiter { justify-self: start; }
+.antwort-fuss { margin-top: 8px; }
+.art-wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 14px; background: var(--glas-hell); border: 1px solid var(--haar); }
+.art-knopf { position: relative; min-height: 36px; padding: 0 4px; font-size: 13.5px; color: var(--leise); background: transparent; border-color: transparent; border-radius: 11px; white-space: nowrap; }
+.art-knopf::after { content: ""; position: absolute; inset: -5px 0; } /* 36 px + 2 × 4 px um den Rand = 44 px Tippfläche */
+.antwort-frage .quiz-schritt::after { inset: -5px -2px; }
+.art-knopf[aria-checked="true"] { color: var(--eis); background: var(--eis-grund); border-color: rgb(143 208 245 / .4); }
+body.tastatur .antwort-fuss { display: none; }
+.karteikarte { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
+.karteikarte-vorn { display: grid; gap: 10px; justify-items: start; }
+.karteikarte-hinweis { margin: 0; color: var(--leise); font-size: 14px; line-height: 1.35; }
+.karteikarte-aufdecken { min-width: 160px; }
+.karteikarte-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; font: 400 15px/1.45 var(--schrift); }
+.karteikarte-quelle { margin: 0; color: var(--leise); font-size: 13px; }
+.karteikarte-noten { position: sticky; bottom: -12px; z-index: 1; margin-top: 0; padding: 10px 0 4px; background: #161d24; }
+.karteikarte-noten .quiz-bewertung-frage { display: none; }
+.karte[data-art="karte"] { overscroll-behavior: contain; touch-action: pan-y; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .antwort-chip { min-height: 44px; padding: 5px 9px; }
+  .antwort-chips, .antwort-koerper, .antwort-frage { gap: 5px; }
+  .antwort-fuss { margin-top: 4px; }
+  .antwort-meldung { font-size: 13px; line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) { .antwort-chip, .antwort-chip[data-zustand="falsch"] { transition: none; animation: none; } .antwort-chip:not(:disabled):active { transform: none; } }
+/* Auflösung: Bewertung und Knöpfe bleiben am Boden des Blatts (über dem Dock), die Ergebnisse scrollen darüber */
+.quiz-fuss { position: sticky; bottom: -18px; z-index: 1; margin: 12px -4px -18px; padding: 8px 4px 18px; background: #161d24; border-top: 1px solid var(--haar); display: grid; gap: 8px; }
+.quiz-fuss .quiz-bewertung { margin-top: 0; padding-top: 0; border-top: 0; }
+.quiz-fuss .quiz-bewertung-frage { display: none; }
+.quiz-fuss .quiz-knoepfe button { min-height: 44px; }
+.quiz-fuss .quiz-knoepfe button:first-child:not(:only-child) { color: var(--text); background: var(--glas-hell); border-color: var(--haar); }
+.quiz-fuss .quiz-knoepfe button:last-child:not(:only-child) { color: var(--eis-tief); background: var(--eis); border-color: transparent; }
 /* Bildschirmtastatur offen (visualViewport, siehe oberflaeche.js): Blatt sitzt direkt über der Tastatur, das Dock macht Platz */
 body.tastatur .ebenen, body.tastatur .zurueck, body.tastatur .gesten { visibility: hidden; }
 body.tastatur .kopf { translate: 0 var(--vv-oben, 0px); grid-template-rows: 0 auto; row-gap: 0; }
@@ -615,8 +695,8 @@ kbd {
 .start-text span { color: var(--leise); font: 400 14px/1.35 var(--ui); }
 .quellen-liste { margin: 4px 0 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: 15px; }
 
-/* Orientierung: Gesten-Hilfe und Knopf „Ansicht zurücksetzen“ (Federn beim Ein-, Ausblenden; Deckkraft linear) */
-.einblend { opacity: 0; transform: translateY(8px) scale(.94); transition: opacity var(--d-farbe) linear, transform var(--weich) var(--feder-ruhig); }
+/* Orientierung: Gesten-Hilfe und Knopf „Ansicht zurücksetzen“ (Federn beim Ein-, Ausblenden; Deckkraft mit --aus, nie linear) */
+.einblend { opacity: 0; transform: translateY(8px) scale(.94); transition: opacity var(--d-farbe) var(--aus), transform var(--weich) var(--feder-ruhig); }
 .einblend.da { opacity: 1; transform: none; }
 .einblend.da:active { transform: scale(.92); transition-duration: var(--d-farbe), 100ms; }
 .gesten {
@@ -736,6 +816,8 @@ body:has(#quizleiste:not([hidden])) .weg-chip { display: none; }
   .karte[data-quiz="frage"] { max-height: none; padding: 10px 14px; }
   /* Offene Frage im Querformat: der Hinweis der Leiste und enge Abstände geben der Frage den Platz */
   body:has(.karte[data-quiz="frage"]:not([hidden])) .quiz-hinweis { display: none; }
+  /* … und die Knopfzeile des freien Übens (Fokus wählen, Abfrage starten): solange eine Frage offen ist, braucht sie den Platz */
+  body:has(.karte[data-quiz="frage"]:not([hidden])) .quizleiste:has(#quiz-start:not([hidden])) :is(#quiz-start, .quiz-fokus, .quiz-faellig) { display: none; }
   .karte[data-quiz="frage"] .quiz-frage { margin-top: 6px; gap: 8px; }
   body.tastatur .kopf { translate: none; }
   body.tastatur .spalte { translate: 0 var(--vv-oben, 0px); bottom: calc(var(--sq-rand) + var(--kb, 0px)); }
@@ -751,11 +833,11 @@ body:has(#quizleiste:not([hidden])) .weg-chip { display: none; }
   .dock-glas { margin-top: 0; height: 100%; }
   .dock-item { min-height: 48px; translate: calc(var(--stand, 0) * var(--hub)) 0; }
   .dock-item svg { width: 30px; height: 30px; }
-  .dock-item span { font-size: 10.5px; }
+  .dock-item span { font-size: 11px; }
   /* Lichtpunkt rechts neben dem Symbol (nicht im Wort); der aktive Eintrag rückt nach rechts, zur Wölbung hin */
   .dock-item[data-ebene]::after { left: calc(50% + 19px); bottom: auto; top: calc(50% - 12.5px); }
   .regler { position: absolute; left: calc(100% + 20px); bottom: 0; order: 0; margin: 0; width: 15rem; transform-origin: bottom left; }
-  .ebenen-blatt { width: 18rem; max-height: calc(100vh - var(--sicher-oben) - 24px); overflow: auto; }
+  .ebenen-blatt { width: 18rem; max-height: calc(100svh - var(--sicher-oben) - 24px); overflow: auto; }
   .chips, .zurueck-chip, .weg-chip { top: 10px; left: calc(var(--kasten-l) + 10px); }
   body:has(:is(#isoliert, #region-chip):not([hidden])) .zurueck-chip, body:has(:is(#isoliert, #region-chip):not([hidden])) .weg-chip, body:has(#zurueck-chip:not([hidden])) .weg-chip { top: 70px; }
   body:has(:is(#isoliert, #region-chip):not([hidden])):has(#zurueck-chip:not([hidden])) .weg-chip { top: 130px; }
@@ -848,9 +930,8 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 }
 .heute.da { opacity: 1; transform: none; }
 .heute.zieht { transition: none; }
-.heute-griff { position: relative; flex: none; width: 100%; height: 30px; min-height: 30px; margin: 0 0 -4px; padding: 0; border: 0; border-radius: 0; background: none; cursor: grab; touch-action: none; }
+.heute-griff { position: relative; flex: none; width: 100%; height: 44px; min-height: 44px; margin: 0 0 -18px; padding: 0; border: 0; border-radius: 0; background: none; cursor: grab; touch-action: none; }
 .heute-griff::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 99px; background: var(--haar-2); }
-.heute-griff::after { content: ""; position: absolute; inset: 0 0 -14px; }
 .heute-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .heute-kopf h2 { margin: 0; font: 600 20px/1.2 var(--ui); }
 .heute-kopf .schliessen { margin: 0; }
@@ -887,6 +968,29 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .heute-zeile[data-ebene="muskeln"] { --ton: var(--muskel); }
 .heute-zeile .heute-sub::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ton, var(--leise)); vertical-align: 1px; }
 .heute-zeile.weiter .heute-sub::before { display: none; }
+.heute-gruppen { display: grid; gap: 8px; }
+.heute-gruppe { display: grid; gap: 6px; }
+.heute-gruppe-kopf {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px 6px 10px; border-radius: 18px; cursor: pointer; list-style: none;
+  color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar);
+}
+.heute-gruppe-kopf::-webkit-details-marker { display: none; }
+.heute-gruppe-kopf:hover { background: var(--glas-hell-2); }
+.heute-gruppe-kopf .ring { --ring: 34px; }
+.heute-gruppe-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.heute-gruppe-text strong { font: 600 16px/1.25 var(--ui); }
+.heute-gruppe-text .heute-sub { color: var(--leise); font: 400 12.5px/1.3 var(--ui); }
+.heute-gruppe[data-ebene="knochen"] { --ton: var(--knochen); }
+.heute-gruppe[data-ebene="baender"] { --ton: var(--band); }
+.heute-gruppe[data-ebene="nerven"] { --ton: var(--nerv); }
+.heute-gruppe[data-ebene="muskeln"] { --ton: var(--muskel); }
+.heute-gruppe-text .heute-sub::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ton, var(--leise)); vertical-align: 1px; }
+.heute-gruppe-kopf::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 3px 0; border-right: 1.75px solid var(--leise); border-bottom: 1.75px solid var(--leise);
+  transform: rotate(45deg); transition: transform var(--d-feder) var(--aus);
+}
+.heute-gruppe[open] > .heute-gruppe-kopf::after { transform: rotate(225deg); margin-bottom: -3px; }
+.heute-gruppe[open] > .heute-liste { animation: licht 180ms var(--aus); }
 .heute-hinweis { margin: 0; color: var(--leise); font-size: 12.5px; }
 @media (min-width: 700px) and (max-width: 899.98px) { .heute { width: min(600px, calc(100% - 16px)); } }
 @media (min-width: 900px) and (min-height: 501px) {
@@ -953,6 +1057,47 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+/* ===== QA-UI (Audit B2/B3/B10/B15): kleine Fenster, Zoom, Platz in der Kopfzone ===== */
+/* Heute-Chip nur auf der leeren Ansicht (Handy, iPad hoch und quer): solange eine Karte, ein Blatt oder eine Tour offen ist, gehört die Kopfzone Suche und Chips */
+@media (max-width: 899.98px), (orientation: landscape) and (max-height: 500px) {
+  body:has(:is(#karte, #tour):not([hidden])) .heute-chip { display: none; }
+}
+/* Schmal (< 360 px, auch Zoom 200 %): Gesten in 2×2, Dock als Symbolleiste, Titel kleiner, Chip nur Zahl, nichts wird abgeschnitten */
+@media (max-width: 359.98px) {
+  .gesten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 0; padding: 8px 4px; width: max-content; max-width: calc(100% - 20px); }
+  .geste { min-width: 0; padding: 0 8px; }
+  .geste-weg { min-width: 0; }
+  .geste + .geste { border-left: 0; }
+  .geste:nth-child(even) { border-left: 1px solid var(--haar); }
+  .geste-weg > span { max-width: none; }
+  .dock-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dock-item { padding-bottom: 0; }
+  .dock-item svg { width: 28px; height: 28px; }
+  .karte h2, .karte[data-quiz="frage"] h2 { font-size: 22px; }
+  .heute-chip .heute-chip-text { display: none; }
+  .heute-chip .heute-chip-kurz { display: inline; font-variant-numeric: tabular-nums slashed-zero; }
+  .heute-chip { padding-right: 12px; gap: 8px; }
+}
+/* Querformat und kleine Höhe bei schmaler Breite (Desktop-Zoom 400 %, 360×225): Dock bleibt Symbolleiste, Quiz-Schalter nur der Schalter */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 480px) {
+  :root { --sq-spalte: 54%; }
+  .dock-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .quiz-schalter { padding: 0 10px; }
+  .quiz-schalter > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .karte h2 { font-size: 20px; }
+}
+/* Kurze Bildschirme (iPhone SE): Willkommen-Startpunkte kompakter, damit alle drei ohne Scrollen sichtbar sind */
+@media (max-height: 700px) and (max-width: 899.98px) {
+  .willkommen h3 { margin-top: 14px; }
+  .willkommen p { margin-bottom: 8px; }
+  .start-zeile { min-height: 56px; padding: 6px 12px; }
+  .start-punkte { gap: 6px; }
+  .start-text span { font-size: 13px; line-height: 1.3; }
+}
+/* Engstellen-Zeile (B9): „Lähmungsbild zeigen“ steht unter dem Namen (auch in der schmalen Querformat-Spalte), damit der Name nicht in drei Zeilen bricht */
+.karte .engstellen-liste li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.karte .engstellen-liste .leise-knopf { justify-self: start; }
+/* ===== Ende QA-UI ===== */
 </style>
 <!-- importmap:anfang -->
 <script type="importmap">
@@ -1131,7 +1276,7 @@ function artVon(gewebe) {
   if (gewebe === "nerv" || gewebe === "konstruiert") return "nerv";
   if (gewebe.startsWith("organ")) return "organ";
   if (gewebe === "faserknorpel") return "band";
-  return ARTEN2[gewebe] ? gewebe : "glatt";
+  return ARTEN3[gewebe] ? gewebe : "glatt";
 }
 function laengsachse(geometrie) {
   const pos = geometrie.getAttribute("position");
@@ -1154,7 +1299,7 @@ function laengsachse(geometrie) {
   return achse;
 }
 function ebenenMaterial(grund, farbe, rauheit, { sehnenanteil = false, versatz = false, art = "knochen", achse = null, einfach = false, umgebung = null } = {}) {
-  const eigenschaften = ARTEN2[art];
+  const eigenschaften = ARTEN3[art];
   const { struktur: strukturArt, bump = 0, fasern = [0, 0], kontrast = 0, wrap = 0, tint = [1, 1, 1] } = eigenschaften;
   const zusatz = !!(eigenschaften.sheen || eigenschaften.clearcoat);
   const grundwerte = { color: farbe, roughness: rauheit, metalness: 0, vertexColors: sehnenanteil };
@@ -1175,7 +1320,7 @@ function ebenenMaterial(grund, farbe, rauheit, { sehnenanteil = false, versatz =
     uMarkPunkte: { value: Array.from({ length: MAX_ANKER }, () => new THREE.Vector3()) },
     uMarkAnzahl: { value: 0 },
     uMarkRadius: { value: 0.01 },
-    uMarkFarbe: { value: new THREE.Color(KARMIN) },
+    uMarkFarbe: { value: markFarbe() },
     uBlass: { value: 0 },
     uGlimm: { value: 0 },
     uWarn: { value: 0 },
@@ -1282,7 +1427,7 @@ function kontaktSchatten(box) {
   scheibe.name = "kontaktschatten";
   return scheibe;
 }
-var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, SCHWACH, KARMIN, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, NAH, NAH_ISOLIERT, SVG4, Viewer, RAUSCHEN, ARTEN2;
+var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, NAH, NAH_ISOLIERT, SVG4, Viewer, RAUSCHEN, ARTEN3;
 var init_viewer = __esm({
   "app/js/viewer.js"() {
     init_isolieren();
@@ -1325,6 +1470,9 @@ var init_viewer = __esm({
     NERV_TIEFE = 0.02;
     SCHWACH = 0.5;
     KARMIN = 12653087;
+    MARK_EIS = 9425141;
+    markFarbeObjekt = null;
+    markFarbe = () => markFarbeObjekt ??= new THREE.Color(KARMIN);
     WARN = 16747069;
     MAX_ANKER = 8;
     BLAESSE = 0.55;
@@ -1336,9 +1484,9 @@ var init_viewer = __esm({
       }
     };
     RUHE_MS = 250;
-    OBERGRENZE_START = 1.5;
+    OBERGRENZE_START = 2;
     UMGEBUNG = 0.25;
-    OBERGRENZE_NOT = 1.25;
+    OBERGRENZE_NOT = 1.5;
     NOTBREMSE_MS = 40;
     NOTBREMSE_BILDER = 30;
     BEWEGT_SCHWELLE = 3e-4;
@@ -1377,6 +1525,10 @@ var init_viewer = __esm({
       #flug = null;
       #glimm = false;
       // die gewählte Struktur leuchtet in Eis-Blau (Lernmodus Fokus)
+      #eis = /* @__PURE__ */ new Set();
+      // „Zeigen“ (Quiz): getroffene Netze leuchten in Eis-Blau
+      #warm = /* @__PURE__ */ new Set();
+      // „Zeigen“: Fehltipp, kurz in Warnfarbe
       #frei = null;
       // {oben, unten} in px: Teil der Bühne, den Karte oder Dock nicht verdecken; null: ganze Bühne
       #beiTipp = null;
@@ -1896,6 +2048,45 @@ var init_viewer = __esm({
         if (rahmen) this.fliegeZu(rahmen);
         this.zeichneBald();
       }
+      /** Anteil (0–1) der geprüften Sichtlinien, auf denen eines dieser Netze zuerst getroffen wird: von acht waagerechten
+       *  Richtungen (man dreht um den Körper) auf zehn Punkte der Netze. Niedrig = liegt unter anderen Strukturen. Für den
+       *  Hinweis „Liegt in der Tiefe“ beim Zeigen im Quiz. Ohne sichtbares Netz: 1. */
+      sichtAnteil(ids) {
+        const ziele = ids.map((id) => this.objekte.get(id)).filter((netz) => netz?.visible);
+        if (!ziele.length) return 1;
+        const deckend = this.#sichtbareNetze({ geister: false });
+        const richtungen = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4)));
+        const p = new THREE.Vector3();
+        let frei = 0;
+        let gesamt = 0;
+        for (const netz of ziele) {
+          const lage = netz.geometry.getAttribute("position");
+          const schritt = Math.max(1, Math.floor(lage.count / 10));
+          netz.updateWorldMatrix(true, false);
+          for (let i = 0; i < lage.count; i += schritt) {
+            p.fromBufferAttribute(lage, i).applyMatrix4(netz.matrixWorld);
+            for (const r of richtungen) {
+              this.#strahl.set(p.clone().addScaledVector(r, 3), r.clone().negate());
+              const erster = this.#strahl.intersectObjects(deckend, false)[0];
+              gesamt += 1;
+              if (erster && ziele.includes(erster.object)) frei += 1;
+            }
+          }
+        }
+        return gesamt ? frei / gesamt : 1;
+      }
+      /** Farbe der Markierung am Knochenpunkt: „karmin“ (Infokarte) oder „eis“ (Quiz, Vitrine-Stil). */
+      setzeMarkStil(stil) {
+        markFarbe().set(stil === "eis" ? MARK_EIS : KARMIN);
+        this.zeichneBald();
+      }
+      /** Quiz „Zeigen“: `eis` = getroffene Netze (Eis-Blau), `warm` = Fehltipp (Warnfarbe); leer hebt beides auf. Ändert
+       *  weder Auswahl noch Kamera. */
+      zeigeMarkierung({ eis = [], warm = [] } = {}) {
+        this.#eis = new Set(eis);
+        this.#warm = new Set(warm);
+        this.#materialien();
+      }
       /** Kleine Punkte für Knochenpunkte: [{id, anker: [[x, y, z], …]}]; ein Punkt je Anker. */
       zeigeMarker(liste) {
         this.marker = liste.flatMap(({ id, anker, knochen }) => anker.map((punkt) => ({ id, knochen, punkt: new THREE.Vector3(...punkt) })));
@@ -1944,7 +2135,7 @@ var init_viewer = __esm({
         return this.#markerFrei(punkt.isVector3 ? punkt : new THREE.Vector3(...punkt));
       }
       /** Kamera zu einer Kugel {mitte, radius}: Blickrichtung bleibt, 650 ms ease-in-out; bei reduzierter Bewegung sofort. */
-      fliegeZu({ mitte, radius }, { rand = 1.15 } = {}) {
+      fliegeZu({ mitte, radius }, { rand = 1.15, richtung: blick = null } = {}) {
         this.groesse();
         const ziel = mitte.isVector3 ? mitte.clone() : new THREE.Vector3(...mitte);
         this.#frei = this.#freiBereich();
@@ -1963,7 +2154,7 @@ var init_viewer = __esm({
         this.steuerung.enableDamping = false;
         this.steuerung.update();
         this.steuerung.enableDamping = true;
-        const richtung = new THREE.Vector3().subVectors(this.kamera.position, this.steuerung.target).normalize();
+        const richtung = blick ? blick.clone().normalize() : new THREE.Vector3().subVectors(this.kamera.position, this.steuerung.target).normalize();
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           this.#flug = null;
           this.#setzeKamera(ziel, richtung, entfernung);
@@ -1972,6 +2163,39 @@ var init_viewer = __esm({
           this.#flug = { start: start2, ziel, entfernung, richtung, beginn: performance.now() };
         }
         this.zeichneBald();
+      }
+      /** Knochenpunkt optimal zeigen: die Kamera blickt von außen auf die Oberfläche am Anker (entlang der nach außen
+       *  gerichteten Flächennormale, um ~20° gekippt), der Punkt liegt im freien Bereich über dem Blatt. `anker` = Liste von
+       *  [x, y, z]; bei mehreren (Flächen, Linien) rahmt der Flug alle. Wiederverwendbar für jeden Schritt, der einen Punkt zeigt.
+       *  false, wenn es keine Anker gibt. */
+      zeigePunkt(anker, { grad = 20, rand = 1.3, mindestRadius = 0.07 } = {}) {
+        const punkte = (anker ?? []).map((p) => p.isVector3 ? p.clone() : new THREE.Vector3(...p));
+        if (!punkte.length) return false;
+        const mitte = punkte.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(punkte.length);
+        const radius = Math.max(mindestRadius, ...punkte.map((p) => p.distanceTo(mitte) * 1.4));
+        const knochen = [...this.objekte.values()].filter((netz) => netz.visible && netz.userData.ebene === "knochen");
+        let normale = null;
+        if (knochen.length) {
+          const box = new THREE.Box3();
+          for (const netz of knochen) box.expandByObject(netz);
+          const aussen = new THREE.Vector3().subVectors(mitte, box.getCenter(new THREE.Vector3()));
+          if (aussen.lengthSq() < 1e-12) aussen.set(0, 0, 1);
+          aussen.normalize();
+          this.#strahl.set(mitte.clone().addScaledVector(aussen, 0.15), aussen.clone().negate());
+          this.#strahl.far = 0.3;
+          const treffer = this.#strahl.intersectObjects(knochen, false)[0];
+          this.#strahl.far = Infinity;
+          if (treffer?.face) {
+            normale = treffer.face.normal.clone().transformDirection(treffer.object.matrixWorld);
+            if (normale.dot(aussen) < 0) normale.negate();
+          } else normale = aussen;
+        }
+        normale ??= new THREE.Vector3().subVectors(this.kamera.position, mitte).normalize();
+        const achse = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), normale);
+        if (achse.lengthSq() < 1e-6) achse.set(1, 0, 0);
+        const blick = normale.clone().applyAxisAngle(achse.normalize(), THREE.MathUtils.degToRad(grad));
+        this.fliegeZu({ mitte, radius }, { rand, richtung: blick });
+        return true;
       }
       /** „Rücke ins Freie“: Liegt der Weltpunkt unter der Karte oder dem Blatt (oder am Rand), wird die Kamera so
        *  verschoben, dass er in der Mitte des freien Bereichs liegt – nur Pan, kein Zoom, keine Drehung, weich (bei
@@ -2227,9 +2451,9 @@ var init_viewer = __esm({
           const geist = ebene !== "knochen" && !eigen;
           const material = netz.material;
           const blass = eigen ? !l && this.#schwach.has(id) ? SCHWACH : 0 : 1;
-          const warn = l ? l.ausfall.has(id) ? 1 : l.schwach.has(id) ? 0.5 : 0 : 0;
+          const warn = Math.max(l ? l.ausfall.has(id) ? 1 : l.schwach.has(id) ? 0.5 : 0 : 0, this.#warm.has(id) ? 1 : 0);
           material.userData.uniforms.uBlass.value = blass;
-          material.userData.uniforms.uGlimm.value = this.#glimm && this.#auswahl?.id === id ? 1 : 0;
+          material.userData.uniforms.uGlimm.value = this.#glimm && this.#auswahl?.id === id || this.#eis.has(id) ? 1 : 0;
           material.userData.uniforms.uWarn.value = warn;
           const fade = netz.userData.fade ?? 1;
           material.opacity = (1 - (this.#durchsicht.get(ebene) ?? 0)) * (geist ? GEIST : 1) * deckkraft * fade;
@@ -2479,7 +2703,7 @@ vec3 hoeckerNormal(vec3 n, float h, float amp) {
   return normalize(abs(det) * n - grad);
 }
 `;
-    ARTEN2 = {
+    ARTEN3 = {
       knochen: { struktur: "knochen", bump: 4e-4 },
       glatt: { struktur: "keine" },
       muskel: { struktur: "faser", bump: 25e-5, fasern: [380, 1100], kontrast: 0.18 },
@@ -2655,19 +2879,19 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
     block.append(neu("h3", "", titel2));
     const ul = neu("ul");
     for (const { id, text: text2, deutsch, typ } of eintraege) {
-      const knopf2 = neu("button", "eintrag");
-      knopf2.type = "button";
-      if (typ) knopf2.dataset.typ = typ;
+      const knopf3 = neu("button", "eintrag");
+      knopf3.type = "button";
+      if (typ) knopf3.dataset.typ = typ;
       const latein = neu("strong", "", text2);
       latein.lang = "la";
-      knopf2.append(latein);
-      if (deutsch) knopf2.append(neu("span", "", deutsch));
-      knopf2.addEventListener("click", () => {
+      knopf3.append(latein);
+      if (deutsch) knopf3.append(neu("span", "", deutsch));
+      knopf3.addEventListener("click", () => {
         beiAuswahl(id);
         element.querySelector("h2")?.focus();
       });
       const li = neu("li");
-      li.append(knopf2);
+      li.append(knopf3);
       ul.append(li);
     }
     block.append(ul);
@@ -2697,9 +2921,9 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
       aktionen.append(isolieren);
     }
     for (const { text: text2, beiKlick } of fokus) {
-      const knopf2 = aktionsKnopf(neu, "fokus-knopf", "M8 14.2a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM6.2 6.3a1.9 1.9 0 1 1 2.6 1.7c-.6.3-.8.6-.8 1.2M8 11.4v.1", text2);
-      knopf2.addEventListener("click", () => beiKlick());
-      aktionen.append(knopf2);
+      const knopf3 = aktionsKnopf(neu, "fokus-knopf", "M8 14.2a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM6.2 6.3a1.9 1.9 0 1 1 2.6 1.7c-.6.3-.8.6-.8 1.2M8 11.4v.1", text2);
+      knopf3.addEventListener("click", () => beiKlick());
+      aktionen.append(knopf3);
     }
     kopf.append(aktionen);
   }
@@ -2713,10 +2937,10 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
   for (const offen of modell.listen.filter((l) => l.offen)) element.append(liste(offen));
   const zu = modell.listen.filter((l) => !l.offen);
   if (modell.mehr.length || zu.length) {
-    const knopf2 = neu("button", "mehr-knopf", "mehr");
-    knopf2.type = "button";
-    knopf2.setAttribute("aria-expanded", "false");
-    knopf2.setAttribute("aria-controls", "karte-mehr");
+    const knopf3 = neu("button", "mehr-knopf", "mehr");
+    knopf3.type = "button";
+    knopf3.setAttribute("aria-expanded", "false");
+    knopf3.setAttribute("aria-controls", "karte-mehr");
     const inhalt = neu("div", "mehr");
     inhalt.id = "karte-mehr";
     inhalt.hidden = true;
@@ -2726,12 +2950,12 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
       inhalt.append(ul);
     }
     inhalt.append(...zu.map(liste));
-    knopf2.addEventListener("click", () => {
-      const auf = knopf2.getAttribute("aria-expanded") !== "true";
-      knopf2.setAttribute("aria-expanded", String(auf));
+    knopf3.addEventListener("click", () => {
+      const auf = knopf3.getAttribute("aria-expanded") !== "true";
+      knopf3.setAttribute("aria-expanded", String(auf));
       inhalt.hidden = !auf;
     });
-    element.append(knopf2, inhalt);
+    element.append(knopf3, inhalt);
   }
   const fuss = neu("footer", "karte-fuss");
   const melden = neu("button", "melden", "Fehler melden");
@@ -2813,15 +3037,15 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
   element.append(fuss);
 }
 function aktionsKnopf(neu, klasse, d, text) {
-  const knopf2 = neu("button", `${klasse} aktion-knopf`);
-  knopf2.type = "button";
-  const symbol = knopf2.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const knopf3 = neu("button", `${klasse} aktion-knopf`);
+  knopf3.type = "button";
+  const symbol = knopf3.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
   for (const [name, wert] of Object.entries({ viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })) symbol.setAttribute(name, wert);
-  const pfad = knopf2.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
+  const pfad = knopf3.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
   pfad.setAttribute("d", d);
   symbol.append(pfad);
-  knopf2.append(symbol, neu("span", "knopf-text", text));
-  return knopf2;
+  knopf3.append(symbol, neu("span", "knopf-text", text));
+  return knopf3;
 }
 function kreuz(dokument) {
   const SVG5 = "http://www.w3.org/2000/svg";
@@ -2840,12 +3064,12 @@ function kreuz(dokument) {
 }
 var SVG = "http://www.w3.org/2000/svg";
 function sternKnopf(dokument, { an, beiUmschalten }) {
-  const knopf2 = dokument.createElement("button");
-  knopf2.type = "button";
-  knopf2.className = "merken-knopf";
+  const knopf3 = dokument.createElement("button");
+  knopf3.type = "button";
+  knopf3.className = "merken-knopf";
   const setze = (gemerkt) => {
-    knopf2.setAttribute("aria-pressed", String(gemerkt));
-    knopf2.setAttribute("aria-label", gemerkt ? "Nicht mehr merken" : "Merken");
+    knopf3.setAttribute("aria-pressed", String(gemerkt));
+    knopf3.setAttribute("aria-label", gemerkt ? "Nicht mehr merken" : "Merken");
   };
   setze(an);
   const symbol = dokument.createElementNS(SVG, "svg");
@@ -2857,17 +3081,17 @@ function sternKnopf(dokument, { an, beiUmschalten }) {
   form.setAttribute("d", "M10 2.6l2.2 4.8 5.2.6-3.9 3.5 1.1 5.2L10 14.1l-4.6 2.6 1.1-5.2L2.6 8l5.2-.6z");
   form.setAttribute("stroke-linejoin", "round");
   symbol.append(form);
-  knopf2.append(symbol);
-  knopf2.addEventListener("click", () => {
+  knopf3.append(symbol);
+  knopf3.addEventListener("click", () => {
     const gemerkt = beiUmschalten();
     setze(gemerkt);
-    knopf2.classList.remove("ploppt");
+    knopf3.classList.remove("ploppt");
     if (gemerkt) {
-      void knopf2.offsetWidth;
-      knopf2.classList.add("ploppt");
+      void knopf3.offsetWidth;
+      knopf3.classList.add("ploppt");
     }
   });
-  return knopf2;
+  return knopf3;
 }
 
 // app/js/dock.js
@@ -2946,11 +3170,11 @@ function erstelleDock(dokument) {
       const gross = m.senkrecht ? el.offsetHeight : el.offsetWidth;
       return { mitte, halb: Math.max(8, gross / 2), hoehe: Math.max(0, stand) * m.raum };
     });
-    const knopf2 = leiste.querySelector("#ebenen-knopf");
+    const knopf3 = leiste.querySelector("#ebenen-knopf");
     const letzte2 = woelbungen.at(-1);
-    if (knopf2 && letzte2) {
-      const mitte = m.senkrecht ? knopf2.offsetTop + knopf2.offsetHeight / 2 : knopf2.offsetLeft + knopf2.offsetWidth / 2;
-      const gross = m.senkrecht ? knopf2.offsetHeight : knopf2.offsetWidth;
+    if (knopf3 && letzte2) {
+      const mitte = m.senkrecht ? knopf3.offsetTop + knopf3.offsetHeight / 2 : knopf3.offsetLeft + knopf3.offsetWidth / 2;
+      const gross = m.senkrecht ? knopf3.offsetHeight : knopf3.offsetWidth;
       woelbungen.push({ mitte, halb: Math.max(8, gross / 2) + SCHULTER, hoehe: letzte2.hoehe });
     }
     const { rahmen, grat } = umriss({ laenge, tiefe, rund: m.rund, raum: m.raum, senkrecht: m.senkrecht, woelbungen });
@@ -3012,7 +3236,7 @@ function erstelleDock(dokument) {
 var LANG_MS = 450;
 var WEG_PX = 10;
 var NACHKLICK_MS = 700;
-function erstelleEbenenBlatt(dokument, { namen, an }) {
+function erstelleEbenenBlatt(dokument, { namen, an, rueckweg: rueckweg2 }) {
   const fenster = dokument.defaultView;
   const blatt = dokument.getElementById("ebenen-blatt");
   const titel = dokument.getElementById("blatt-titel");
@@ -3039,8 +3263,8 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
     isolieren.setAttribute("aria-pressed", String(isoliert));
     const gruppe = an.regionStand?.() ?? "alle";
     const da = an.regionen?.();
-    for (const knopf2 of blatt.querySelectorAll("[data-region]")) if (da) knopf2.hidden = knopf2.dataset.region !== "alle" && !da.has(knopf2.dataset.region);
-    for (const knopf2 of blatt.querySelectorAll("[data-region]")) knopf2.setAttribute("aria-checked", String(knopf2.dataset.region === gruppe));
+    for (const knopf3 of blatt.querySelectorAll("[data-region]")) if (da) knopf3.hidden = knopf3.dataset.region !== "alle" && !da.has(knopf3.dataset.region);
+    for (const knopf3 of blatt.querySelectorAll("[data-region]")) knopf3.setAttribute("aria-checked", String(knopf3.dataset.region === gruppe));
   }
   function oeffne(name, von = null, { folge = false } = {}) {
     if (!(name in namen)) return;
@@ -3052,6 +3276,7 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
     blatt.dataset.ebene = name;
     blatt.hidden = false;
     zeige();
+    rueckweg2?.halte("ebenenblatt", () => schliesse());
   }
   function schliesse({ fokus = true } = {}) {
     if (!offen) return;
@@ -3059,6 +3284,7 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
     folgt = false;
     durchsichtKnopf.setAttribute("aria-expanded", "false");
     blatt.hidden = true;
+    rueckweg2?.loese("ebenenblatt");
     if (fokus) ausloeser?.focus?.({ preventScroll: true });
     ausloeser = null;
   }
@@ -3119,9 +3345,9 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
     e.preventDefault();
     lang(el, el.dataset.ebene, true);
   });
-  for (const knopf2 of blatt.querySelectorAll("[data-region]")) {
-    knopf2.addEventListener("click", () => {
-      an.region(knopf2.dataset.region);
+  for (const knopf3 of blatt.querySelectorAll("[data-region]")) {
+    knopf3.addEventListener("click", () => {
+      an.region(knopf3.dataset.region);
       zeige();
     });
   }
@@ -3137,15 +3363,13 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
     else await an.isoliere(offen);
     zeige();
   });
-  dokument.addEventListener(
-    "keydown",
-    (e) => {
-      if (e.key !== "Escape" || !offen) return;
+  if (!rueckweg2) {
+    dokument.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !offen || e.defaultPrevented) return;
       e.preventDefault();
       schliesse();
-    },
-    true
-  );
+    });
+  }
   let druck = null;
   dokument.addEventListener("pointerdown", (e) => {
     druck = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -3162,9 +3386,10 @@ function erstelleEbenenBlatt(dokument, { namen, an }) {
       if (!karte.hidden) schliesse({ fokus: false });
     }).observe(karte, { attributes: true, attributeFilter: ["hidden"] });
   }
-  durchsichtKnopf.addEventListener("click", () => {
-    if (offen && folgt) schliesse({ fokus: false });
-    else oeffne(an.oberste(), durchsichtKnopf, { folge: true });
+  durchsichtKnopf.addEventListener("click", (e) => {
+    if (offen && folgt) return schliesse({ fokus: false });
+    oeffne(an.oberste(), durchsichtKnopf, { folge: true });
+    if (e.detail === 0) regler.focus({ preventScroll: true });
   });
   return { oeffne, schliesse, aktualisiere: zeige, offen: () => offen };
 }
@@ -3764,7 +3989,7 @@ function mitRueckfrage(knopfElement, frage2, aktion, zeit = 5e3) {
   return zurueck;
 }
 var KURZ = { "Ursprung von": "Ursprung", "Ansatz von": "Ansatz", "Welche Muskeln versorgt er?": "Muskeln" };
-function zeigeFrage(element, frage2, { beiAufloesen }) {
+function zeigeFrage(element, frage2, { beiAufloesen, fuss = null }) {
   const neu = baue(element);
   const dokument = element.ownerDocument;
   const felder = [];
@@ -3849,10 +4074,15 @@ function zeigeFrage(element, frage2, { beiAufloesen }) {
   behalteFokus(weissNicht);
   knoepfe.append(aufloesen, weissNicht);
   block.append(knoepfe);
+  if (fuss) element.dataset.art = "frei";
+  else {
+    delete element.dataset.art;
+    delete element.dataset.mehrfach;
+  }
   weiterKnopf.classList.toggle("haupt", mehrere);
   aufloesen.classList.toggle("haupt", !mehrere);
   element.dataset.quiz = "frage";
-  element.replaceChildren(kopf, block);
+  element.replaceChildren(kopf, block, ...fuss ? [fuss] : []);
   element.hidden = false;
   titel.focus({ preventScroll: true });
 }
@@ -3923,12 +4153,16 @@ function zeigeWertung(element, frage2, wertungen, { beiWertung, karteZeilen = []
     k.disabled = Boolean(gesperrt);
     unten.append(k);
   }
-  if (aufgleiten) [gesamt, ...bloecke, noten].filter(Boolean).forEach((knoten, i) => {
+  const fuss = neu("div", "quiz-fuss");
+  fuss.append(...noten ? [noten] : [], unten);
+  if (aufgleiten) [gesamt, ...bloecke, fuss].filter(Boolean).forEach((knoten, i) => {
     knoten.classList.add("quiz-aufgleiten");
     knoten.style.setProperty("--i", String(i));
   });
   element.dataset.quiz = "wertung";
-  element.replaceChildren(kopf, gesamt, ...bloecke, ...noten ? [noten] : [], karte, unten);
+  delete element.dataset.art;
+  delete element.dataset.mehrfach;
+  element.replaceChildren(kopf, gesamt, ...bloecke, karte, fuss);
   element.hidden = false;
   titel.focus({ preventScroll: true });
 }
@@ -3952,12 +4186,16 @@ function zeigeStapelEnde(element, { ersterVersuchRichtig, anzahl, geschafft, ges
   }
   knoepfe.append(knopf(neu, beendenText || (fokus ? "Fokus beenden" : "Abfrage beenden"), beiBeenden));
   element.dataset.quiz = "ende";
+  delete element.dataset.art;
+  delete element.dataset.mehrfach;
   element.replaceChildren(kopf, ...zeilen, knoepfe);
   element.hidden = false;
   titel.focus({ preventScroll: true });
 }
 function verbergeQuiz(element) {
   delete element.dataset.quiz;
+  delete element.dataset.art;
+  delete element.dataset.mehrfach;
   element.replaceChildren();
   element.hidden = true;
 }
@@ -4192,7 +4430,7 @@ function beobachteTastatur(dokument) {
   pruefe();
 }
 var RUECKGAENGIG_MS = 1e4;
-function baueOberflaeche(dokument) {
+function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
   const element = (id) => dokument.getElementById(id);
   const lage = element("lage");
   const fehler = element("fehler");
@@ -4216,10 +4454,25 @@ function baueOberflaeche(dokument) {
   element("suchform").addEventListener("submit", (ereignis) => ereignis.preventDefault());
   const suchfeld = baueSuchfeld(dokument, element("suche"), element("vorschlaege"));
   dokument.addEventListener("keydown", (ereignis) => {
-    if (ereignis.key !== "Escape" || ereignis.defaultPrevented || quellen.open || element("einstellungen").open || element("willkommen").open || element("fokus-dialog").open) return;
+    if (ereignis.key !== "Escape" || ereignis.defaultPrevented || dokument.querySelector("dialog[open]")) return;
+    if (rueckweg2?.schliesseOberste()) return void ereignis.preventDefault();
     if (!karte.hidden) schliesseKarte();
     else if (!isoliertLeiste.hidden) allesZeigen();
   });
+  for (const name of ["quellen", "einstellungen", "willkommen", "fokus-dialog"]) rueckweg2?.beobachteDialog(element(name));
+  rueckweg2?.beobachteAufklapper(element("heute-chip"), "heute", () => element("heute-zu").click());
+  element("vorschlaege").tabIndex = -1;
+  {
+    const willkommen2 = element("willkommen");
+    let perEscape = false;
+    willkommen2.addEventListener("keydown", (ereignis) => ereignis.key === "Escape" && (perEscape = true));
+    willkommen2.addEventListener("close", () => {
+      const tastatur = perEscape;
+      perEscape = false;
+      const ohneZiel = !dokument.activeElement || dokument.activeElement === dokument.body;
+      if (tastatur && ohneZiel) element("suche").focus({ preventScroll: true });
+    });
+  }
   element("alles-zeigen").addEventListener("click", () => allesZeigen());
   zurueckChip.addEventListener("click", () => zurueck());
   const dock = erstelleDock(dokument);
@@ -4251,11 +4504,14 @@ function baueOberflaeche(dokument) {
       if (grund?.name === "KeinWebGL") {
         console.warn("3D-Ansicht nicht verfügbar:", grund.message);
         element("fehler-text").textContent = "Dieses Gerät kann die 3D-Ansicht nicht anzeigen.";
-        element("fehler-zusatz").hidden = false;
         element("neu-laden").hidden = true;
       } else {
         console.error("3D-Ansicht nicht verfügbar:", grund);
+        if (dokument.defaultView?.navigator?.onLine === false) {
+          element("fehler-text").textContent = "Keine Verbindung: Das Modell konnte nicht geladen werden.";
+        }
       }
+      element("fehler-zusatz").hidden = false;
       fehler.hidden = false;
     },
     modellFertig() {
@@ -4266,6 +4522,8 @@ function baueOberflaeche(dokument) {
     zeigeKarte(modell, rueckrufe) {
       schliesseKarte = rueckrufe.beiSchliessen;
       zeigeKarte(karte, modell, rueckrufe);
+      if (modell) rueckweg2?.halte("karte", () => schliesseKarte());
+      else rueckweg2?.loese("karte");
       karte.dataset.typ = modell?.typ ?? "";
       karte.dataset.art = ART_DES_TYPS[modell?.typ] ?? "";
       if (!modell) karte.classList.remove("voll");
@@ -4274,14 +4532,14 @@ function baueOberflaeche(dokument) {
     /** schalter(an) für den Schalter „Quiz“; er bleibt gesperrt bis `gibQuizFrei()`. starte() und beende() gehören
      *  den Knöpfen der Quiz-Leiste. */
     verbindeQuiz({ schalter, starte, beende }) {
-      const knopf2 = element("quiz-an");
-      knopf2.addEventListener("change", () => schalter(knopf2.checked));
+      const knopf3 = element("quiz-an");
+      knopf3.addEventListener("change", () => schalter(knopf3.checked));
       element("quiz-start").addEventListener("click", () => starte?.());
       element("quiz-ende").addEventListener("click", () => beende?.());
     },
     /** „Fokus wählen“ in der Quiz-Leiste: Dialog mit Suche über Knochen und Gelenke. treffer(text) → [{ id, art, latein,
      *  deutsch, geschafft, gesamt }], waehle(id) startet den Fokus. Alles nur per textContent. */
-    verbindeFokus({ treffer, waehle }) {
+    verbindeFokus({ treffer, waehle: waehle2 }) {
       const dialog = element("fokus-dialog");
       const feld = element("fokus-suche");
       const liste = element("fokus-liste");
@@ -4297,11 +4555,11 @@ function baueOberflaeche(dokument) {
         }
         for (const e of gefunden) {
           const li = dokument.createElement("li");
-          const knopf2 = dokument.createElement("button");
-          knopf2.type = "button";
-          knopf2.className = "fokus-eintrag";
-          knopf2.dataset.id = e.id;
-          knopf2.dataset.art = e.art;
+          const knopf3 = dokument.createElement("button");
+          knopf3.type = "button";
+          knopf3.className = "fokus-eintrag";
+          knopf3.dataset.id = e.id;
+          knopf3.dataset.art = e.art;
           const name = dokument.createElement("strong");
           name.lang = "la";
           name.textContent = e.latein;
@@ -4311,12 +4569,12 @@ function baueOberflaeche(dokument) {
           const stand = dokument.createElement("span");
           stand.className = "stand";
           stand.textContent = `${e.geschafft} von ${e.gesamt}`;
-          knopf2.append(name, art, stand);
-          knopf2.addEventListener("click", () => {
+          knopf3.append(name, art, stand);
+          knopf3.addEventListener("click", () => {
             dialog.close();
-            waehle?.(e.id);
+            waehle2?.(e.id);
           });
-          li.append(knopf2);
+          li.append(knopf3);
           liste.append(li);
         }
       };
@@ -4358,8 +4616,8 @@ function baueOberflaeche(dokument) {
         start2.focus();
       });
       element("zuruecksetzen-ja").addEventListener("click", async () => {
-        const knopf2 = element("zuruecksetzen-ja");
-        knopf2.disabled = true;
+        const knopf3 = element("zuruecksetzen-ja");
+        knopf3.disabled = true;
         try {
           const vorher = await zuruecksetzen?.();
           dialog.close();
@@ -4369,7 +4627,7 @@ function baueOberflaeche(dokument) {
             setTimeout(() => this.verbirgHinweis("Fortschritt wiederhergestellt."), 4e3);
           }, dauer);
         } finally {
-          knopf2.disabled = false;
+          knopf3.disabled = false;
         }
       });
     },
@@ -4443,21 +4701,31 @@ function baueOberflaeche(dokument) {
       zeigeFrage(frage2, rueckrufe) {
         schliesseKarte = rueckrufe.beiSchliessen ?? (() => {
         });
+        rueckweg2?.loese("karte");
         zeigeFrage(karte, frage2, rueckrufe);
       },
       zeigeWertung(frage2, wertungen, rueckrufe) {
         schliesseKarte = rueckrufe.beiSchliessen ?? (() => {
         });
+        rueckweg2?.loese("karte");
         zeigeWertung(karte, frage2, wertungen, rueckrufe);
+      },
+      /** Eigenes Quiz-Blatt (Antwortarten): `baue(karte)` füllt die Karte; Escape ruft `beiSchliessen`. */
+      zeigeEigene(baue3, beiSchliessen) {
+        schliesseKarte = beiSchliessen ?? (() => {
+        });
+        baue3(karte);
       },
       zeigeStapelEnde(ergebnis, rueckrufe) {
         schliesseKarte = () => {
         };
+        rueckweg2?.loese("karte");
         zeigeStapelEnde(karte, ergebnis, rueckrufe);
       },
       verberge() {
         schliesseKarte = () => {
         };
+        rueckweg2?.loese("karte");
         verbergeQuiz(karte);
       }
     },
@@ -4509,8 +4777,8 @@ function baueOberflaeche(dokument) {
     /** Leiste „Isoliert“ zeigen oder verbergen; der Kartenknopf heißt dann „Alles zeigen“ bzw. „Isolieren“. */
     setzeIsoliert(an) {
       isoliertLeiste.hidden = !an;
-      const knopf2 = karte.querySelector(".isolieren-knopf");
-      if (knopf2) (knopf2.querySelector(".knopf-text") ?? knopf2).textContent = an ? "Alles zeigen" : "Isolieren";
+      const knopf3 = karte.querySelector(".isolieren-knopf");
+      if (knopf3) (knopf3.querySelector(".knopf-text") ?? knopf3).textContent = an ? "Alles zeigen" : "Isolieren";
     },
     /** ebene(name, an: boolean) für die Schalter Knochen, Bänder, Nerven, Muskeln und Organe, durchsicht(anteil 0–0,8) für den Regler. */
     verbindeEbenen({ ebene }) {
@@ -4522,7 +4790,7 @@ function baueOberflaeche(dokument) {
     /** Ebenen-Blatt (langer Druck auf eine Ebene): durchsicht(name, anteil), nurDiese(name), isoliere(name) → Promise,
      *  allesZeigen(), stand(name) → { prozent, isoliert }. */
     verbindeEbenenBlatt(an) {
-      ebenenBlatt = erstelleEbenenBlatt(dokument, { namen: EBENEN_NAMEN2, an: { ...an, karteZu: () => !karte.hidden && schliesseKarte() } });
+      ebenenBlatt = erstelleEbenenBlatt(dokument, { namen: EBENEN_NAMEN2, rueckweg: rueckweg2, an: { ...an, karteZu: () => !karte.hidden && schliesseKarte() } });
     },
     /** Blatt neu zeigen (Stand der Durchsicht oder Isolierung hat sich geändert). */
     aktualisiereEbenenBlatt() {
@@ -4620,7 +4888,7 @@ function baueSuchfeld(dokument, feld, liste) {
     feld.setAttribute("aria-expanded", "true");
     markiere();
   };
-  const waehle = (i) => {
+  const waehle2 = (i) => {
     const eintrag = treffer[i];
     if (!eintrag) return;
     feld.value = eintrag.tour ? "" : eintrag.latein;
@@ -4646,7 +4914,7 @@ function baueSuchfeld(dokument, feld, liste) {
     } else if (ereignis.key === "Enter") {
       if (liste.hidden || !treffer.length) return;
       ereignis.preventDefault();
-      waehle(Math.max(aktiv, 0));
+      waehle2(Math.max(aktiv, 0));
     } else if (ereignis.key === "Escape" && !liste.hidden) {
       ereignis.preventDefault();
       schliesse();
@@ -4656,7 +4924,7 @@ function baueSuchfeld(dokument, feld, liste) {
   liste.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
   liste.addEventListener("click", (ereignis) => {
     const option = ereignis.target.closest("[role=option]");
-    if (option) waehle(Number(option.dataset.index));
+    if (option) waehle2(Number(option.dataset.index));
   });
   return {
     /** Feld leeren und Vorschläge schließen. */
@@ -5106,8 +5374,8 @@ function erstelleFokus({ strukturen, gelenke = [] }) {
     }
     return fragen;
   }
-  function baue2({ id, art, titel, deutsch, seite, knochen, punkte, muskeln, baender, knorpel, partner, zusatzKnochenFragen }) {
-    const nerven = eindeutig([...muskeln.keys()].flatMap((m) => [...nervenVon.get(m) ?? []]));
+  function baue3({ id, art, titel, deutsch, seite, knochen, punkte, muskeln, baender, knorpel, partner, zusatzKnochenFragen }) {
+    const nerven2 = eindeutig([...muskeln.keys()].flatMap((m) => [...nervenVon.get(m) ?? []]));
     const teile = knochen.flatMap((k) => strukturen.filter((s) => s.typ === "teil" && s.knochen?.includes(k.id)).map((s) => s.id));
     const gruppen = {
       knochen: knochen.map((k) => k.id),
@@ -5115,7 +5383,7 @@ function erstelleFokus({ strukturen, gelenke = [] }) {
       punkte: punkte.map((p) => p.id),
       muskeln: [...muskeln.keys()],
       baender,
-      nerven,
+      nerven: nerven2,
       partner,
       knorpel
     };
@@ -5143,7 +5411,7 @@ function erstelleFokus({ strukturen, gelenke = [] }) {
     const gl = gelenkeVon(knochen.id);
     const partner = partnerVon(knochen.id);
     const knorpel = strukturen.filter((s) => s.typ === "knorpel" && s.listen?.some((l) => l.titel === "Knochen" && l.ids.includes(knochen.id))).map((s) => s.id);
-    return baue2({
+    return baue3({
       id: knochen.id,
       art: "knochen",
       titel: knochen.latein,
@@ -5174,7 +5442,7 @@ function erstelleFokus({ strukturen, gelenke = [] }) {
       const quer = [0, 1].some((i) => auf(p.U, seiten[i]) && auf(p.A, seiten[1 - i]));
       if (quer) ueber.set(muskelId, p);
     }
-    return baue2({
+    return baue3({
       id: gelenk.id,
       art: "gelenk",
       titel: gelenk.latein,
@@ -5280,6 +5548,969 @@ function fokusFrage(pool, key, nachId2) {
   };
 }
 
+// app/js/schritte.js
+init_isolieren();
+
+// app/js/chips.js
+var ANZAHL_CHIPS = 4;
+var ANZAHL_CHIPS_MEHRFACH = 6;
+function kernWert(kern, name) {
+  for (const zeile of kern ?? []) {
+    const marken = [...String(zeile).matchAll(/\*\*([^*]+?):\*\*\s*/g)];
+    for (let i = 0; i < marken.length; i++) {
+      if (marken[i][1] !== name) continue;
+      const ende = i + 1 < marken.length ? marken[i + 1].index : zeile.length;
+      const text = zeile.slice(marken[i].index + marken[i][0].length, ende).trim().replace(/;$/, "").trim();
+      if (text) return text;
+    }
+  }
+  return void 0;
+}
+var MAX_KERN = 45;
+var MAX_ERSTES = 52;
+var FLIESSTEXT = /^(der|die|das|dem|den|des|ein|eine|einer|zur|zum|am|im)\s|\b(entspringt|entspringen|ansetzt|ansetzen|setzt|setzen|erfolgt|erfolgen|verläuft|verlaufen|zieht|ziehen|geht|gehen|hervor|bündeln|wird|werden|ist|sind|liegt|liegen|entsteht|beginnt|endet|führt|reicht|bildet|bilden|bedeckt|verbindet|ihm|ihr|seinem|seiner|welche|welcher|welches|dass|sowie)\b/i;
+function kernText(text) {
+  const rein = String(text ?? "").replace(/\s*\((?:[A-ZÄÖÜ]{2,4}(?:,\s*)?)+\)/g, "").replace(/\s+/g, " ").trim();
+  if (!rein || FLIESSTEXT.test(rein)) return null;
+  const teile = [];
+  let tiefe = 0;
+  let start2 = 0;
+  for (let i = 0; i < rein.length; i++) {
+    const c = rein[i];
+    if (c === "(") tiefe += 1;
+    else if (c === ")") tiefe = Math.max(0, tiefe - 1);
+    else if (!tiefe && (c === "," || c === ";" || c === "…" || c === "." && rein[i + 1] === " " && /[A-ZÄÖÜ]/.test(rein[i + 2] ?? "") && /[a-zäöüß)]/.test(rein[i - 1] ?? ""))) {
+      teile.push(rein.slice(start2, i));
+      start2 = i + 1;
+    }
+  }
+  teile.push(rein.slice(start2));
+  const stuecke = teile.map((t) => t.trim()).filter(Boolean);
+  if (!stuecke.length || stuecke[0].length > MAX_ERSTES) return null;
+  let kern = stuecke[0];
+  for (const stueck of stuecke.slice(1)) {
+    if (FLIESSTEXT.test(stueck) || `${kern}, ${stueck}`.length > MAX_KERN) break;
+    kern = `${kern}, ${stueck}`;
+  }
+  return kern;
+}
+function ueberlappt(a, b) {
+  const x = normalisiere(a);
+  const y = normalisiere(b);
+  return !x || !y || x === y || x.includes(y) || y.includes(x);
+}
+function steckt(a, voll) {
+  const woerter = normalisiere(a).split(" ").filter((w) => w.length >= 6);
+  const text = normalisiere(voll);
+  return woerter.length > 0 && woerter.every((w) => text.includes(w));
+}
+var nerven = (text) => new Set(genannteNerven(text));
+var teilt = (a, b) => [...a].some((n) => b.has(n));
+function wertVon(struktur, feld) {
+  const roh = kernWert(struktur.kern, feld);
+  return roh === void 0 ? void 0 : kernText(roh) ?? void 0;
+}
+function ordne(kandidaten, region2, zufall) {
+  const nah = kandidaten.filter((s) => s.region === region2);
+  const fern = kandidaten.filter((s) => s.region !== region2);
+  return [...mische(nah, zufall), ...mische(fern, zufall)];
+}
+function waehle(kandidaten, n, text, erlaubt) {
+  const genommen = [];
+  for (const s of kandidaten) {
+    const t = text(s);
+    if (t === void 0 || !erlaubt(t, s)) continue;
+    if (genommen.some((g) => ueberlappt(g.text, t))) continue;
+    genommen.push({ text: t, richtig: false, key: schluessel(s) });
+    if (genommen.length === n) break;
+  }
+  return genommen;
+}
+var mischeChips = (richtige, falsche, zufall) => mische([...richtige, ...falsche], zufall).map(({ key, ...rest }) => ({ ...rest, ...key ? { key } : {} }));
+function baueChips({ struktur, feld, strukturen, kontext, zufall = Math.random }) {
+  const key = schluessel(struktur);
+  const gleich = (s) => schluessel(s) === key;
+  if (feld === "name") {
+    const format = (s) => s.deutsch ? `${s.latein} (${s.deutsch})` : s.latein;
+    const kand2 = ordne(strukturen.filter((s) => s.typ === struktur.typ && !gleich(s)), struktur.region, zufall);
+    const falsche2 = waehle(kand2, ANZAHL_CHIPS - 1, format, (_, s) => {
+      for (const name of [s.latein, s.deutsch]) if (name && pruefeName(name, key, kontext.namen)) return false;
+      return !ueberlappt(s.latein, struktur.latein);
+    });
+    if (falsche2.length < ANZAHL_CHIPS - 1) return null;
+    return { feld, frage: "Wie heißt die Struktur?", mehrfach: false, anzahlRichtig: 1, chips: mischeChips([{ text: format(struktur), richtig: true }], falsche2, zufall) };
+  }
+  if (feld === "M") {
+    const gebiet = gebietMuskeln(struktur, kontext.nachId);
+    if (!gebiet.length) return null;
+    const verboten = /* @__PURE__ */ new Set([...gebiet.map((m) => m.schluessel), ...[...struktur.gebiet_schwach ?? []].map((id) => kontext.nachId.get(id)).filter(Boolean).map(schluessel)]);
+    const k = Math.min(gebiet.length, zufall() < 0.5 ? 2 : 3);
+    const richtige = mische(gebiet, zufall).slice(0, k).map((m) => ({ text: m.name, richtig: true }));
+    const muskeln = strukturen.filter((s) => s.typ === "muskel" && !verboten.has(schluessel(s)));
+    const region2 = kontext.nachId.get(struktur.gebiet?.[0])?.region ?? struktur.region;
+    const falsche2 = waehle(ordne(muskeln, region2, zufall), ANZAHL_CHIPS_MEHRFACH - k, (s) => s.latein, () => true);
+    if (falsche2.length < ANZAHL_CHIPS_MEHRFACH - k) return null;
+    return { feld, frage: `Welche ${k} davon versorgt er? Wähle ${k}.`, mehrfach: true, anzahlRichtig: k, chips: mischeChips(richtige, falsche2, zufall) };
+  }
+  const richtigerWert = wertVon(struktur, feld);
+  if (richtigerWert === void 0) return null;
+  const muskelKeys = (p) => (p.abfrage?.[feld] ?? []).map((id) => kontext.nachId.get(id)).filter(Boolean).map(schluessel);
+  const eigeneMuskeln = new Set(muskelKeys(struktur));
+  const eigeneNerven = feld === "I" ? nerven(richtigerWert) : null;
+  const kand = ordne(strukturen.filter((s) => s.typ === struktur.typ && !gleich(s)), struktur.region, zufall);
+  const falsche = waehle(
+    kand,
+    ANZAHL_CHIPS - 1,
+    (s) => wertVon(s, feld),
+    (text, s) => {
+      if (ueberlappt(text, richtigerWert)) return false;
+      if (feld === "Funktion" && (steckt(text, kernWert(struktur.kern, "Funktion")) || steckt(wertVon(struktur, feld), kernWert(s.kern, "Funktion")))) return false;
+      if (feld === "I" && teilt(eigeneNerven, nerven(text))) return false;
+      if (struktur.typ === "punkt" && muskelKeys(s).some((key2) => eigeneMuskeln.has(key2))) return false;
+      return true;
+    }
+  );
+  if (falsche.length < ANZAHL_CHIPS - 1) return null;
+  const titel = { U: "Ursprung", A: "Ansatz", I: "Innervation", Funktion: "Funktion" }[feld] ?? feld;
+  return { feld, frage: `${titel}?`, mehrfach: false, anzahlRichtig: 1, chips: mischeChips([{ text: richtigerWert, richtig: true }], falsche, zufall) };
+}
+function bewerteWahl(schritt, gewaehlt2) {
+  const g = new Set(gewaehlt2);
+  const richtig = schritt.chips.every((chip, i) => chip.richtig === g.has(i));
+  return {
+    richtig,
+    antwort: [...g].sort((a, b) => a - b).map((i) => schritt.chips[i].text).join(", ")
+  };
+}
+
+// app/js/schritte.js
+var ARTEN2 = [
+  { id: "zeigen", text: "Zeigen", lang: "Im 3D zeigen" },
+  { id: "chips", text: "Chips", lang: "Aus Antworten wählen" },
+  { id: "karte", text: "Karte", lang: "Karteikarte" },
+  { id: "frei", text: "Text", lang: "Freitext (Profi)" }
+];
+var VORGABE_ART = "zeigen";
+var KURZ2 = { name: "Name", U: "Ursprung", A: "Ansatz", I: "Innervation", Funktion: "Funktion", M: "Muskeln" };
+var TITEL = { ...KURZ2, M: "Welche Muskeln versorgt er?" };
+var istZeigbar = (struktur) => ["muskel", "knochen", "band", "nerv"].includes(struktur.typ) && EIGENES_NETZ.has(struktur.typ);
+var nameVon = (s) => s.deutsch ? `${s.latein} (${s.deutsch})` : s.latein;
+function baueSchritte({ art, struktur, fragenDaten, strukturen, kontext, zufall = Math.random }) {
+  const felder = fragenDaten.felder.map((f) => f.name);
+  if (struktur.typ === "muskel" && kernWert(struktur.kern, "Funktion") !== void 0) felder.push("Funktion");
+  const schritte = [];
+  for (const name of felder) {
+    const feld = fragenDaten.felder.find((f) => f.name === name);
+    const loesung = feld?.loesung ?? kernWert(struktur.kern, name);
+    const kopf = { name, kurz: KURZ2[name] ?? name, titel: feld?.titel ?? TITEL[name] ?? name, loesung };
+    if (art === "zeigen" && name === "name" && istZeigbar(struktur)) {
+      schritte.push({
+        ...kopf,
+        typ: "zeigen",
+        modus: "eine",
+        aufgabe: `Tippe auf: ${nameVon(struktur)}`,
+        ziele: /* @__PURE__ */ new Set([schluessel(struktur)]),
+        ebenen: [EBENE_DER_ART[struktur.typ]],
+        kandidaten: strukturen.filter((s) => s.typ === struktur.typ)
+      });
+      continue;
+    }
+    if (art === "zeigen" && name === "M") {
+      const gebiet = gebietMuskeln(struktur, kontext.nachId);
+      if (gebiet.length) {
+        schritte.push({
+          ...kopf,
+          typ: "zeigen",
+          modus: "alle",
+          aufgabe: `Tippe auf die Muskeln, die der ${struktur.latein} versorgt`,
+          ziele: new Set(gebiet.map((m) => m.schluessel)),
+          mindestens: Math.max(1, Math.ceil(gebiet.length / 2)),
+          ebenen: ["muskeln"],
+          kandidaten: strukturen.filter((s) => s.typ === "muskel")
+        });
+        continue;
+      }
+    }
+    const chips = baueChips({ struktur, feld: name, strukturen, kontext, zufall });
+    if (chips) schritte.push({ ...kopf, typ: "chips", ...chips, titel: kopf.titel });
+    else if (["U", "A", "I", "Funktion"].includes(name) && loesung) schritte.push({ ...kopf, typ: "selbst", frage: `${kopf.titel}?` });
+  }
+  return schritte;
+}
+
+// app/js/karteikarte.js
+function karteninhalt(struktur, quellen = {}) {
+  const titel = (struktur.quellen ?? []).map((k) => quellen[k]?.titel).filter(Boolean);
+  return {
+    frage: struktur.typ === "nerv" ? "Was weißt du über diesen Nerv?" : "Was weißt du über diese Struktur?",
+    art: ART_NAME[struktur.typ] ?? "",
+    name: struktur.deutsch ? `${struktur.latein} (${struktur.deutsch})` : struktur.latein,
+    zeilen: [...struktur.kern ?? [], ...struktur.mehr ?? []],
+    quellen: [...new Set(titel)]
+  };
+}
+function noteVonTaste(taste) {
+  const i = Number(taste) - 1;
+  return Number.isInteger(i) && String(i + 1) === String(taste) && NOTEN[i] ? NOTEN[i].id : null;
+}
+function noteVonWischen(dx, dy, schwelle = 64) {
+  if (Math.abs(dx) < schwelle || Math.abs(dx) < Math.abs(dy) * 1.5) return null;
+  return dx < 0 ? "nochmal" : "gut";
+}
+
+// app/js/zeigen.js
+var MAX_FEHL = 3;
+var SCHILD_MS = 1500;
+var DOPPEL_MS = 300;
+var anzeigeName = (struktur) => struktur.deutsch ? `${struktur.latein} (${struktur.deutsch})` : struktur.latein;
+function bewerteAlle(gewaehlt2, ziele, mindestens = ziele.size) {
+  const g = new Set(gewaehlt2);
+  const treffer = [...ziele].filter((k) => g.has(k));
+  const fehlend = [...ziele].filter((k) => !g.has(k));
+  const ueberzaehlig = [...g].filter((k) => !ziele.has(k));
+  return { richtig: ueberzaehlig.length === 0 && treffer.length >= Math.min(mindestens, ziele.size) && treffer.length > 0, treffer, fehlend, ueberzaehlig };
+}
+function erstelleZeigen({ atlas: atlas2, nachId: nachId2, idsVon = () => [], doppelMs = DOPPEL_MS, zeit = { setze: (f, ms) => setTimeout(f, ms), loesche: (t) => clearTimeout(t) }, vibriere = (ms) => globalThis.navigator?.vibrate?.(ms) }) {
+  let lauf = null;
+  let nr = 0;
+  const viewer = () => atlas2.viewer;
+  const setzeMarkierung = (eis = [], warm = []) => viewer()?.zeigeMarkierung?.({ eis, warm });
+  function abbrechen() {
+    if (!lauf) return;
+    const l = lauf;
+    lauf = null;
+    nr += 1;
+    zeit.loesche(l.schildTimer);
+    zeit.loesche(l.wartet?.timer);
+    setzeMarkierung();
+    atlas2.setzeTippZiel(l.vorher ?? null);
+    atlas2.setzeDoppeltippZiel?.(null);
+    for (const id of l.weg) viewer()?.holeZurueck?.(id);
+  }
+  function zeigeAuf({ ziele, modus = "eine", ebenen = [], mindestens, beiTreffer, beiFehl, beiAuswahl, beiFertig }) {
+    const vorher = lauf ? lauf.vorher : atlas2.tippZiel?.() ?? null;
+    if (lauf) abbrechen();
+    const mein = ++nr;
+    const erlaubt = (key) => (idsVon(key) ?? []).some((id) => !nachId2.get(id) || (atlas2.regionErlaubt?.(nachId2.get(id)) ?? true));
+    const echte = new Set([...ziele].filter(erlaubt));
+    lauf = {
+      ziele: echte.size ? echte : new Set(ziele),
+      modus,
+      mindestens,
+      fehl: 0,
+      versuche: 0,
+      gewaehlt: /* @__PURE__ */ new Map(),
+      // Schlüssel → getippte ID (Modus „alle“)
+      vorher,
+      schildTimer: null,
+      fertig: false,
+      wartet: null,
+      // ein Fehltipp, der auf einen möglichen Doppeltipp wartet
+      weg: []
+      // per Doppeltipp weggenommene IDs
+    };
+    const l = lauf;
+    atlas2.setzeTippZiel((id) => tippe(id));
+    if (modus === "eine") {
+      atlas2.setzeDoppeltippZiel?.((id) => {
+        if (nr !== mein || l.fertig || !viewer()?.nimmWeg?.(id)) return false;
+        zeit.loesche(l.wartet?.timer);
+        l.wartet = null;
+        l.versuche -= 1;
+        l.weg.push(id);
+        return true;
+      });
+    }
+    for (const ebene of ebenen) if (!atlas2.ebenenAn?.()[ebene]) atlas2.zeigeEbene?.(ebene, true);
+    function beende(ergebnis) {
+      if (nr !== mein || l.fertig) return;
+      l.fertig = true;
+      zeit.loesche(l.wartet?.timer);
+      l.wartet = null;
+      beiFertig?.({ versuche: l.versuche, fehl: l.fehl, ...ergebnis });
+    }
+    function tippeSchluesselUndId(key, id, nachListe = false) {
+      if (nr !== mein || l.fertig) return { art: "leer" };
+      const struktur = nachId2.get(id);
+      const art = l.ziele.has(key) ? "treffer" : "fehl";
+      if (l.modus === "alle") {
+        if (l.gewaehlt.has(key)) l.gewaehlt.delete(key);
+        else l.gewaehlt.set(key, id);
+        setzeMarkierung([...l.gewaehlt.values()]);
+        beiAuswahl?.({ anzahl: l.gewaehlt.size, schluessel: [...l.gewaehlt.keys()], gewaehlt: l.gewaehlt.has(key), key, name: struktur ? anzeigeName(struktur) : key });
+        return { art: "markiert", key };
+      }
+      if (l.wartet) {
+        zeit.loesche(l.wartet.timer);
+        const alt = l.wartet;
+        l.wartet = null;
+        fehltipp(alt.key, alt.id, nachId2.get(alt.id));
+      }
+      l.versuche += 1;
+      if (art === "treffer") {
+        setzeMarkierung([id]);
+        vibriere(12);
+        beiTreffer?.({ key, id, versuche: l.versuche });
+        beende({ richtig: true, hilfe: false });
+        return { art, key, id };
+      }
+      if (doppelMs > 0 && !nachListe) {
+        l.wartet = { key, id, timer: zeit.setze(() => {
+          l.wartet = null;
+          fehltipp(key, id, nachId2.get(id));
+        }, doppelMs) };
+        return { art: "wartet", key, id };
+      }
+      return fehltipp(key, id, struktur);
+    }
+    function fehltipp(key, id, struktur) {
+      if (nr !== mein || l.fertig) return { art: "leer" };
+      l.fehl += 1;
+      zeit.loesche(l.schildTimer);
+      setzeMarkierung([], [id]);
+      const name = struktur ? anzeigeName(struktur) : key;
+      beiFehl?.({ key, id, name, fehl: l.fehl, hilfe: l.fehl >= MAX_FEHL });
+      l.schildTimer = zeit.setze(() => {
+        if (nr === mein && !l.fertig) setzeMarkierung();
+      }, SCHILD_MS);
+      return { art: "fehl", key, id, name };
+    }
+    function tippe(id) {
+      const struktur = id ? nachId2.get(id) : null;
+      if (!struktur) return { art: "leer" };
+      return tippeSchluesselUndId(schluessel(struktur), id);
+    }
+    function tippeSchluessel(key) {
+      const id = (idsVon(key) ?? [])[0];
+      return tippeSchluesselUndId(key, id, true);
+    }
+    function fertig2() {
+      if (l.modus !== "alle" || nr !== mein || l.fertig) return null;
+      const w = bewerteAlle([...l.gewaehlt.keys()], l.ziele, l.mindestens);
+      beende({ ...w, hilfe: false });
+      return w;
+    }
+    function zielZeigen() {
+      if (nr !== mein || l.fertig) return;
+      const ids = [...l.ziele].flatMap((k) => idsVon(k) ?? []);
+      const erste = ids[0];
+      setzeMarkierung(ids);
+      if (erste && l.modus === "eine") atlas2.waehle?.(erste, { fliegen: true, karte: false, schild: true, glimm: true });
+      else if (ids.length) {
+        const rahmen = viewer()?.rahmenVonObjekten?.(ids);
+        if (rahmen) viewer().fliegeZu(rahmen);
+      }
+      beende({ richtig: false, hilfe: true, ...l.modus === "alle" ? bewerteAlle([...l.gewaehlt.keys()], l.ziele, l.mindestens) : {} });
+    }
+    lauf.steuer = { tippe, tippeSchluessel, fertig: fertig2, zielZeigen, abbrechen: () => nr === mein && abbrechen() };
+    return lauf.steuer;
+  }
+  return {
+    zeigeAuf,
+    abbrechen,
+    aktiv: () => lauf !== null && !lauf.fertig,
+    tippe: (id) => lauf?.steuer.tippe(id),
+    tippeSchluessel: (key) => lauf?.steuer.tippeSchluessel(key),
+    fertig: () => lauf?.steuer.fertig(),
+    zielZeigen: () => lauf?.steuer.zielZeigen()
+  };
+}
+
+// app/js/antwortblatt.js
+var WEITER_MS = 450;
+var LANGER_DRUCK_MS = 450;
+var TIEFEN_HINWEIS = "Liegt in der Tiefe – Doppeltipp nimmt darüberliegende Muskeln weg.";
+var ALLE_HINWEIS = "Tippe im Modell auf die Muskeln, dann „Fertig“.";
+function baue2(dokument) {
+  return (tag, klasse, text) => {
+    const knoten = dokument.createElement(tag);
+    if (klasse) knoten.className = klasse;
+    if (text !== void 0) knoten.textContent = text;
+    return knoten;
+  };
+}
+function knopf2(neu, text, aktion, klasse = "") {
+  const k = neu("button", klasse, text);
+  k.type = "button";
+  k.addEventListener("click", aktion);
+  return k;
+}
+function baueArtWahl(neu, { art, beiWahl }) {
+  const gruppe = neu("div", "art-wahl");
+  gruppe.setAttribute("role", "radiogroup");
+  gruppe.setAttribute("aria-label", "Antwortart");
+  const knoepfe = ARTEN2.map(({ id, text, lang }) => {
+    const k = neu("button", "art-knopf", text);
+    k.type = "button";
+    k.setAttribute("role", "radio");
+    k.setAttribute("aria-checked", String(id === art));
+    k.setAttribute("aria-label", lang);
+    k.dataset.art = id;
+    k.tabIndex = id === art ? 0 : -1;
+    k.addEventListener("click", () => id !== art && beiWahl(id));
+    return k;
+  });
+  gruppe.addEventListener("keydown", (ereignis) => {
+    const schritt = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ereignis.key];
+    if (!schritt) return;
+    ereignis.preventDefault();
+    const i = ARTEN2.findIndex((a) => a.id === art);
+    const ziel = ARTEN2[(i + schritt + ARTEN2.length) % ARTEN2.length].id;
+    beiWahl(ziel, { fokus: true });
+  });
+  gruppe.append(...knoepfe);
+  return gruppe;
+}
+function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, beiSchritt, beiFertig, nameBekannt = () => true, name = "" }) {
+  const neu = baue2(element.ownerDocument);
+  const ergebnisse = schritte.map(() => null);
+  let aktiv = 0;
+  let steuer = null;
+  let weiterTimer = null;
+  let beendet = false;
+  const kopf = neu("header", "karte-kopf");
+  const titel = neu("h2", "");
+  titel.tabIndex = -1;
+  const unter = neu("p", "untertitel");
+  kopf.append(titel, unter);
+  const tabs = schritte.length > 1 ? neu("div", "quiz-schritte") : null;
+  const tabKnoepfe = schritte.map((s, i) => {
+    const k = neu("button", "quiz-schritt", s.kurz);
+    k.type = "button";
+    k.dataset.feld = s.name;
+    k.addEventListener("click", () => gehe(i));
+    tabs?.append(k);
+    return k;
+  });
+  const koerper = neu("div", "antwort-koerper");
+  const meldung = neu("p", "antwort-meldung");
+  meldung.setAttribute("role", "status");
+  meldung.setAttribute("aria-live", "polite");
+  const block = neu("div", "quiz-frage antwort-frage");
+  block.append(...tabs ? [tabs] : [], koerper);
+  function stoppe() {
+    clearTimeout(weiterTimer);
+    weiterTimer = null;
+    steuer?.abbrechen();
+    steuer = null;
+  }
+  function aktualisiereKopf() {
+    const s = schritte[aktiv];
+    titel.textContent = s.typ === "zeigen" ? s.aufgabe : s.frage;
+    unter.textContent = nameBekannt(ergebnisse) && name ? name : untertitel;
+    tabKnoepfe.forEach((k, i) => {
+      if (i === aktiv) k.setAttribute("aria-current", "step");
+      else k.removeAttribute("aria-current");
+      const e = ergebnisse[i];
+      k.dataset.gefuellt = e ? "ja" : "nein";
+      k.dataset.richtig = e ? String(e.richtig) : "";
+      k.setAttribute("aria-label", e ? `${schritte[i].kurz}: ${e.richtig ? "richtig" : "falsch"}` : schritte[i].kurz);
+    });
+  }
+  function schliesse(i, ergebnis) {
+    ergebnisse[i] = ergebnis;
+    if (i === aktiv) aktualisiereKopf();
+  }
+  function naechster() {
+    clearTimeout(weiterTimer);
+    weiterTimer = null;
+    const offen = ergebnisse.findIndex((e, j) => e === null && j > aktiv);
+    const irgendeiner = offen >= 0 ? offen : ergebnisse.findIndex((e) => e === null);
+    if (irgendeiner < 0) {
+      beendet = true;
+      stoppe();
+      return beiFertig(ergebnisse);
+    }
+    gehe(irgendeiner);
+  }
+  function gehe(i) {
+    stoppe();
+    aktiv = i;
+    meldung.textContent = "";
+    meldung.dataset.art = "";
+    aktualisiereKopf();
+    koerper.replaceChildren();
+    if (ergebnisse[i]) zeigeErledigt(i);
+    else if (schritte[i].typ === "zeigen") baueZeigen(i);
+    else if (schritte[i].typ === "selbst") baueSelbst(i);
+    else baueChips2(i);
+    if (schritte[i].typ === "zeigen" && !ergebnisse[i]) koerper.prepend(meldung);
+    else if (!ergebnisse[i] && !meldung.isConnected) koerper.append(meldung);
+    element.dataset.mehrfach = !ergebnisse[i] && schritte[i].mehrfach ? "ja" : "";
+    if (!element.dataset.mehrfach) delete element.dataset.mehrfach;
+    beiSchritt?.(i, ergebnisse);
+  }
+  function setzeMeldung(text, art = "info") {
+    meldung.textContent = text;
+    meldung.dataset.art = art;
+  }
+  function zeigeWeiter(text) {
+    const zeile = neu("div", "antwort-aktion");
+    zeile.append(meldung, knopf2(neu, text, naechster, "haupt antwort-weiter"));
+    koerper.append(zeile);
+  }
+  function zeigeErledigt(i) {
+    const e = ergebnisse[i];
+    setzeMeldung(`${e.richtig ? "✓ Richtig" : "✗ Nicht ganz"}. Lösung: ${schritte[i].loesung}`, e.richtig ? "ja" : "nein");
+    zeigeWeiter(ergebnisse.every(Boolean) ? "Auflösung" : "Weiter");
+  }
+  function baueSelbst(i) {
+    const s = schritte[i];
+    setzeMeldung("Sag dir die Antwort vor, dann decke auf.");
+    const knoepfe = neu("div", "quiz-knoepfe");
+    const aufdecken = knopf2(neu, "Aufdecken", () => {
+      setzeMeldung(`Lösung: ${s.loesung}`);
+      const gewusst = knopf2(neu, "✓ Gewusst", () => bewerte2(true), "haupt");
+      const nicht = knopf2(neu, "✗ Nicht gewusst", () => bewerte2(false));
+      knoepfe.replaceChildren(nicht, gewusst);
+      gewusst.focus({ preventScroll: true });
+    }, "haupt");
+    knoepfe.append(aufdecken);
+    koerper.append(knoepfe);
+    function bewerte2(richtig) {
+      if (ergebnisse[i]) return;
+      schliesse(i, { richtig, antwort: richtig ? "gewusst (selbst bewertet)" : "nicht gewusst (selbst bewertet)", hinweis: "" });
+      zeigeErledigt(i);
+    }
+  }
+  function baueChips2(i) {
+    const s = schritte[i];
+    const gruppe = neu("div", "antwort-chips");
+    gruppe.setAttribute("role", s.mehrfach ? "group" : "radiogroup");
+    gruppe.setAttribute("aria-label", s.frage);
+    const gewaehlt2 = /* @__PURE__ */ new Set();
+    const knoepfe = s.chips.map((chip, j) => {
+      const k = neu("button", "antwort-chip");
+      k.type = "button";
+      k.setAttribute(s.mehrfach ? "aria-pressed" : "aria-checked", "false");
+      if (!s.mehrfach) k.setAttribute("role", "radio");
+      k.title = chip.text;
+      k.append(neu("span", "chip-marke"), neu("span", "chip-text", chip.text));
+      let druck = null;
+      let lang = false;
+      k.addEventListener("pointerdown", () => {
+        lang = false;
+        druck = setTimeout(() => {
+          lang = true;
+          k.dataset.voll = "ja";
+        }, LANGER_DRUCK_MS);
+      });
+      const loslassen = () => {
+        clearTimeout(druck);
+        delete k.dataset.voll;
+      };
+      for (const ereignis of ["pointerup", "pointercancel", "pointerleave"]) k.addEventListener(ereignis, loslassen);
+      k.addEventListener("contextmenu", (e) => e.preventDefault());
+      k.addEventListener("click", (e) => {
+        if (lang) {
+          lang = false;
+          e.preventDefault();
+          return;
+        }
+        if (s.mehrfach) {
+          if (gewaehlt2.has(j)) gewaehlt2.delete(j);
+          else gewaehlt2.add(j);
+          k.setAttribute("aria-pressed", String(gewaehlt2.has(j)));
+          bestaetige.disabled = gewaehlt2.size !== s.anzahlRichtig;
+          setzeMeldung(`${gewaehlt2.size} von ${s.anzahlRichtig} gewählt`);
+        } else werte2([j]);
+      });
+      return k;
+    });
+    gruppe.append(...knoepfe);
+    const bestaetige = knopf2(neu, "Prüfen", () => werte2([...gewaehlt2]), "haupt antwort-pruefen");
+    bestaetige.disabled = true;
+    koerper.append(gruppe);
+    if (s.mehrfach) {
+      setzeMeldung(`0 von ${s.anzahlRichtig} gewählt`);
+      const zeile = neu("div", "antwort-aktion");
+      zeile.append(meldung, bestaetige);
+      koerper.append(zeile);
+    }
+    function werte2(wahl) {
+      if (ergebnisse[i]) return;
+      const w = bewerteWahl(s, wahl);
+      const ergebnis = { richtig: w.richtig, antwort: w.antwort, hinweis: "" };
+      knoepfe.forEach((k, j) => {
+        k.disabled = true;
+        const chip = s.chips[j];
+        const gewaehltJa = wahl.includes(j);
+        k.dataset.zustand = chip.richtig ? "richtig" : gewaehltJa ? "falsch" : "";
+        const marke = k.querySelector(".chip-marke");
+        marke.textContent = chip.richtig ? "✓" : gewaehltJa ? "✗" : "";
+        if (chip.richtig || gewaehltJa) k.append(neu("span", "nur-vorlesen", chip.richtig ? " (richtig)" : " (falsch)"));
+      });
+      bestaetige.remove();
+      schliesse(i, ergebnis);
+      const richtigText = s.chips.filter((c) => c.richtig).map((c) => c.text).join(", ");
+      const mehr = !s.mehrfach && s.name !== "name" && s.loesung && s.loesung !== richtigText ? ` Ganze Karte: ${s.loesung}` : "";
+      setzeMeldung(w.richtig ? `✓ Richtig.${mehr}` : `✗ Nicht ganz. Richtig: ${richtigText}.${mehr}`, w.richtig ? "ja" : "nein");
+      const letzter = ergebnisse.every(Boolean);
+      zeigeWeiter(letzter ? "Auflösung" : "Weiter");
+      if (w.richtig && !mehr) weiterTimer = setTimeout(naechster, WEITER_MS);
+      else koerper.querySelector(".antwort-weiter")?.focus({ preventScroll: true });
+    }
+  }
+  function baueZeigen(i) {
+    const s = schritte[i];
+    const alle = s.modus === "alle";
+    const knoepfe = neu("div", "quiz-knoepfe antwort-zeigen-knoepfe");
+    const fertigKnopf = knopf2(neu, "Fertig", () => steuer?.fertig(), "haupt");
+    fertigKnopf.hidden = !alle;
+    fertigKnopf.disabled = true;
+    const zielKnopf = knopf2(neu, "Ziel zeigen", () => steuer?.zielZeigen());
+    zielKnopf.hidden = true;
+    const listeKnopf = knopf2(neu, "Aus Liste wählen", () => oeffneListe());
+    listeKnopf.setAttribute("aria-expanded", "false");
+    knoepfe.append(...alle ? [fertigKnopf] : [], listeKnopf, zielKnopf);
+    const liste = neu("div", "antwort-liste");
+    liste.hidden = true;
+    koerper.append(knoepfe, liste);
+    let standardText = alle ? ALLE_HINWEIS : "Tippe im Modell darauf.";
+    setzeMeldung(standardText);
+    let schildTimer = null;
+    const api = {
+      lebt: () => aktiv === i && !ergebnisse[i] && !beendet,
+      /** Ruhiger Hinweis, ohne das Ziel zu nennen: es liegt unter anderen Strukturen. Er ersetzt die Anweisung „Tippe im
+       *  Modell darauf.“ (die Überschrift sagt es schon) und spart so eine Zeile. */
+      tiefenHinweis() {
+        const war = standardText;
+        standardText = TIEFEN_HINWEIS;
+        if (meldung.textContent === war) setzeMeldung(standardText);
+      },
+      fehltipp(name2, hilfe) {
+        const text = `Das war: ${name2}`;
+        setzeMeldung(text, "nein");
+        zielKnopf.hidden = !hilfe;
+        clearTimeout(schildTimer);
+        schildTimer = setTimeout(() => {
+          if (meldung.textContent === text) setzeMeldung(standardText);
+        }, SCHILD_MS);
+      },
+      auswahl(anzahl) {
+        fertigKnopf.disabled = anzahl === 0;
+        fertigKnopf.textContent = anzahl ? `Fertig (${anzahl})` : "Fertig";
+        setzeMeldung(anzahl ? `${anzahl} markiert. Antippen schaltet wieder aus.` : ALLE_HINWEIS);
+      },
+      fertig(erg) {
+        clearTimeout(schildTimer);
+        const richtig = Boolean(erg.richtig);
+        let antwort = erg.hilfe ? "Ziel gezeigt" : erg.versuche > 1 || erg.fehl ? `Getroffen nach ${erg.fehl} Fehltipp${erg.fehl === 1 ? "" : "s"}` : "Getroffen";
+        let hinweis = "";
+        if (alle) {
+          antwort = `${erg.treffer.length} von ${erg.treffer.length + erg.fehlend.length} markiert`;
+          if (erg.fehlend.length) hinweis += `fehlt: ${erg.fehlend.map(kurz).join(", ")}`;
+          if (erg.ueberzaehlig.length) hinweis += `${hinweis ? "; " : ""}gehört nicht hierher: ${erg.ueberzaehlig.map(kurz).join(", ")}`;
+        }
+        liste.hidden = true;
+        zielKnopf.hidden = true;
+        listeKnopf.hidden = true;
+        fertigKnopf.hidden = true;
+        schliesse(i, { richtig, antwort, hinweis, fehl: erg.fehl ?? 0 });
+        setzeMeldung(
+          richtig ? `✓ Richtig${erg.fehl ? ` – nach ${erg.fehl} Fehltipp${erg.fehl === 1 ? "" : "s"}` : ""}` : `✗ Nicht ganz${hinweis ? `: ${hinweis}` : ""}`,
+          richtig ? "ja" : "nein"
+        );
+        zeigeWeiter(ergebnisse.every(Boolean) ? "Auflösung" : "Weiter");
+        if (richtig && !alle) weiterTimer = setTimeout(naechster, WEITER_MS);
+        else koerper.querySelector(".antwort-weiter")?.focus({ preventScroll: true });
+      }
+    };
+    steuer = starteZeigen(s, api);
+    function oeffneListe() {
+      liste.hidden = !liste.hidden;
+      listeKnopf.setAttribute("aria-expanded", String(!liste.hidden));
+      if (liste.hidden) return;
+      const feld = neu("input");
+      feld.type = "search";
+      feld.setAttribute("aria-label", "Struktur suchen");
+      feld.placeholder = "Name suchen";
+      feld.setAttribute("autocomplete", "off");
+      feld.setAttribute("autocapitalize", "off");
+      feld.setAttribute("spellcheck", "false");
+      const ul = neu("ul", "antwort-treffer");
+      ul.setAttribute("aria-label", "Vorschläge");
+      const kandidaten = [...new Map(s.kandidaten.map((k) => [`${k.typ}:${k.latein}`, k])).values()];
+      const zeichne = () => {
+        const q = normalisiere(feld.value);
+        const treffer = (q ? kandidaten.filter((k) => normalisiere(`${k.latein} ${k.deutsch ?? ""}`).includes(q)) : kandidaten).slice(0, 6);
+        ul.replaceChildren(
+          ...treffer.map((k) => {
+            const li = neu("li");
+            const b = knopf2(neu, k.deutsch ? `${k.latein} (${k.deutsch})` : k.latein, () => steuer?.tippeSchluessel(`${k.typ}:${k.latein}`), "antwort-vorschlag");
+            li.append(b);
+            return li;
+          })
+        );
+      };
+      feld.addEventListener("input", zeichne);
+      zeichne();
+      liste.replaceChildren(feld, ul);
+      feld.focus({ preventScroll: true });
+    }
+  }
+  const kurz = (key) => key.replace(/^[a-z]+:/, "");
+  const fuss = neu("div", "antwort-fuss");
+  fuss.append(baueArtWahl(neu, artWahl));
+  element.dataset.quiz = "frage";
+  element.dataset.art = "schritte";
+  element.replaceChildren(kopf, block, fuss);
+  element.hidden = false;
+  const erste = 0;
+  gehe(erste);
+  titel.focus({ preventScroll: true });
+  return { stoppe: () => {
+    beendet = true;
+    stoppe();
+  }, ergebnisse: () => ergebnisse, ist: () => !beendet };
+}
+function zeigeKarteikarte(element, { inhalt, artWahl, beiNote }) {
+  const dokument = element.ownerDocument;
+  const neu = baue2(dokument);
+  const kopf = neu("header", "karte-kopf");
+  const titel = neu("h2", "", inhalt.frage);
+  titel.tabIndex = -1;
+  kopf.append(titel, neu("p", "untertitel", inhalt.art));
+  const koerper = neu("div", "karteikarte");
+  koerper.dataset.seite = "vorn";
+  const abbruch = new AbortController();
+  let aufgedeckt = false;
+  let erledigt = false;
+  const wahl = (note) => {
+    if (erledigt || !note) return;
+    erledigt = true;
+    abbruch.abort();
+    beiNote(note);
+  };
+  const vorn = neu("div", "karteikarte-vorn");
+  const hinweis = neu("p", "karteikarte-hinweis", "Sag dir vor, was du weißt, und decke dann auf. Danach bewertest du dich: Tasten 1–4 oder Wischen (links Nochmal, rechts Gut).");
+  const aufdecken = knopf2(neu, "Aufdecken", () => deckeAuf(), "haupt karteikarte-aufdecken");
+  vorn.append(hinweis, aufdecken);
+  koerper.append(vorn);
+  function deckeAuf() {
+    if (aufgedeckt || erledigt) return;
+    aufgedeckt = true;
+    koerper.dataset.seite = "hinten";
+    titel.textContent = inhalt.name;
+    const hinten = neu("div", "karteikarte-hinten");
+    const liste = neu("ul", "karteikarte-liste");
+    for (const zeile of inhalt.zeilen) {
+      const li = neu("li");
+      for (const teil of fettTeile(zeile)) li.append(teil.fett ? neu("strong", "", teil.text) : dokument.createTextNode(teil.text));
+      liste.append(li);
+    }
+    hinten.append(liste);
+    if (inhalt.quellen.length) hinten.append(neu("p", "karteikarte-quelle", `Quelle: ${inhalt.quellen.join("; ")}`));
+    const noten = neu("div", "quiz-bewertung karteikarte-noten");
+    noten.setAttribute("role", "group");
+    noten.setAttribute("aria-label", "Wie war das?");
+    const gruppe = neu("div", "quiz-bewertung-knoepfe");
+    gruppe.append(
+      ...NOTEN.map(({ id, text }, i) => {
+        const k = knopf2(neu, text, () => wahl(id));
+        k.dataset.note = id;
+        k.setAttribute("aria-keyshortcuts", String(i + 1));
+        return k;
+      })
+    );
+    noten.append(neu("p", "quiz-bewertung-frage", "Wie war das?"), gruppe);
+    koerper.replaceChildren(hinten, noten);
+    titel.focus({ preventScroll: true });
+    noten.scrollIntoView?.({ block: "nearest" });
+  }
+  dokument.addEventListener(
+    "keydown",
+    (ereignis) => {
+      if (ereignis.defaultPrevented || ereignis.isComposing || ereignis.metaKey || ereignis.ctrlKey || ereignis.altKey) return;
+      if (ereignis.target?.closest?.("input:not([type=checkbox]), textarea, select, [contenteditable]")) return;
+      if (ereignis.key === " " && !aufgedeckt) {
+        if (ereignis.target?.closest?.("button, a, summary")) return;
+        ereignis.preventDefault();
+        deckeAuf();
+      } else if (aufgedeckt && noteVonTaste(ereignis.key)) {
+        ereignis.preventDefault();
+        ereignis.stopPropagation();
+        wahl(noteVonTaste(ereignis.key));
+      }
+    },
+    { capture: true, signal: abbruch.signal }
+  );
+  let start2 = null;
+  koerper.addEventListener("pointerdown", (e) => start2 = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY }, { signal: abbruch.signal });
+  koerper.addEventListener(
+    "pointerup",
+    (e) => {
+      if (!start2 || !aufgedeckt) return;
+      const note = noteVonWischen(e.clientX - start2.x, e.clientY - start2.y);
+      start2 = null;
+      wahl(note);
+    },
+    { signal: abbruch.signal }
+  );
+  koerper.addEventListener("pointercancel", () => start2 = null, { signal: abbruch.signal });
+  const fuss = neu("div", "antwort-fuss");
+  fuss.append(baueArtWahl(neu, artWahl));
+  element.dataset.quiz = "frage";
+  element.dataset.art = "karte";
+  delete element.dataset.mehrfach;
+  element.replaceChildren(kopf, koerper, fuss);
+  element.hidden = false;
+  titel.focus({ preventScroll: true });
+  return { stoppe: () => abbruch.abort(), deckeAuf };
+}
+
+// app/js/antwortarten.js
+var TIEF_ANTEIL = 0.08;
+var SPEICHER_KEY = "lernatlas:antwortart";
+var GUELTIG = new Set(ARTEN2.map((a) => a.id));
+function ladeArt(speicher) {
+  try {
+    const wert = speicher?.getItem(SPEICHER_KEY);
+    return GUELTIG.has(wert) ? wert : VORGABE_ART;
+  } catch {
+    return VORGABE_ART;
+  }
+}
+function speichereArt(speicher, art) {
+  try {
+    speicher?.setItem(SPEICHER_KEY, art);
+  } catch {
+  }
+}
+var sicherSpeicher = () => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+function erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, idsVon, zufall = Math.random, speicher = sicherSpeicher(), dokument = document }) {
+  let art = ladeArt(speicher);
+  const zeigen = erstelleZeigen({ atlas: atlas2, nachId: kontext.nachId, idsVon });
+  let blatt = null;
+  function abbrechen() {
+    blatt?.stoppe?.();
+    blatt = null;
+    zeigen.abbrechen();
+  }
+  function artKnoten(wahl) {
+    const neu = (tag, klasse, text) => Object.assign(dokument.createElement(tag), { ...klasse ? { className: klasse } : {}, ...text !== void 0 ? { textContent: text } : {} });
+    const fuss = neu("div", "antwort-fuss");
+    fuss.append(baueArtWahl(neu, wahl));
+    return fuss;
+  }
+  function stelle(opts) {
+    abbrechen();
+    const { struktur, fragenDaten, runde, zeigeStruktur, nachBlatt = () => {
+    }, beiErgebnis, beiSchliessen } = opts;
+    let blattDa = false;
+    const waehleArt = (neu, { fokus = false } = {}) => {
+      art = neu;
+      speichereArt(speicher, art);
+      stelle(opts);
+      if (fokus) dokument.querySelector(`#karte .art-knopf[data-art="${neu}"]`)?.focus({ preventScroll: true });
+    };
+    const wirksam = opts.nurFrei ? "frei" : art;
+    const artWahl = { art: wirksam, beiWahl: waehleArt };
+    if (wirksam === "frei") {
+      zeigeStruktur();
+      ui2.quizKarte.zeigeFrage(fragenDaten, {
+        beiAufloesen: (antworten) => beiErgebnis({ antworten }),
+        beiSchliessen,
+        fuss: opts.nurFrei ? null : artKnoten(artWahl)
+      });
+      return nachBlatt();
+    }
+    if (wirksam === "karte") return stelleKarte();
+    const schritte = baueSchritte({ art: wirksam === "zeigen" && runde ? "zeigen" : "chips", struktur, fragenDaten, strukturen, kontext, zufall });
+    if (!schritte.length) return stelleKarte();
+    let gezeigt = false;
+    const zeigeStrukturEinmal = () => {
+      if (gezeigt) return;
+      gezeigt = true;
+      zeigeStruktur();
+      if (blattDa) nachBlatt();
+    };
+    const zeigenErst = schritte[0].typ === "zeigen";
+    if (zeigenErst) {
+      atlas2.waehle(null, { karte: false });
+      atlas2.quizZeige?.(null);
+    } else zeigeStrukturEinmal();
+    const nameIndex = schritte.findIndex((s) => s.name === "name");
+    blatt = null;
+    const neuesBlatt = (element) => zeigeSchritte(element, {
+      untertitel: ART_NAME[fragenDaten.art] ?? "",
+      schritte,
+      artWahl,
+      name: nameIndex >= 0 ? kontext.nachId.get(fragenDaten.id)?.latein ?? "" : "",
+      nameBekannt: (ergebnisse) => nameIndex < 0 || Boolean(ergebnisse[nameIndex]),
+      starteZeigen: (schritt, api) => {
+        const steuer = zeigen.zeigeAuf({
+          ziele: schritt.ziele,
+          modus: schritt.modus,
+          ebenen: schritt.ebenen,
+          mindestens: schritt.mindestens,
+          beiFehl: ({ name, hilfe }) => api.fehltipp(name, hilfe),
+          beiAuswahl: ({ anzahl }) => api.auswahl(anzahl),
+          beiFertig: (erg) => api.fertig(erg)
+        });
+        if (schritt.modus === "eine") {
+          setTimeout(() => {
+            if (!api.lebt()) return;
+            const ids = [...schritt.ziele].flatMap((k) => idsVon(k) ?? []);
+            if (atlas2.viewer?.sichtAnteil && atlas2.viewer.sichtAnteil(ids) < TIEF_ANTEIL) api.tiefenHinweis();
+          }, 60);
+        }
+        return steuer;
+      },
+      beiSchritt: (i) => {
+        if (schritte[i].typ === "zeigen") {
+          if (gezeigt) {
+            gezeigt = false;
+            atlas2.waehle(null, { karte: false });
+            atlas2.quizZeige?.(null);
+          }
+        } else zeigeStrukturEinmal();
+      },
+      beiFertig: (ergebnisse) => {
+        zeigen.abbrechen();
+        const richtig = ergebnisse.every((e) => e.richtig);
+        const fehl = ergebnisse.some((e) => (e.fehl ?? 0) > 0);
+        beiErgebnis({
+          wertungen: schritte.map((s, i) => ({ feld: s.name, antwort: ergebnisse[i].antwort, richtig: ergebnisse[i].richtig, hinweis: ergebnisse[i].hinweis ?? "" })),
+          fragenDaten: { ...fragenDaten, felder: schritte.map((s) => ({ name: s.name, titel: s.titel, loesung: s.loesung, pruefung: "auto" })) },
+          // Richtig erst nach Fehltipps: eher „Schwer“ als „Gut“
+          note: richtig && fehl ? "schwer" : null
+        });
+      }
+    });
+    ui2.quizKarte.zeigeEigene((element) => blatt = neuesBlatt(element), beiSchliessen);
+    blattDa = true;
+    if (gezeigt) nachBlatt();
+    function stelleKarte() {
+      zeigeStruktur();
+      const inhalt = karteninhalt(struktur, atlas2.daten?.quellen ?? {});
+      ui2.quizKarte.zeigeEigene((element) => {
+        blatt = zeigeKarteikarte(element, { inhalt, artWahl: { ...artWahl, art: "karte" }, beiNote: (note) => beiErgebnis({ nurNote: note }) });
+      }, beiSchliessen);
+      nachBlatt();
+    }
+  }
+  return {
+    art: () => art,
+    setzeArt(neu) {
+      if (!GUELTIG.has(neu)) return;
+      art = neu;
+      speichereArt(speicher, art);
+    },
+    stelle,
+    abbrechen,
+    zeigen,
+    /** Schlüssel einer Struktur (für Tests und die Steuerung). */
+    schluesselVon: schluessel
+  };
+}
+
 // app/js/quizsteuerung.js
 var NUR_SITZUNG = "Fortschritt wird nur bis zum Schließen gemerkt.";
 var NUR_LOKAL = "Fortschritt bleibt in diesem Browser auf diesem Gerät.";
@@ -5293,6 +6524,7 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
   const alle = vorrat(strukturen, ALLE_EBENEN);
   const idsVon = new Map(alle.map((eintrag) => [eintrag.schluessel, eintrag.ids]));
   const alleSchluessel = alle.map((eintrag) => eintrag.schluessel);
+  const arten = erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, idsVon: (key) => idsVon.get(key) ?? [], zufall });
   let an = false;
   let aktuell = null;
   let offenFrei = null;
@@ -5330,19 +6562,23 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
     }
   });
   function zu() {
+    arten.abbrechen();
+    atlas2.quizZeige?.(null);
     aktuell = null;
     offenFrei = null;
     ui2.quizKarte.verberge();
     atlas2.waehle(null, { karte: false });
   }
-  function loeseAuf(struktur, fragenDaten, antworten, fertigMit) {
-    let wertungen = werte(fragenDaten, antworten, struktur, kontext);
+  function loeseAuf(struktur, fragenDaten, antworten, fertigMit, vor = {}) {
+    if (vor.fragenDaten) fragenDaten = vor.fragenDaten;
+    let wertungen = vor.wertungen ?? werte(fragenDaten, antworten, struktur, kontext);
     let gewaehlt2 = null;
-    const aktuelleNote = () => gewaehlt2 ?? vorgabe(frageRichtig(wertungen));
+    const aktuelleNote = () => gewaehlt2 ?? (frageRichtig(wertungen) === true ? vor.note : null) ?? vorgabe(frageRichtig(wertungen));
     const key = fragenDaten.schluessel ?? schluessel(struktur);
     const ausgang = fortschritt2.karte(key);
     const nr = lauf;
     if (!fertigMit) fortschritt2.meldeAntwort?.({ kapitel: kapitelId(struktur), richtig: frageRichtig(wertungen) === false ? false : true });
+    atlas2.quizZeige?.(null);
     atlas2.waehle(struktur.id, { fliegen: false, karte: false, schild: true, glimm: Boolean(fokus) });
     let erstes = true;
     const zeichne = () => {
@@ -5418,16 +6654,28 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
     const fragenDaten = frage(struktur, kontext.nachId);
     aktuell = struktur.id;
     offenFrei = schluessel(struktur);
-    atlas2.waehle(struktur.id, { fliegen: false, karte: false, schild: false, ohneGebiet: true });
-    ui2.quizKarte.zeigeFrage(fragenDaten, {
-      beiAufloesen: (antworten) => {
+    arten.stelle({
+      struktur,
+      fragenDaten,
+      runde: false,
+      zeigeStruktur: () => atlas2.waehle(struktur.id, { fliegen: false, karte: false, schild: false, ohneGebiet: true }),
+      nachBlatt: () => atlas2.quizZeige?.(struktur),
+      beiErgebnis: (ergebnis) => {
         offenFrei = null;
-        loeseAuf(struktur, fragenDaten, antworten);
+        if (ergebnis.nurNote) {
+          const key = fragenDaten.schluessel ?? schluessel(struktur);
+          fortschritt2.bewerte(key, ergebnis.nurNote, { ausgang: fortschritt2.karte(key) });
+          fortschritt2.meldeAntwort?.({ kapitel: kapitelId(struktur), richtig: ergebnis.nurNote !== "nochmal" });
+          return tipp(null);
+        }
+        loeseAuf(struktur, fragenDaten, ergebnis.antworten, void 0, ergebnis);
       },
       beiSchliessen: () => tipp(null)
     });
   }
   function raeume2() {
+    arten.abbrechen();
+    atlas2.quizZeige?.(null);
     lauf += 1;
     runden = null;
     rundenEnde = null;
@@ -5494,19 +6742,37 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
     }
     fragenDaten ??= frage(struktur, kontext.nachId);
     aktuell = struktur.id;
-    atlas2.waehle(struktur.id, { fliegen: !fokus, karte: false, schild: false, ohneGebiet: true, glimm: Boolean(fokus) });
-    ui2.quizKarte.zeigeFrage(fragenDaten, {
-      beiAufloesen: (antworten) => loeseAuf(struktur, fragenDaten, antworten, (richtig) => {
-        if (richtig) fortschritt2.merke(key);
-        lauf += 1;
-        stapel = beantworte(stapel, richtig, zufall);
-        return fertig(stapel) ? zeigeEnde(false) : stelleFrage();
-      })
-    });
-    if (fokus) {
-      atlas2.fokusRahmen?.();
+    const zeigeStruktur = () => atlas2.waehle(struktur.id, { fliegen: !fokus, karte: false, schild: false, ohneGebiet: true, glimm: Boolean(fokus) });
+    const nachBlatt = () => {
+      const isoliert = atlas2.quizZeige?.(struktur);
+      if (!fokus) return;
+      if (!isoliert) atlas2.fokusRahmen?.();
       atlas2.fokusRing?.(struktur);
-    }
+    };
+    arten.stelle({
+      struktur,
+      fragenDaten,
+      runde: true,
+      key,
+      nurFrei: key.startsWith(FOKUS_PRAEFIX),
+      // die Zusatzfragen des Fokus (Listen) bleiben Freitext
+      zeigeStruktur,
+      nachBlatt,
+      beiErgebnis: (ergebnis) => {
+        const weiter = (richtig) => {
+          if (richtig) fortschritt2.merke(key);
+          lauf += 1;
+          stapel = beantworte(stapel, richtig, zufall);
+          return fertig(stapel) ? zeigeEnde(false) : stelleFrage();
+        };
+        if (ergebnis.nurNote) {
+          fortschritt2.bewerte(key, ergebnis.nurNote, { ausgang: fortschritt2.karte(key) });
+          fortschritt2.meldeAntwort?.({ kapitel: kapitelId(struktur), richtig: ergebnis.nurNote !== "nochmal" });
+          return weiter(ergebnis.nurNote !== "nochmal");
+        }
+        loeseAuf(struktur, fragenDaten, ergebnis.antworten, weiter, ergebnis);
+      }
+    });
     zeigeStand();
   }
   async function starteRunde(optionen = {}) {
@@ -5638,6 +6904,9 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
     fokusTreffer,
     fokusDaten,
     fokusId: () => fokus?.id ?? null,
+    /** Antwortart des Geräts („zeigen“, „chips“, „karte“, „frei“); gilt ab der nächsten Frage. */
+    antwortart: () => arten.art(),
+    setzeAntwortart: (art) => arten.setzeArt(art),
     beendeRunde,
     setzeZurueck,
     stelleWiederHer: stelleWiederHer2,
@@ -5649,7 +6918,8 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
 }
 
 // app/js/fortschritt.js
-var ZEITLIMIT = 1e4;
+var ZEITLIMIT = 3e3;
+var LANGSAM_NACH = 2e3;
 var MAX_LAENGE = 300;
 var gueltig = (s) => typeof s === "string" && s.length <= MAX_LAENGE;
 var gueltigeKarte = (k) => k && typeof k === "object" && Number.isInteger(k.fach) && k.fach >= 1 && k.fach <= MAX_FACH && Number.isFinite(k.faellig) && Number.isFinite(k.z);
@@ -5686,11 +6956,19 @@ function lokalGelesen(roh) {
   }
 }
 var standVon = (geschafft, karten, heute) => JSON.stringify([[...new Set(geschafft)].sort(), Object.entries(karten).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), heuteKanon(heute)]);
-function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, seite = globalThis.document, uhr = () => Date.now(), speicher } = {}) {
+function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, langsamNach = LANGSAM_NACH, seite = globalThis.document, uhr = () => Date.now(), speicher } = {}) {
   const geschafft = /* @__PURE__ */ new Set();
   const karten = /* @__PURE__ */ new Map();
   const grab = /* @__PURE__ */ new Set();
   const hoerer = [];
+  const langsamHoerer = [];
+  let langsam = false;
+  let langsamUhr;
+  const meldeLangsam = (an) => {
+    if (langsam === an) return;
+    langsam = an;
+    langsamHoerer.forEach((f) => f(an));
+  };
   let heuteDaten = normalisiereHeute(null);
   let status = "laedt";
   let dokument = null;
@@ -5853,12 +7131,16 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, seite = globalThis
     fertig2();
   } else {
     zeitUm = setTimeout(() => {
+      meldeLangsam(false);
       setzeStatus("nur-sitzung");
       fertig2();
     }, zeitlimit);
+    langsamUhr = setTimeout(() => status === "laedt" && meldeLangsam(true), Math.min(langsamNach, zeitlimit));
     lade().then(
       (ergebnis) => {
         clearTimeout(zeitUm);
+        clearTimeout(langsamUhr);
+        meldeLangsam(false);
         if (ergebnis) {
           dokument = ergebnis.doc;
           vereinige(ergebnis.gelesen);
@@ -5873,6 +7155,8 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, seite = globalThis
       },
       () => {
         clearTimeout(zeitUm);
+        clearTimeout(langsamUhr);
+        meldeLangsam(false);
         setzeStatus("nur-sitzung");
         fertig2();
       }
@@ -5967,6 +7251,8 @@ function erstelleFortschritt({ claude, zeitlimit = ZEITLIMIT, seite = globalThis
     /** Bleibt der Stand ohne Datenbank in diesem Browser (lokaler Speicher da)? */
     lokal: () => lokalGeht,
     beiAenderung: (rueckruf) => hoerer.push(rueckruf),
+    /** `rueckruf(true)`, wenn das Laden des gespeicherten Standes länger als ~2 s dauert; `rueckruf(false)`, sobald es vorbei ist. */
+    beiLangsamerLadung: (rueckruf) => langsamHoerer.push(rueckruf),
     aktualisiere,
     bereit
   };
@@ -6151,10 +7437,10 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
     if (weiter) teile.push(abschnitt("Weiter, wo du warst", weiter));
     const schwach = schwaechen(d.heute, kapitel, d.jetzt);
     if (schwach.length) {
-      const liste2 = bau("div", "heute-liste");
+      const liste = bau("div", "heute-liste");
       for (const { kapitel: k, fehler } of schwach) {
         const s = kapitelStand(k, kontext);
-        liste2.append(
+        liste.append(
           zeile({
             ring: ring({ anteil: s.anteil, beschriftung: "", klasse: "klein-nicht" }),
             titel: bau("strong", "", k.region),
@@ -6165,31 +7451,49 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
           })
         );
       }
-      teile.push(abschnitt("Hier lohnt sich Üben", liste2));
+      teile.push(abschnitt("Hier lohnt sich Üben", liste));
     }
-    const liste = bau("div", "heute-liste");
-    for (const z of kapitelZeilen()) {
-      const { k, sicher, gesamt, anteil } = z;
-      const r = ring({ anteil, beschriftung: `${sicher} von ${gesamt} sicher gewusst` });
-      const b = zeile({
-        ring: r,
-        titel: bau("strong", "", k.region),
-        ebene: k.ebene,
-        sub: `${EBENEN_TEXT[k.ebene]} · ${sicher} von ${gesamt} sicher`,
-        name: `kapitel-${k.id}`,
-        aktion: () => startKapitel(k)
-      });
-      b.setAttribute("aria-label", `${k.titel}: ${sicher} von ${gesamt} sicher gewusst. Quiz starten`);
-      b.dataset.kapitel = k.id;
-      liste.append(b);
+    const zeilen = kapitelZeilen();
+    const erste = zeilen.find((z) => z.angefangen && z.sicher < z.gesamt)?.k.ebene;
+    const gruppen = bau("div", "heute-gruppen");
+    for (const ebene of EBENEN_REIHE) {
+      const mit = zeilen.filter((z) => z.k.ebene === ebene);
+      if (!mit.length) continue;
+      const summeSicher = mit.reduce((n, z) => n + z.sicher, 0);
+      const summeGesamt = mit.reduce((n, z) => n + z.gesamt, 0);
+      const gruppe = bau("details", "heute-gruppe");
+      gruppe.dataset.ebene = ebene;
+      gruppe.open = gruppenWahl.has(ebene) ? gruppenWahl.get(ebene) : ebene === erste;
+      const kopf = bau("summary", "heute-gruppe-kopf");
+      kopf.dataset.fokus = `gruppe-${ebene}`;
+      const t = bau("span", "heute-gruppe-text");
+      t.append(bau("strong", "", EBENEN_TEXT[ebene]), bau("span", "heute-sub", `${summeSicher} von ${summeGesamt} sicher`));
+      kopf.append(ring({ anteil: summeGesamt ? summeSicher / summeGesamt : 0, beschriftung: "", klasse: "klein-nicht" }), t);
+      kopf.firstChild.removeAttribute("role");
+      kopf.firstChild.setAttribute("aria-hidden", "true");
+      kopf.firstChild.removeAttribute("aria-label");
+      kopf.addEventListener("click", () => gruppenWahl.set(ebene, !gruppe.open));
+      const liste = bau("div", "heute-liste");
+      for (const z of mit) {
+        const { k, sicher, gesamt, anteil } = z;
+        const r = ring({ anteil, beschriftung: `${sicher} von ${gesamt} sicher gewusst` });
+        const b = zeile({ ring: r, titel: bau("strong", "", k.region), ebene: k.ebene, sub: `${sicher} von ${gesamt} sicher`, name: `kapitel-${k.id}`, aktion: () => startKapitel(k) });
+        b.setAttribute("aria-label", `${k.titel}: ${sicher} von ${gesamt} sicher gewusst. Quiz starten`);
+        b.dataset.kapitel = k.id;
+        liste.append(b);
+      }
+      gruppe.append(kopf, liste);
+      gruppen.append(gruppe);
     }
-    teile.push(abschnitt(`Kapitel (${kapitel.length})`, liste));
+    teile.push(abschnitt(`Kapitel (${kapitel.length})`, gruppen));
     if (fortschritt2.status() === "nur-sitzung" && !fortschritt2.lokal()) teile.push(bau("p", "heute-hinweis", "Fortschritt wird nur bis zum Schließen gemerkt."));
     inhalt.replaceChildren(...teile);
     inhalt.scrollTop = scroll;
     if (fokusName) inhalt.querySelector(`[data-fokus="${CSS.escape(fokusName)}"]`)?.focus({ preventScroll: true });
   }
   const EBENEN_TEXT = { knochen: "Knochen", baender: "Bänder", nerven: "Nerven", muskeln: "Muskeln" };
+  const EBENEN_REIHE = ["knochen", "baender", "nerven", "muskeln"];
+  const gruppenWahl = /* @__PURE__ */ new Map();
   async function startRunde(optionen, zuletztId) {
     const schalter = el("quiz-an");
     if (schalter.disabled) return;
@@ -6401,7 +7705,7 @@ function blende(element, an) {
 }
 function erstelleOrientierung({ atlas: atlas2, dokument = document, fenster = window }) {
   const hilfe = dokument.getElementById("gesten");
-  const knopf2 = dokument.getElementById("ansicht-zurueck");
+  const knopf3 = dokument.getElementById("ansicht-zurueck");
   const zeiten = { erst: 3e3, wieder: 2e4, sichtbar: 6e3 };
   let gedreht = lies(GEDREHT);
   let gesehen = lies(GESEHEN);
@@ -6470,17 +7774,17 @@ function erstelleOrientierung({ atlas: atlas2, dokument = document, fenster = wi
   fenster.addEventListener("keydown", eingabe, true);
   function pruefeKamera() {
     if (!atlas2.viewer) return;
-    blende(knopf2, atlas2.viewer.weichtVonStartAb());
+    blende(knopf3, atlas2.viewer.weichtVonStartAb());
   }
-  knopf2.addEventListener("click", () => atlas2.viewer?.setzeAnsichtZurueck());
+  knopf3.addEventListener("click", () => atlas2.viewer?.setzeAnsichtZurueck());
   const karte = dokument.getElementById("karte");
   function rueckeUeberKarte() {
     const stil = fenster.getComputedStyle(karte);
     if (karte.hidden || stil.position !== "fixed" || !karte.offsetHeight) {
-      knopf2.style.removeProperty("bottom");
+      knopf3.style.removeProperty("bottom");
       return;
     }
-    knopf2.style.bottom = `${(parseFloat(stil.bottom) || 0) + karte.offsetHeight + 12}px`;
+    knopf3.style.bottom = `${(parseFloat(stil.bottom) || 0) + karte.offsetHeight + 12}px`;
   }
   new ResizeObserver(rueckeUeberKarte).observe(karte);
   new MutationObserver(rueckeUeberKarte).observe(karte, { attributes: true, attributeFilter: ["hidden"] });
@@ -6562,11 +7866,11 @@ function verbindeInfo({ dokument = document, meldungen: meldungen2, willkommen: 
   const text = id("rueckmeldung-text");
   const daumen = [...bereich.querySelectorAll("[data-daumen]")];
   let gewaehlt2 = null;
-  const waehle = (wert) => {
+  const waehle2 = (wert) => {
     gewaehlt2 = wert;
-    for (const knopf2 of daumen) knopf2.setAttribute("aria-pressed", String(knopf2.dataset.daumen === wert));
+    for (const knopf3 of daumen) knopf3.setAttribute("aria-pressed", String(knopf3.dataset.daumen === wert));
   };
-  for (const knopf2 of daumen) knopf2.addEventListener("click", () => waehle(knopf2.dataset.daumen));
+  for (const knopf3 of daumen) knopf3.addEventListener("click", () => waehle2(knopf3.dataset.daumen));
   id("rueckmeldung-senden").addEventListener("click", async () => {
     if (!gewaehlt2) {
       status.textContent = "Wähle erst 👍 oder 👎.";
@@ -6576,7 +7880,7 @@ function verbindeInfo({ dokument = document, meldungen: meldungen2, willkommen: 
     if (ergebnis === "ok") {
       status.textContent = "Danke – die Rückmeldung ist angekommen.";
       text.value = "";
-      waehle(null);
+      waehle2(null);
     } else {
       status.textContent = "Das hat gerade nicht geklappt.";
     }
@@ -6936,9 +8240,14 @@ var STIL = `
 .engstelle-karte .quelle, .engstelle-karte .ungefaehr, .laehmung-leiste .bild-hinweis { display: block; color: var(--leise, #9aa4ad); font-size: 12px; }
 .engstelle-karte button, .laehmung-leiste button, .engstellen-liste button { min-height: 44px; }
 .engstelle-karte .schliessen { min-width: 44px; }
-.engstelle-karte .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
-.engstelle-karte .chip { min-height: 36px; padding: 4px 10px; border-radius: 14px; font: italic 600 13px/1.2 var(--schrift, Georgia, serif); }
-.engstelle-karte .chip[data-schwach] { opacity: .75; }
+.engstelle-karte .eng-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.engstelle-karte .eng-chips li { position: static; margin: 0; }
+.engstelle-karte .eng-chip {
+  position: static; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 12px 4px 10px; border-radius: 16px; white-space: normal; text-align: left;
+  font: italic 600 13px/1.2 var(--schrift, Georgia, serif); color: var(--eis, #8fd0f5); background: var(--glas-hell, rgb(236 242 248 / .07)); border: 1px solid var(--haar, rgb(222 234 245 / .1));
+}
+.engstelle-karte .eng-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muskel, #d0645b); }
+.engstelle-karte .eng-chip[data-schwach] { opacity: .75; }
 .engstelle-karte .zeigen { margin-top: 10px; width: 100%; }
 .laehmung-leiste { max-height: none; overflow: visible; border-color: rgb(255 138 61 / .7); }
 .laehmung-leiste .kopfzeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -6967,23 +8276,6 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     if (text !== void 0) knoten.textContent = text;
     return knoten;
   };
-  dokument.addEventListener(
-    "keydown",
-    (ereignis) => {
-      if (ereignis.key !== "Escape" || ereignis.defaultPrevented || !(modus || karte)) return;
-      ereignis.preventDefault();
-      ereignis.stopImmediatePropagation();
-      if (modus) beendeModus();
-      else schliesseKarte();
-    },
-    true
-  );
-  dokument.defaultView?.addEventListener("popstate", () => {
-    if (modus) {
-      modus.historie = false;
-      beendeModus({ ausHistorie: true });
-    }
-  });
   const stil = dokument.createElement("style");
   stil.textContent = STIL;
   dokument.head.append(stil);
@@ -7006,20 +8298,25 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     marker2 = [];
   }
   function schliesseKarte() {
-    karte?.element.remove();
+    if (!karte) return;
+    const { element, ausloeser } = karte;
+    const hatteFokus = element.contains(dokument.activeElement);
+    element.remove();
     karte = null;
+    atlas2.rueckweg?.loese("engstellenkarte");
+    if (hatteFokus) ausloeser?.focus?.({ preventScroll: true });
   }
-  function beendeModus({ karteZeigen = true, ausHistorie = false } = {}) {
+  function beendeModus({ karteZeigen = true } = {}) {
     zaehler += 1;
     if (!modus) return;
-    if (modus.historie && !ausHistorie) {
-      modus.historie = false;
-      dokument.defaultView?.history.back();
-    }
-    modus.leiste.remove();
+    const { leiste, ausloeser } = modus;
+    const hatteFokus = leiste.contains(dokument.activeElement);
+    leiste.remove();
     modus = null;
+    atlas2.rueckweg?.loese("laehmung");
     atlas2.viewer?.zeigeLaehmung(null);
     if (karteZeigen) atlas2.karteAn(true);
+    if (hatteFokus) ausloeser?.focus?.({ preventScroll: true });
   }
   function zeige(struktur) {
     schliesseKarte();
@@ -7027,6 +8324,7 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
       modus.leiste.remove();
       modus = null;
       zaehler += 1;
+      atlas2.rueckweg?.loese("laehmung");
     }
     raeumeMarkerAuf();
     nerv = struktur?.typ === "nerv" ? struktur : null;
@@ -7037,13 +8335,13 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     ebene = neu("div", "engstellen-ebene");
     atlas2.viewer.container.append(ebene);
     marker2 = eigene.map((e) => {
-      const knopf2 = neu("button", "engstelle-marker");
-      knopf2.type = "button";
-      knopf2.setAttribute("aria-label", `Engstelle ${e.name}: Karte öffnen`);
-      knopf2.append(neu("span", "engstelle-name", e.name));
-      knopf2.addEventListener("click", () => oeffneKarte(e));
-      ebene.append(knopf2);
-      return { e, knopf: knopf2, punkt: null, frei: true };
+      const knopf3 = neu("button", "engstelle-marker");
+      knopf3.type = "button";
+      knopf3.setAttribute("aria-label", `Engstelle ${e.name}: Karte öffnen`);
+      knopf3.append(neu("span", "engstelle-name", e.name));
+      knopf3.addEventListener("click", (klick) => oeffneKarte(e, { tastatur: klick.detail === 0, ausloeser: knopf3 }));
+      ebene.append(knopf3);
+      return { e, knopf: knopf3, punkt: null, frei: true };
     });
     positioniere(true);
   }
@@ -7083,19 +8381,19 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     for (const id of ids) {
       const struktur = atlas2.struktur(id);
       if (!struktur) continue;
-      const knopf2 = neu("button", "eintrag chip", struktur.latein);
-      knopf2.type = "button";
-      knopf2.dataset.typ = "muskel";
-      knopf2.dataset.id = id;
-      if (schwach) knopf2.dataset.schwach = "";
-      knopf2.addEventListener("click", () => atlas2.springe(id));
+      const knopf3 = neu("button", "eng-chip", struktur.latein);
+      knopf3.type = "button";
+      knopf3.dataset.typ = "muskel";
+      knopf3.dataset.id = id;
+      if (schwach) knopf3.dataset.schwach = "";
+      knopf3.addEventListener("click", () => atlas2.springe(id));
       const li = neu("li");
-      li.append(knopf2);
+      li.append(knopf3);
       chips.push(li);
     }
     return chips;
   }
-  function oeffneKarte(e) {
+  function oeffneKarte(e, { tastatur = false, ausloeser = null } = {}) {
     if (modus) return;
     schliesseKarte();
     const element = neu("section", "engstelle-karte glas");
@@ -7120,20 +8418,25 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     if (bild.hinweis) element.append(neu("span", "quelle", bild.hinweis));
     const zeigen = neu("button", "haupt-knopf zeigen", "Lähmungsbild zeigen");
     zeigen.type = "button";
-    zeigen.addEventListener("click", () => starteLaehmung(e));
+    zeigen.addEventListener("click", (klick) => starteLaehmung(e, { tastatur: klick.detail === 0, ausloeser: karte?.ausloeser ?? null }));
     element.append(zeigen);
     const ausfaelle = muskelChips(bild.ausfall, false);
     const schwache = muskelChips(bild.schwach, true);
     if (ausfaelle.length || schwache.length) {
       element.append(neu("h3", "", "Betroffene Muskeln"));
-      const ul = neu("ul", "chips");
+      const ul = neu("ul", "eng-chips");
       ul.append(...ausfaelle, ...schwache);
       element.append(ul);
     }
     dokument.body.append(element);
-    karte = { e, element };
+    karte = { e, element, ausloeser };
+    atlas2.rueckweg?.halte("engstellenkarte", schliesseKarte);
+    if (tastatur) {
+      element.tabIndex = -1;
+      element.focus({ preventScroll: true });
+    }
   }
-  async function starteLaehmung(e) {
+  async function starteLaehmung(e, { tastatur = false, ausloeser = null } = {}) {
     const mein = ++zaehler;
     const viewer = atlas2.viewer;
     if (!viewer) return;
@@ -7165,12 +8468,9 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
     leiste.append(kopfzeile, neu("p", "unter", `Engstelle ${e.name}: ${ausfall.length + schwach.length} Muskeln${schwach.length ? " (davon " + schwach.length + " zweitrangig)" : ""}`));
     if (e.bild.hinweis) leiste.append(neu("p", "bild-hinweis", e.bild.hinweis));
     dokument.body.append(leiste);
-    modus = { e, leiste, historie: false };
-    try {
-      dokument.defaultView.history.pushState({ laehmung: e.id }, "");
-      modus.historie = true;
-    } catch {
-    }
+    modus = { e, leiste, ausloeser };
+    atlas2.rueckweg?.halte("laehmung", () => beendeModus());
+    if (tastatur) zurueck.focus({ preventScroll: true });
   }
   function ergaenzeKarte(struktur) {
     const element = dokument.getElementById("karte");
@@ -7195,7 +8495,7 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
       const zeigen = neu("button", "leise-knopf", "Lähmungsbild zeigen");
       zeigen.type = "button";
       zeigen.setAttribute("aria-label", `Lähmungsbild zeigen: ${e.bild.titel} (${e.name})`);
-      zeigen.addEventListener("click", () => starteLaehmung(e));
+      zeigen.addEventListener("click", (klick) => starteLaehmung(e, { tastatur: klick.detail === 0, ausloeser: karte?.ausloeser ?? null }));
       const li = neu("li");
       li.append(name, zeigen);
       ul.append(li);
@@ -7222,13 +8522,146 @@ function erstelleEngstellen({ atlas: atlas2, dokument }) {
   };
 }
 
+// app/js/rueckweg-stapel.js
+var MARKE = "lernatlasTiefe";
+var WARTE_MS = 800;
+function erstelleRueckwegStapel({ fenster = window } = {}) {
+  let eintraege = [];
+  let ist = 0;
+  let wartet = null;
+  let geplant = false;
+  let aus = false;
+  const tiefeAus = (zustand2) => zustand2 && typeof zustand2[MARKE] === "number" ? zustand2[MARKE] : 0;
+  try {
+    if (tiefeAus(fenster.history.state) > 0) fenster.history.replaceState({ [MARKE]: 0 }, "");
+  } catch {
+    aus = true;
+  }
+  const kuerze = () => {
+    while (eintraege.length && eintraege.at(-1).tot) eintraege.pop();
+  };
+  function gleiche() {
+    geplant = false;
+    if (aus || wartet) return;
+    kuerze();
+    const soll = eintraege.length;
+    if (ist < soll) {
+      try {
+        while (ist < soll) {
+          fenster.history.pushState({ [MARKE]: ist + 1 }, "");
+          ist += 1;
+        }
+      } catch {
+        aus = true;
+        return;
+      }
+    } else if (ist > soll) {
+      wartet = fenster.setTimeout(() => {
+        wartet = null;
+        ist = soll;
+        plane();
+      }, WARTE_MS);
+      try {
+        fenster.history.go(soll - ist);
+      } catch {
+        fenster.clearTimeout(wartet);
+        wartet = null;
+        aus = true;
+      }
+    }
+  }
+  function plane() {
+    if (geplant) return;
+    geplant = true;
+    queueMicrotask(gleiche);
+  }
+  fenster.addEventListener("popstate", (ereignis) => {
+    if (aus) return;
+    const tiefe = tiefeAus(ereignis.state ?? fenster.history.state);
+    if (wartet) {
+      fenster.clearTimeout(wartet);
+      wartet = null;
+      ist = tiefe;
+      return gleiche();
+    }
+    ist = tiefe;
+    const abgetrennt = eintraege.splice(Math.max(tiefe, 0));
+    for (const eintrag of abgetrennt.reverse()) {
+      if (eintrag.tot) continue;
+      eintrag.tot = true;
+      try {
+        eintrag.schliesse();
+      } catch (fehler) {
+        console.error("Ebene ließ sich nicht schließen:", fehler);
+      }
+    }
+    gleiche();
+  });
+  const lebend = (schluessel2) => {
+    for (let i = eintraege.length - 1; i >= 0; i--) if (eintraege[i].schluessel === schluessel2 && !eintraege[i].tot) return eintraege[i];
+    return null;
+  };
+  return {
+    /** Eine Ebene ist offen. `schliesse()` schließt sie (ruft die Zurück-Geste); mehrfach gerufen bleibt es ein Eintrag. */
+    halte(schluessel2, schliesse) {
+      const da = lebend(schluessel2);
+      if (da) da.schliesse = schliesse;
+      else {
+        kuerze();
+        eintraege.push({ schluessel: schluessel2, schliesse, tot: false });
+        plane();
+      }
+    },
+    /** Die Ebene ist zu (egal wodurch): ihr Verlaufseintrag wird abgebaut, sobald sie oben liegt. */
+    loese(schluessel2) {
+      const da = lebend(schluessel2);
+      if (!da) return;
+      da.tot = true;
+      plane();
+    },
+    /** Schließt die oberste offene Ebene (Escape). true, wenn eine da war. */
+    schliesseOberste() {
+      kuerze();
+      const oben = eintraege.at(-1);
+      if (!oben) return false;
+      oben.tot = true;
+      try {
+        oben.schliesse();
+      } catch (fehler) {
+        console.error("Ebene ließ sich nicht schließen:", fehler);
+      }
+      plane();
+      return true;
+    },
+    /** Der Verlauf ist abgeglichen (kein eigenes `go` unterwegs, nichts geplant); für Tests. */
+    ruhig: () => !wartet && !geplant && (aus || ist === eintraege.length),
+    /** Schlüssel der offenen Ebenen, unten → oben (für Tests). */
+    offene: () => eintraege.filter((e) => !e.tot).map((e) => e.schluessel),
+    /** Ein Dialog (`<dialog>`) zählt als Ebene, solange er offen ist. */
+    beobachteDialog(dialog, schluessel2 = dialog.id) {
+      const pruefe = () => dialog.open ? this.halte(schluessel2, () => dialog.close()) : this.loese(schluessel2);
+      new fenster.MutationObserver(pruefe).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+      pruefe();
+    },
+    /** Ein Blatt, dessen Knopf `aria-expanded` trägt (Heute): offen, solange der Knopf „true“ sagt; `schliesse()` schließt es. */
+    beobachteAufklapper(knopf3, schluessel2, schliesse) {
+      const pruefe = () => knopf3.getAttribute("aria-expanded") === "true" ? this.halte(schluessel2, schliesse) : this.loese(schluessel2);
+      new fenster.MutationObserver(pruefe).observe(knopf3, { attributes: true, attributeFilter: ["aria-expanded"] });
+      pruefe();
+    }
+  };
+}
+
 // app/js/main.js
-var ui = baueOberflaeche(document);
+var rueckweg = erstelleRueckwegStapel({ fenster: window });
+var ui = baueOberflaeche(document, { rueckweg });
 var start = erstelleStart(document);
 var fortschritt = erstelleFortschritt({ claude: window.claude });
 var VERSION = document.querySelector('meta[name="version"]')?.content ?? "";
+var LERNSTAND_LAEDT = "Lernstand wird geladen …";
+fortschritt.beiLangsamerLadung((langsam) => langsam ? ui.zeigeHinweis(LERNSTAND_LAEDT) : ui.verbirgHinweis(LERNSTAND_LAEDT));
 var meldungen = erstelleMeldungen({ claude: window.claude, version: VERSION });
-var atlas = { viewer: null, daten: null };
+var atlas = { viewer: null, daten: null, rueckweg };
 var orientierung = erstelleOrientierung({ atlas });
 atlas.orientierung = orientierung;
 var willkommen = erstelleWillkommen({ atlas });
@@ -7256,6 +8689,7 @@ atlas.ebenenAn = () => ({ ...anzeige });
 atlas.setzeTippZiel = (ziel) => {
   tippZiel = ziel;
 };
+atlas.tippZiel = () => tippZiel;
 atlas.waehle = (id, { fliegen = true, karte = true, schild = true, zusatz = "", quiz = false, ohneGebiet = false, glimm = false } = {}) => {
   const struktur = id ? atlas.struktur(id) : null;
   if (id && !struktur) return false;
@@ -7451,8 +8885,13 @@ ui.verbindeWeg({
   alle: () => atlas.viewer?.holeAlleZurueck()
 });
 atlas.weggenommen = () => atlas.viewer?.weggenommen() ?? [];
+var quizDoppeltipp = null;
+atlas.setzeDoppeltippZiel = (rueckruf) => {
+  quizDoppeltipp = rueckruf;
+};
 function nimmWeg(id) {
-  if (atlas.quiz?.an() || !atlas.viewer?.nimmWeg(id)) return false;
+  if (atlas.quiz?.an()) return quizDoppeltipp?.(id) ?? false;
+  if (!atlas.viewer?.nimmWeg(id)) return false;
   if (gewaehlt && (gewaehlt === id || atlas.struktur(gewaehlt)?.knochen?.includes(id))) atlas.waehle(null);
   return true;
 }
@@ -7548,13 +8987,37 @@ atlas.fokusAn = async (pool) => {
   const ids = pool.sichtbar.filter((id) => atlas.viewer.objekte.has(id));
   if (!ids.length || !atlas.viewer.isoliere(pool.sichtbar)) return;
   fokusKugel = [...pool.gruppen.knochen, ...pool.gruppen.partner];
+  fokusSichtbar = pool.sichtbar;
   atlas.fokusRahmen();
 };
 var fokusKugel = null;
+var fokusSichtbar = null;
 var FOKUS_MIN_RADIUS = 0.18;
 atlas.fokusRahmen = () => {
   const rahmen = fokusKugel && atlas.viewer?.rahmenVonObjekten(fokusKugel);
   if (rahmen) atlas.viewer.fliegeZu({ mitte: rahmen.mitte, radius: Math.max(rahmen.radius, FOKUS_MIN_RADIUS) });
+};
+var quizIsoliert = false;
+atlas.quizZeige = (struktur) => {
+  const knochenArt = struktur && ["knochen", "teil", "punkt"].includes(struktur.typ);
+  const ids = knochenArt ? sichtbarVon(struktur).filter((id) => atlas.viewer?.objekte.has(id)) : [];
+  if (!ids.length || !atlas.viewer?.isoliere(ids)) {
+    if (!fokusKugel) atlas.fokusRing(null);
+    if (quizIsoliert) {
+      quizIsoliert = false;
+      atlas.viewer?.isoliere(fokusSichtbar ?? (isolierung.an ? isolierung.ids : null));
+    }
+    return false;
+  }
+  quizIsoliert = true;
+  if (struktur.typ === "punkt" && struktur.anker?.length) {
+    atlas.viewer.zeigePunkt(struktur.anker);
+    atlas.fokusRing(struktur);
+  } else {
+    const rahmen = atlas.viewer.rahmenVonObjekten(ids);
+    if (rahmen) atlas.viewer.fliegeZu(rahmen);
+  }
+  return true;
 };
 var ringLauf = 0;
 atlas.fokusRing = (struktur) => {
@@ -7578,6 +9041,8 @@ atlas.fokusRing = (struktur) => {
 };
 atlas.fokusAus = () => {
   fokusKugel = null;
+  fokusSichtbar = null;
+  quizIsoliert = false;
   atlas.fokusRing(null);
   atlas.viewer?.isoliere(isolierung.an ? isolierung.ids : null);
   const vorher = fokusEbenenVorher;
@@ -7610,7 +9075,7 @@ async function ladeInhalte() {
     suchindex = baueIndex(atlas.daten.strukturen);
     nachId = new Map(atlas.daten.strukturen.map((struktur) => [struktur.id, struktur]));
     ui.zeigeQuellen(Object.values(atlas.daten.quellen ?? {}));
-    atlas.quiz = erstelleQuiz({ atlas, ui, strukturen: atlas.daten.strukturen, gelenke: atlas.daten.gelenke ?? [], fortschritt });
+    atlas.quiz = erstelleQuiz({ atlas, ui, strukturen: atlas.daten.strukturen, gelenke: atlas.daten.gelenke ?? [], fortschritt, zufall: window.__quizZufall ?? Math.random });
     atlas.heute = erstelleHeute({ atlas, fortschritt, strukturen: atlas.daten.strukturen });
     ui.verbindeQuiz({
       schalter: (an) => {
@@ -7620,6 +9085,7 @@ async function ladeInhalte() {
           touren.beende();
           atlas.viewer?.holeAlleZurueck();
         }
+        atlas.viewer?.setzeMarkStil(an ? "eis" : "karmin");
         atlas.quiz.setzeAn(an);
         zeigeZurueck();
       },
@@ -7718,7 +9184,7 @@ async function ladeAnsicht() {
     </div>
     <form id="suchform" class="suche" role="search">
       <label for="suche" class="nur-vorlesen">Struktur suchen</label>
-      <input id="suche" type="search" placeholder="Suchen: Latein oder Deutsch" autocomplete="off" spellcheck="false" enterkeyhint="search"
+      <input id="suche" type="search" placeholder="Suche" autocomplete="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-controls="vorschlaege" aria-expanded="false" aria-autocomplete="list">
       <ul id="vorschlaege" class="vorschlaege" role="listbox" aria-label="Vorschläge" hidden></ul>
     </form>
@@ -7857,7 +9323,7 @@ async function ladeAnsicht() {
       <label class="dock-item" data-ebene="nerven"><input type="checkbox" role="switch" id="ebene-nerven" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="4.6" r="1.7"/><path d="M16 6.3v6.2c0 3.2-4.8 4.4-4.8 9.3v6.7M16 12.5c0 3.2 4.8 4.4 4.8 8.4M20.8 20.9l3.1 4.2M20.8 20.9l-1 6.6M11.2 22.6l-3.3 3.1"/></svg><span>Nerven</span></label>
       <label class="dock-item" data-ebene="muskeln"><input type="checkbox" role="switch" id="ebene-muskeln" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4.2M16 24.8V29"/><path d="M16 7.2c-4.7 2.6-6.6 5.7-6.6 8.8s1.9 6.2 6.6 8.8c4.7-2.6 6.6-5.7 6.6-8.8s-1.9-6.2-6.6-8.8z"/><path d="M13.3 11c-1 3.3-1 6.7 0 10M18.7 11c1 3.3 1 6.7 0 10M16 9.4v13.2" stroke-width="1" opacity=".7"/></svg><span>Muskeln</span></label>
       <label class="dock-item" data-ebene="organe"><input type="checkbox" role="switch" id="ebene-organe" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.2 9.6c-4.2.2-6.6 3.7-6.1 7.9.6 4.9 4.5 8.6 9.3 10.7 1.1.5 2.2.4 3.1-.2 4.1-2.8 7.4-6.5 7.4-11.1 0-3.8-2.3-6.9-5.9-6.9-1.4 0-2.7.5-3.6 1.4"/><path d="M13 9.7V4.6M16.4 10.4V6.2c0-1.3 1-2.3 2.3-2.3h2.1M9.7 10.6 7.3 7.9M20.5 12.6c-1.6.8-2.6 2.4-2.6 4.4"/></svg><span>Organe</span></label>
-      <button type="button" class="dock-item" id="ebenen-knopf" aria-expanded="false" aria-controls="ebenen-blatt" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9.5"/><path d="M16 6.5a9.5 9.5 0 0 1 0 19z" fill="currentColor" fill-opacity=".35" stroke="none"/><path d="M16 6.5v19"/></svg><span>Durchsicht</span></button>
+      <button type="button" class="dock-item" id="ebenen-knopf" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9.5"/><path d="M16 6.5a9.5 9.5 0 0 1 0 19z" fill="currentColor" fill-opacity=".35" stroke="none"/><path d="M16 6.5v19"/></svg><span>Durchsicht</span></button>
     </div>
   </nav>
   <div id="fehler" class="fehler" role="alert" hidden>
@@ -7877,7 +9343,7 @@ async function ladeAnsicht() {
   <p class="leise">Die Inhalte stammen aus einer Zusammenfassung mit Quellen (DocCheck, Wikipedia), ohne Gewähr.</p>
   <h3>Drei Startpunkte</h3>
   <ul class="start-punkte">
-    <li><button type="button" id="willkommen-los" class="start-zeile"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M14 17V8.5a2.2 2.2 0 0 1 4.4 0V17l5.2.9c1.6.3 2.6 1.6 2.4 3.2L25 28c-.2 1.3-1.3 2.2-2.6 2.2h-6.5c-.9 0-1.7-.4-2.200-1.100L9 23.600c-.7-1 0-2.400 1.200-2.500 1-.1 1.800.3 2.400 1.100L14 24"/></svg><span class="start-text"><strong>Los geht’s – tippe etwas an</strong><span>Knochen, Muskel oder Punkt: Die Karte zeigt, was du wissen musst.</span></span></button></li>
+    <li><button type="button" id="willkommen-los" class="start-zeile"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M14 17V8.5a2.2 2.2 0 0 1 4.4 0V17l5.2.9c1.6.3 2.6 1.6 2.4 3.2L25 28c-.2 1.3-1.3 2.2-2.6 2.2h-6.5c-.9 0-1.7-.4-2.200-1.100L9 23.600c-.7-1 0-2.400 1.200-2.500 1-.1 1.800.3 2.400 1.100L14 24"/></svg><span class="start-text"><strong>Tippe etwas an</strong><span>Knochen, Muskel oder Punkt: Die Karte zeigt, was du wissen musst.</span></span></button></li>
     <li><button type="button" id="willkommen-suche" class="start-zeile"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg><span class="start-text"><strong>Touren in der Suche</strong><span>Geführte Wege, z. B. durch ein Gelenk.</span></span></button></li>
     <li><button type="button" id="willkommen-quiz" class="start-zeile"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.500"/><path d="M12.300 12.600c.4-2.100 2-3.300 3.800-3.300 2.200 0 3.700 1.400 3.700 3.200 0 2.700-3.500 2.800-3.500 5.600"/><circle cx="16.300" cy="22.200" r=".5"/></svg><span class="start-text"><strong>Quiz</strong><span>Strukturen am Modell wiederfinden.</span></span></button></li>
   </ul>
