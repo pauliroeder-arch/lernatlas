@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="027e9b1">
+<meta name="version" content="3ed9b88">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -83,8 +83,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 html { background: var(--vitrine); } /* Sicherheitsnetz: eine Lücke unten zeigt nie einen hellen Streifen */
-/* Home-Bildschirm-App: svh kann dort zu kurz ausfallen; die Höhe folgt stabil dem Fenster (html). Kein JS, kein Umschalten. */
-@media (display-mode: standalone) { body { height: 100%; } }
+/* Home-Bildschirm-App (iOS, black-translucent): Der Inhalt beginnt unter der Statusleiste, der Layout-Viewport ist aber um deren Höhe
+   (= safe-area-inset-top) zu kurz. Rein CSS: html um --zusatz verlängern (body füllt es); contain macht den body zum Bezug aller
+   fixed-Elemente (Bühne, Dock, Blätter, Karte, Chips), deren bottom damit am echten unteren Rand hängt. Sonst ist --zusatz 0. */
+:root { --zusatz: 0px; }
+@media (display-mode: standalone) {
+  :root { --zusatz: env(safe-area-inset-top, 0px); }
+  html { height: calc(100% + var(--zusatz)); }
+  body { height: 100%; contain: layout; } /* 100 % des verlängerten html */
+}
 .anzeige-werte { font: 12px/1.5 ui-monospace, monospace; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; margin: 8px 0 0; }
 .anzeige-werte dt { color: var(--leise); } .anzeige-werte dd { margin: 0; }
 .anzeige-mess { position: fixed; left: 0; top: 0; width: 0; visibility: hidden; pointer-events: none; }
@@ -1172,6 +1179,23 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 }
 @media (prefers-reduced-motion: reduce) { .pruef-band span { transition: none; } .pruef-rueck { animation: none; } }
 /* ===== Ende P9 ===== */
+
+/* ===== Handy hoch: Suche als Lupe, Heute-Chip in der Kopfzeile ===== */
+.suche-knopf, .suche-zu { display: none; }
+@keyframes suche-auf { from { opacity: 0; transform: scaleX(.18); } }
+@media (max-width: 699.98px) and (min-height: 501px) {
+  .buehne { --frei-oben: 64px; }
+  .kopf { grid-template: "lupe heute quiz info" var(--kopf-h) "leiste leiste leiste leiste" auto / 48px minmax(0, 1fr) auto auto; column-gap: 6px; row-gap: 8px; }
+  .suche-knopf { display: grid; grid-area: lupe; width: 48px; height: 48px; border-radius: 50%; color: var(--text); }
+  .suche { display: none; }
+  body.suche-offen .suche { display: block; grid-area: 1 / 1 / 2 / -1; z-index: 2; transform-origin: left center; animation: suche-auf 240ms var(--aus); }
+  body.suche-offen :is(.suche-knopf, .quiz-schalter, #quellen-knopf, .heute-chip) { visibility: hidden; }
+  body.suche-offen .suche input { padding-right: 52px; }
+  .suche input::-webkit-search-cancel-button { display: none; }
+  .suche-zu { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--leise); }
+  .heute-chip { grid-area: heute; justify-self: start; min-width: 0; }
+  .vorschlaege { top: calc(100% + 6px); }
+}
 </style>
 <!-- importmap:anfang -->
 <script type="importmap">
@@ -3848,6 +3872,43 @@ function erstelleTouren({ atlas: atlas2, dokument, touren: touren2 = [] }) {
   };
 }
 
+// app/js/suchknopf.js
+var HANDY_HOCH = "(max-width: 699.98px) and (min-height: 501px)";
+function baueSuchKnopf(dokument, { feld, form, knopf: knopf3, zu, suchfeld, rueckweg: rueckweg2 }) {
+  const fenster = dokument.defaultView;
+  const handy = fenster.matchMedia?.(HANDY_HOCH);
+  const offen = () => dokument.body.classList.contains("suche-offen");
+  const setze = (an) => {
+    dokument.body.classList.toggle("suche-offen", an);
+    knopf3.setAttribute("aria-expanded", String(an));
+    if (!an) rueckweg2?.loese("suche");
+  };
+  const oeffne = () => {
+    if (!handy?.matches) return void (feld.focus(), feld.select());
+    setze(true);
+    feld.focus();
+    feld.select();
+  };
+  const schliesse = () => {
+    if (!offen()) return;
+    setze(false);
+    suchfeld.leere();
+    feld.blur();
+  };
+  knopf3.addEventListener("click", oeffne);
+  zu.addEventListener("click", () => {
+    schliesse();
+    knopf3.focus({ preventScroll: true });
+  });
+  feld.addEventListener("keydown", (ereignis) => ereignis.key === "Escape" && offen() && setTimeout(schliesse, 0));
+  dokument.addEventListener("pointerdown", (ereignis) => offen() && !form.contains(ereignis.target) && schliesse());
+  form.addEventListener("focusout", () => setTimeout(() => offen() && !form.contains(dokument.activeElement) && schliesse(), 0));
+  suchfeld.nachWahl(schliesse);
+  handy?.addEventListener?.("change", () => !handy.matches && schliesse());
+  rueckweg2?.beobachteAufklapper(knopf3, "suche", schliesse);
+  return { oeffne, schliesse };
+}
+
 // app/js/anzeige.js
 function messeAnzeige(fenster, dokument) {
   const wurzel = dokument.documentElement;
@@ -3869,6 +3930,10 @@ function messeAnzeige(fenster, dokument) {
     el.remove();
     return `${Math.round(h)}`;
   };
+  const unten = (sel) => {
+    const e = dokument.querySelector?.(sel);
+    return e ? String(Math.round(e.getBoundingClientRect().bottom)) : "–";
+  };
   const vv = fenster.visualViewport;
   const standalone = fenster.navigator?.standalone === true || Boolean(fenster.matchMedia?.("(display-mode: standalone)")?.matches);
   return [
@@ -3881,7 +3946,9 @@ function messeAnzeige(fenster, dokument) {
     ["documentElement.clientHeight", String(wurzel.clientHeight)],
     ["100vh / 100svh", `${mess("100vh")} / ${mess("100svh")}`],
     ["100dvh / 100lvh", `${mess("100dvh")} / ${mess("100lvh")}`],
-    ["safe-area oben / unten", `${rand("top")} / ${rand("bottom")}`]
+    ["safe-area oben / unten", `${rand("top")} / ${rand("bottom")}`],
+    ["Unterkante body / Bühne", `${unten("body")} / ${unten(".buehne")}`],
+    ["Unterkante Dock (screen.height)", `${unten(".ebenen")} (${fenster.screen?.height})`]
   ];
 }
 function baueAnzeigePruefung(dokument) {
@@ -4805,6 +4872,7 @@ function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
   element("neu-laden").addEventListener("click", () => dokument.defaultView.location.reload());
   element("suchform").addEventListener("submit", (ereignis) => ereignis.preventDefault());
   const suchfeld = baueSuchfeld(dokument, element("suche"), element("vorschlaege"));
+  baueSuchKnopf(dokument, { feld: element("suche"), form: element("suchform"), knopf: element("suche-knopf"), zu: element("suche-zu"), suchfeld, rueckweg: rueckweg2 });
   dokument.addEventListener("keydown", (ereignis) => {
     if (ereignis.key !== "Escape" || ereignis.defaultPrevented || dokument.querySelector("dialog[open]")) return;
     if (rueckweg2?.schliesseOberste()) return void ereignis.preventDefault();
@@ -5008,6 +5076,7 @@ function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
     setzeQuiz(an) {
       element("quiz-an").checked = an;
       element("suchform").hidden = an;
+      element("suche-knopf").hidden = an;
       element("quizleiste").hidden = !an;
       suchfeld.leere();
     },
@@ -5216,6 +5285,8 @@ function baueSuchfeld(dokument, feld, liste2) {
   };
   let treffer = [];
   let aktiv = -1;
+  let nachWahl = () => {
+  };
   const schliesse = () => {
     treffer = [];
     aktiv = -1;
@@ -5269,6 +5340,7 @@ function baueSuchfeld(dokument, feld, liste2) {
     feld.value = eintrag.tour ? "" : eintrag.latein;
     schliesse();
     if (dokument.defaultView.matchMedia("(pointer: coarse)").matches) feld.blur();
+    nachWahl();
     beiWahl(eintrag.id);
   };
   let escapeLeert = false;
@@ -5302,6 +5374,10 @@ function baueSuchfeld(dokument, feld, liste2) {
     if (option) waehle2(Number(option.dataset.index));
   });
   return {
+    /** Rückruf, nachdem ein Vorschlag gewählt wurde (Handy: Suchfeld klappt zu). */
+    nachWahl(fn) {
+      nachWahl = fn;
+    },
     /** Feld leeren und Vorschläge schließen. */
     leere() {
       feld.value = "";
@@ -8050,15 +8126,21 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
   const chips = dokument.querySelector(".chips");
   const kopfOrt = chip.parentElement;
   const phoneHoch = fenster.matchMedia?.("(max-width: 899.98px) and (min-height: 501px)");
+  const handyHoch = fenster.matchMedia?.("(max-width: 699.98px) and (min-height: 501px)");
+  const kopfZeile = dokument.querySelector(".titelzeile");
   const sichtbar = (c) => c && !c.hidden && c.offsetParent !== null;
   function ordneChips() {
-    const imChips = Boolean(phoneHoch?.matches && chips);
-    if (imChips && chip.parentElement !== chips) chips.append(chip);
-    else if (!imChips && chip.parentElement !== kopfOrt) kopfOrt.append(chip);
+    const imKopf = Boolean(handyHoch?.matches && kopfZeile);
+    const imChips = Boolean(!imKopf && phoneHoch?.matches && chips);
+    const ziel = imKopf ? kopfZeile : imChips ? chips : kopfOrt;
+    if (chip.parentElement !== ziel) ziel.append(chip);
     chip.classList.remove("kompakt");
     let zeilen = 1;
     const andere = ["isoliert", "region-chip"].some((id) => sichtbar(el(id)));
-    if (imChips && sichtbar(chip)) {
+    if (imKopf && sichtbar(chip)) {
+      const text = chip.querySelector(".heute-chip-text");
+      if (text && text.scrollWidth > text.clientWidth + 1) chip.classList.add("kompakt");
+    } else if (imChips && sichtbar(chip)) {
       const umbricht = () => {
         const alle = [...chips.children].filter(sichtbar);
         return alle.some((c) => c.offsetTop > alle[0].offsetTop + 4);
@@ -8079,6 +8161,7 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
   new fenster.MutationObserver(ordneChips).observe(dokument.body, { attributes: true, attributeFilter: ["hidden"], subtree: true });
   fenster.addEventListener("resize", ordneChips);
   phoneHoch?.addEventListener?.("change", ordneChips);
+  handyHoch?.addEventListener?.("change", ordneChips);
   fortschritt2.beiAenderung(() => {
     try {
       const d = lies4();
@@ -10293,7 +10376,9 @@ function erstelleWillkommen({ atlas: atlas2, dokument = document, fenster = wind
   dokument.getElementById("willkommen-los").addEventListener("click", () => dialog.close());
   dokument.getElementById("willkommen-suche").addEventListener("click", () => {
     dialog.close();
-    dokument.getElementById("suche").focus();
+    const lupe = dokument.getElementById("suche-knopf");
+    if (lupe && lupe.offsetParent !== null) lupe.click();
+    else dokument.getElementById("suche").focus();
   });
   dokument.getElementById("willkommen-quiz").addEventListener("click", () => {
     dialog.close();
@@ -10613,6 +10698,12 @@ function schreibt(ziel) {
 }
 function erstelleTastatur({ atlas: atlas2, dokument = document }) {
   const feld = dokument.getElementById("suche");
+  const knopf3 = dokument.getElementById("suche-knopf");
+  const oeffneSuche = () => {
+    if (knopf3 && knopf3.offsetParent !== null) return knopf3.click();
+    feld.focus();
+    feld.select();
+  };
   const quellen = dokument.getElementById("quellen");
   dokument.addEventListener("keydown", (ereignis) => {
     if (ereignis.defaultPrevented || ereignis.isComposing || quellen.open || dokument.getElementById("willkommen").open) return;
@@ -10620,15 +10711,13 @@ function erstelleTastatur({ atlas: atlas2, dokument = document }) {
     const taste = ereignis.key;
     if (befehl && !ereignis.altKey && taste.toLowerCase() === "k") {
       ereignis.preventDefault();
-      feld.focus();
-      feld.select();
+      oeffneSuche();
       return;
     }
     if (befehl || ereignis.altKey || schreibt(ereignis.target)) return;
     if (taste === "/") {
       ereignis.preventDefault();
-      feld.focus();
-      feld.select();
+      oeffneSuche();
     } else if (taste === "r" || taste === "R") {
       atlas2.viewer?.setzeAnsichtZurueck();
     } else if (/^[1-5]$/.test(taste)) {
@@ -12359,6 +12448,7 @@ async function ladeAnsicht() {
   <header class="kopf">
     <div class="titelzeile">
       <h1>Lernatlas <span>Bewegungsapparat</span></h1>
+      <button type="button" id="suche-knopf" class="suche-knopf rund-knopf glas" aria-label="Suche" aria-expanded="false" aria-controls="suchform"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg></button>
       <label class="quiz-schalter"><span>Quiz</span><input type="checkbox" role="switch" id="quiz-an" disabled></label>
       <button type="button" id="quellen-knopf" class="rund-knopf glas" title="Quellen und Lizenzen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M10 9v5"/><circle cx="10" cy="6.2" r=".4" fill="currentColor"/></svg><span class="nur-vorlesen">Quellen</span></button>
     </div>
@@ -12366,6 +12456,7 @@ async function ladeAnsicht() {
       <label for="suche" class="nur-vorlesen">Struktur suchen</label>
       <input id="suche" type="search" placeholder="Suche" autocomplete="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-controls="vorschlaege" aria-expanded="false" aria-autocomplete="list">
+      <button type="button" id="suche-zu" class="suche-zu" aria-label="Suche schließen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <ul id="vorschlaege" class="vorschlaege" role="listbox" aria-label="Vorschläge" hidden></ul>
     </form>
     <div id="quizleiste" class="quizleiste" hidden>
