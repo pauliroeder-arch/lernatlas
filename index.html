@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="6ff9219">
+<meta name="version" content="b77dfe5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -82,6 +82,10 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+html { background: var(--vitrine); } /* Sicherheitsnetz: eine Lücke unten zeigt nie einen hellen Streifen */
+/* iOS-Home-Bildschirm-App: echte Höhe aus vollbild.js; contain macht den body zum Bezug für alle fixed-Elemente (Dock, Blätter). */
+html[data-vollbild], html[data-vollbild] body { height: var(--app-h); }
+html[data-vollbild] body { contain: layout; }
 body {
   height: 100svh; background: var(--vitrine); color: var(--text);
   font: 400 15px/1.45 var(--ui); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -3834,6 +3838,57 @@ function erstelleTouren({ atlas: atlas2, dokument, touren: touren2 = [] }) {
   };
 }
 
+// app/js/vollbild.js
+var MAX_LUECKE = 100;
+function ermittleAppHoehe({ standalone, innerHeight, innerWidth, screenWidth, screenHeight }) {
+  if (!standalone || !(innerHeight > 0) || !(screenWidth > 0) || !(screenHeight > 0)) return null;
+  const lang = Math.max(screenWidth, screenHeight);
+  const kurz = Math.min(screenWidth, screenHeight);
+  const voll = innerHeight >= innerWidth ? lang : kurz;
+  const luecke = voll - innerHeight;
+  return luecke > 0 && luecke <= MAX_LUECKE ? voll : null;
+}
+function istStandalone(fenster) {
+  const nav = fenster.navigator;
+  if (typeof nav?.standalone !== "boolean") return false;
+  return nav.standalone || Boolean(fenster.matchMedia?.("(display-mode: standalone)")?.matches);
+}
+function beobachteVollbild(dokument) {
+  const fenster = dokument.defaultView;
+  if (!fenster) return;
+  const wurzel = dokument.documentElement;
+  let letzte = null;
+  let breite = fenster.innerWidth;
+  const pruefe = () => {
+    const bildschirm = fenster.screen ?? {};
+    let hoehe = ermittleAppHoehe({
+      standalone: istStandalone(fenster),
+      innerHeight: fenster.innerHeight,
+      innerWidth: fenster.innerWidth,
+      screenWidth: bildschirm.width,
+      screenHeight: bildschirm.height
+    });
+    if (hoehe === null && letzte !== null && breite === fenster.innerWidth && fenster.innerHeight < letzte) hoehe = letzte;
+    breite = fenster.innerWidth;
+    letzte = hoehe;
+    if (hoehe === null) {
+      wurzel.removeAttribute("data-vollbild");
+      wurzel.style.removeProperty("--app-h");
+    } else {
+      wurzel.setAttribute("data-vollbild", "");
+      wurzel.style.setProperty("--app-h", `${hoehe}px`);
+    }
+  };
+  const spaeter = () => {
+    pruefe();
+    setTimeout(pruefe, 350);
+  };
+  fenster.addEventListener("resize", pruefe);
+  fenster.addEventListener("orientationchange", spaeter);
+  fenster.visualViewport?.addEventListener("resize", pruefe);
+  pruefe();
+}
+
 // app/js/suche.js
 var VORSATZ = /* @__PURE__ */ new Set(["m", "mm", "musculus", "musculi", "lig", "ligg", "ligamentum", "ligamenta", "n", "nn", "nervus", "nervi"]);
 var TYPRANG = { muskel: 0, nerv: 1, organ: 2, band: 3, knochen: 4, knorpel: 5, teil: 6, punkt: 7 };
@@ -4759,6 +4814,7 @@ function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
   let ebenenBlatt = null;
   const blatt = bindeBlatt(karte, () => schliesseKarte());
   beobachteTastatur(dokument);
+  beobachteVollbild(dokument);
   element("rueckgaengig-knopf").addEventListener("click", () => {
     const aktion = rueckaktion;
     clearTimeout(rueckTimer);
