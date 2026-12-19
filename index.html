@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="3ed9b88">
+<meta name="version" content="28b0252">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -683,7 +683,7 @@ body.tastatur .karte[data-quiz="frage"] { max-height: min(calc(var(--voll-h, 100
 .quellen h3 { margin: 22px 0 6px; font: 600 14px/1.3 var(--ui); color: var(--leise); }
 .quellen p { margin: 0 0 10px; }
 .quellen a { color: var(--eis); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.tasten { margin: 4px 0 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: 15px; }
+.tasten, .gesten-liste { margin: 4px 0 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: 15px; }
 kbd {
   display: inline-block; min-width: 1.6em; padding: 1px 6px; text-align: center; border-radius: 6px; font: 600 12.5px/1.5 var(--ui);
   color: var(--text); background: var(--glas-hell-2); border: 1px solid var(--haar-2); box-shadow: inset 0 -1px 0 var(--haar);
@@ -1534,7 +1534,7 @@ function kontaktSchatten(box) {
   scheibe.name = "kontaktschatten";
   return scheibe;
 }
-var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, ROLLEN_LOOK, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, NAH, NAH_ISOLIERT, SVG6, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
+var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, ROLLEN_LOOK, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, GRENZE_MAX, NAH, NAH_ISOLIERT, SVG6, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
 var init_viewer = __esm({
   "app/js/viewer.js"() {
     init_isolieren();
@@ -1625,6 +1625,7 @@ var init_viewer = __esm({
     MARKER_FANG = 22;
     MARKER_TIEFE = 6e-3;
     FLUGZEIT = 650;
+    GRENZE_MAX = 8;
     NAH = 0.08;
     NAH_ISOLIERT = 0.03;
     SVG6 = "http://www.w3.org/2000/svg";
@@ -1647,6 +1648,10 @@ var init_viewer = __esm({
       /** So lange darf der Kontext fehlen, bevor „Neu laden“ erscheint (ms). */
       kontextWartezeit = 8e3;
       #flug = null;
+      #grenze = null;
+      // weich nachgeführter größter Abstand: ganzes Skelett gerade im freien Bereich
+      #drehpunktOffen = false;
+      // Zoomen/Verschieben ist zu Ende, der Drehpunkt muss noch auf die Bildmitte
       #glimm = false;
       // die gewählte Struktur leuchtet in Eis-Blau (Lernmodus Fokus)
       #eis = /* @__PURE__ */ new Set();
@@ -1737,15 +1742,18 @@ var init_viewer = __esm({
           enableDamping: true,
           dampingFactor: 0.12,
           minDistance: NAH,
-          maxDistance: 8,
+          maxDistance: GRENZE_MAX,
           rotateSpeed: 0.8,
-          zoomSpeed: 0.9
+          zoomSpeed: 0.9,
+          zoomToCursor: true
+          // Pinch und Mausrad zoomen auf den Punkt unter Fingern bzw. Zeiger
         });
         this.steuerung.addEventListener("change", () => {
           this.zeichneBald();
           this.#beiKamera?.();
         });
         this.steuerung.addEventListener("start", () => this.#flug = null);
+        this.steuerung.addEventListener("end", () => this.#drehpunktOffen = true);
         renderer.domElement.addEventListener("webglcontextlost", (ereignis) => {
           ereignis.preventDefault();
           this.#verloren = true;
@@ -1919,6 +1927,10 @@ var init_viewer = __esm({
       }
       /** Abstand, bei dem alle Ecken der Modellbox ins Bild passen. */
       passendeEntfernung(mitte, richtung) {
+        return THREE.MathUtils.clamp(this.#rohEntfernung(mitte, richtung), this.steuerung.minDistance, GRENZE_MAX);
+      }
+      /** Wie `passendeEntfernung`, ohne Begrenzung. */
+      #rohEntfernung(mitte, richtung) {
         const vorne = richtung.clone().negate();
         const rechts = new THREE.Vector3().crossVectors(vorne, this.kamera.up).normalize();
         const oben = new THREE.Vector3().crossVectors(rechts, vorne);
@@ -1937,10 +1949,64 @@ var init_viewer = __esm({
           const tiefe = ecke.dot(richtung);
           entfernung = Math.max(entfernung, tiefe + Math.abs(ecke.dot(rechts)) / tanH, tiefe + Math.abs(ecke.dot(oben)) / tanV);
         }
-        return THREE.MathUtils.clamp(entfernung * 1.06, this.steuerung.minDistance, this.steuerung.maxDistance);
+        return entfernung * 1.06;
+      }
+      /** Drehpunkt auf den Modellpunkt in der Mitte des freien Bereichs setzen (der Strahl der optischen Achse; das
+       *  Bildversatz-Fenster legt die Mitte des freien Bereichs genau dorthin). Das Ziel gleitet nur entlang dieser Achse:
+       *  Kamera und Blick bleiben, das Bild springt nicht. Tiefe = Mitte zwischen erstem und letztem Treffer (so liegt der
+       *  Punkt im Fuß, nicht auf der Haut davor); trifft der Strahl nichts, zählt das nächste sichtbare Teil, sonst bleibt
+       *  die Tiefe. Gibt die neue Tiefe zurück. */
+      richteDrehpunktAus() {
+        this.#drehpunktOffen = false;
+        this.kamera.updateMatrixWorld();
+        const ort = this.kamera.position;
+        const vor = this.kamera.getWorldDirection(new THREE.Vector3());
+        const netze = this.#sichtbareNetze({ geister: false });
+        this.#strahl.set(ort.clone(), vor);
+        const treffer = this.#strahl.intersectObjects(netze, false);
+        let tiefe = this.kamera.position.distanceTo(this.steuerung.target);
+        if (treffer.length) {
+          tiefe = (treffer[0].distance + treffer[treffer.length - 1].distance) / 2;
+        } else {
+          let beste = Infinity;
+          const mitte = new THREE.Vector3();
+          const box = new THREE.Box3();
+          for (const netz of netze) {
+            box.setFromObject(netz).getCenter(mitte);
+            const entlang = mitte.clone().sub(ort).dot(vor);
+            if (entlang <= 0) continue;
+            const abstand = mitte.distanceTo(ort.clone().addScaledVector(vor, entlang)) - box.getSize(new THREE.Vector3()).length() / 2;
+            if (abstand < beste) {
+              beste = abstand;
+              tiefe = entlang;
+            }
+          }
+        }
+        tiefe = THREE.MathUtils.clamp(tiefe, this.steuerung.minDistance, this.steuerung.maxDistance);
+        this.steuerung.target.copy(ort).addScaledVector(vor, tiefe);
+        this.steuerung.update();
+        return tiefe;
+      }
+      /** Rauszoomen begrenzen: größter Abstand = ganzes Skelett gerade im freien Bereich (wie die Startansicht), je nach
+       *  Bildgröße, Ausrichtung, Karte/Blatt und Blickrichtung. Die Grenze folgt weich; vor ihr bremst das Zoomen ab. */
+      #fuehreGrenzeNach() {
+        const st = this.steuerung;
+        const weg = this.kamera.position.clone().sub(st.target);
+        const abstand = weg.length();
+        if (abstand < 1e-6 || !this.container.clientHeight) return;
+        const roh = Math.min(GRENZE_MAX, this.#rohEntfernung(st.target, weg.divideScalar(abstand)));
+        if (this.#grenze === null || Math.abs(this.#grenze - roh) < 1e-4) this.#grenze = roh;
+        else this.#grenze += (roh - this.#grenze) * 0.25;
+        const grenze2 = Math.max(this.#grenze, st.minDistance * 1.5);
+        st.maxDistance = grenze2;
+        const weich = grenze2 * 0.8;
+        if (abstand > weich && typeof st._scale === "number" && st._scale > 1) {
+          st._scale = 1 + (st._scale - 1) * Math.max(0, (grenze2 - abstand) / (grenze2 - weich));
+        }
       }
       /** Sofort zeichnen (für Tests und Bildschirmfotos). */
       zeichne() {
+        this.#fuehreGrenzeNach();
         if (!this.#flug) this.steuerung.update();
         this.renderer.render(this.szene, this.kamera);
         this.#setzeSchild();
@@ -2034,7 +2100,9 @@ var init_viewer = __esm({
           const jetzt = performance.now();
           const ausSchleife = this.#ausSchleife;
           this.#ausSchleife = false;
-          const weiter = this.#flug ? this.#flugSchritt(jetzt) : this.steuerung.update();
+          this.#fuehreGrenzeNach();
+          let weiter = this.#flug ? this.#flugSchritt(jetzt) : this.steuerung.update();
+          if (!weiter && this.#drehpunktOffen && !this.#flug && this.steuerung.state === -1) this.richteDrehpunktAus();
           if (weiter && (this.#flug || this.#kameraBewegt())) this.#bewegt(jetzt, ausSchleife);
           const blendet = this.#wegSchritt(jetzt);
           this.renderer.render(this.szene, this.kamera);
@@ -2428,7 +2496,7 @@ var init_viewer = __esm({
         const entfernung = THREE.MathUtils.clamp(
           radius / Math.sin(halb) * rand,
           this.steuerung.minDistance,
-          this.steuerung.maxDistance
+          GRENZE_MAX
         );
         this.steuerung.enableDamping = false;
         this.steuerung.update();
@@ -10258,7 +10326,7 @@ function erstelleOrientierung({ atlas: atlas2, dokument = document, fenster = wi
   const imQuiz = () => Boolean(atlas2.quiz?.an());
   const mitZeiger = fenster.matchMedia("(pointer: fine)");
   const beschriftung = () => {
-    const text = mitZeiger.matches ? { drehen: "Ziehen", zoomen: "Mausrad", tippen: "Klicken", wegnehmen: "Doppelklick: wegnehmen" } : { drehen: "Drehen", zoomen: "Zoomen", tippen: "Antippen", wegnehmen: "Doppeltippen: wegnehmen" };
+    const text = mitZeiger.matches ? { drehen: "Ziehen", zoomen: "Mausrad · Rechtsklick", tippen: "Klicken", wegnehmen: "Doppelklick: wegnehmen" } : { drehen: "Drehen", zoomen: "Zoomen · Schieben", tippen: "Antippen", wegnehmen: "Doppeltippen: wegnehmen" };
     for (const [name, wert] of Object.entries(text)) hilfe.querySelector(`[data-geste="${name}"]`).textContent = wert;
   };
   function verberge() {
@@ -12650,6 +12718,12 @@ async function ladeAnsicht() {
     <li><kbd>R</kbd>: Ansicht zurücksetzen</li>
     <li><kbd>1</kbd> Knochen · <kbd>2</kbd> Bänder · <kbd>3</kbd> Nerven · <kbd>4</kbd> Muskeln · <kbd>5</kbd> Organe: Ebene an oder aus</li>
     <li><kbd>Esc</kbd>: Vorschläge, Karte oder Isolierung schließen</li>
+  </ul>
+  <h3>Gesten</h3>
+  <ul class="gesten-liste">
+    <li><strong>Drehen:</strong> ein Finger ziehen, Maus ziehen. Gedreht wird um den Punkt, der in der Bildmitte liegt.</li>
+    <li><strong>Zoomen:</strong> zwei Finger spreizen oder Mausrad, auf die Stelle unter den Fingern bzw. dem Zeiger.</li>
+    <li><strong>Verschieben:</strong> zwei Finger zusammen bewegen, rechte Maustaste oder <kbd>Shift</kbd> + Ziehen.</li>
   </ul>
   <h3>Was gespeichert wird</h3>
   <ul class="gespeichert">
