@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="cde0d61">
+<meta name="version" content="dde05a0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -29,7 +29,7 @@
   color-scheme: dark;
   --vitrine: #1b232b;
   --vitrine-tief: #0c1116;
-  --glas: rgb(22 29 36 / .74);
+  --glas: rgb(20 28 36 / .4); /* Liquid Glass: durchscheinend; Lesbarkeit sichert brightness() im Filter, siehe „Glas“ */
   --glas-dicht: rgb(24 31 39 / .94);
   --glas-hell: rgb(236 242 248 / .07);
   --glas-hell-2: rgb(236 242 248 / .12);
@@ -62,8 +62,8 @@
   --feder-ruhig: cubic-bezier(.3, 1.25, .5, 1);
   --d-feder: 500ms;
   --d-farbe: 160ms;
-  --lichtkante: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .06);
-  --glanz: linear-gradient(180deg, rgb(255 255 255 / .07), transparent 38%);
+  --lichtkante: inset 0 1px 0 rgb(255 255 255 / .38), inset 1px 0 0 rgb(255 255 255 / .1), inset 0 -1px 0 rgb(255 255 255 / .14), inset 0 0 18px rgb(214 234 250 / .07);
+  --glanz: radial-gradient(120% 80px at 18% 0, rgb(255 255 255 / .13), transparent 70%), linear-gradient(180deg, rgb(255 255 255 / .05), transparent 38%);
   --glas-flaeche: var(--glanz), linear-gradient(var(--glas), var(--glas));
   --glas-dicht-flaeche: var(--glanz), linear-gradient(var(--glas-dicht), var(--glas-dicht));
   --schatten-glas: var(--lichtkante), var(--schatten);
@@ -108,11 +108,16 @@ body {
 ::selection { background: var(--eis-grund); }
 
 /* ---------- Glas und Bedienelemente ---------- */
-.glas {
-  background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
+.glas { background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas); }
+/* Liquid Glass, eine Stelle für alle Flächen: wenig Unschärfe (Formen dahinter bleiben ahnbar), kräftige Farbe, und brightness()
+   dunkelt nur das Durchscheinende ab – so bleibt Text auch vor hellem Knochen lesbar (e2e/glas.test.mjs misst das).
+   Die Werte stehen ausgeschrieben: Safari vor 18 nimmt in -webkit-backdrop-filter keine Variablen. */
+.glas, .schild, .suche input, .quiz-schalter, .quizleiste, .dock-glas, .karte, .heute-chip, .heute, .vorschlaege, .hinweis, .quellen, .rueckgaengig {
+  --leise: #cbd4db;
+  -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(.7); backdrop-filter: blur(8px) saturate(1.6) brightness(.7);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glas { background: var(--glas-dicht-flaeche); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glas: var(--glas-dicht); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :root { --glas: var(--glas-dicht); } }
 button {
   min-height: 44px; padding: 0 1.05rem; font: 600 15px/1 var(--ui); color: var(--text); white-space: nowrap; cursor: pointer;
   background: var(--glas-hell); border: 1px solid var(--haar); border-radius: 999px;
@@ -215,7 +220,6 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .schild {
   position: absolute; left: 0; top: 0; max-width: min(15rem, 70%); padding: .4rem .7rem; border-radius: 12px; line-height: 1.25;
   background: var(--glas-flaeche); border: 1px solid rgb(143 208 245 / .45); box-shadow: var(--schatten-glas);
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 }
 .schild strong { display: block; font: italic 600 15px/1.25 var(--schrift); }
 .schild span { display: block; color: var(--leise); font-size: 12px; }
@@ -232,7 +236,6 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .suche input {
   width: 100%; height: 48px; padding: 0 16px 0 44px; border-radius: 999px; box-shadow: var(--schatten-glas);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239aa4ad' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 15px 50% / 19px, var(--glas-flaeche);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
   transition: border-color var(--d-farbe) var(--aus), box-shadow var(--d-farbe) var(--aus);
 }
 .suche input:focus { border-color: rgb(143 208 245 / .6); box-shadow: var(--schatten-glas), var(--eis-leuchten); }
@@ -240,7 +243,6 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .quiz-schalter {
   grid-area: quiz; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px 0 16px; border-radius: 999px;
   font-weight: 600; cursor: pointer; white-space: nowrap; background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
   transition: border-color var(--d-farbe) var(--aus), box-shadow var(--d-farbe) var(--aus);
 }
 .quiz-schalter:has(:focus-visible) { border-color: rgb(143 208 245 / .6); box-shadow: var(--schatten-glas), var(--eis-leuchten); }
@@ -248,7 +250,7 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .vorschlaege {
   position: absolute; z-index: 12; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 6px; list-style: none;
   max-height: min(60svh, 26rem); overflow-y: auto; overscroll-behavior: contain; border-radius: 20px;
-  background: var(--glas-dicht-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
+  background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
   animation: ort-aufklappen var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus);
 }
 .vorschlaege li {
@@ -278,7 +280,6 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
   grid-area: leiste; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 8px 8px 10px 16px; border-radius: var(--rund);
   background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
   animation: ort-aufklappen var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
 }
 /* Freies Üben: Stand (zwei Zeilen) und „Abfrage starten“ in einer Reihe, darunter Balken und Pille „Heute fällig“ */
 .quiz-stand { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; display: grid; gap: 1px; }
@@ -309,24 +310,24 @@ html[data-start="ein"] .ebenen { animation: stufe 360ms var(--aus) 480ms both; }
 .quiz-fokus { grid-column: 2; grid-row: 1; padding: 0 12px; }
 .quiz-hinweis { grid-column: 1 / -1; grid-row: 3; margin: 0; color: var(--leise); font-size: 12.5px; line-height: 1.35; }
 .quizleiste button { min-height: 44px; font-size: 14px; padding: 0 16px; }
-/* Während einer Runde: nur Stand, Balken und „beenden“ – das Modell braucht den Platz */
-.quizleiste:has(#quiz-ende:not([hidden])) { display: flex; flex-wrap: nowrap; gap: 10px; padding: 6px 6px 6px 14px; }
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-hinweis { display: none; }
+/* Während einer Runde oder offenen Frage: eine Zeile aus Stand, Balken und (in der Runde) „beenden“ – das Modell braucht den Platz */
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste { display: flex; flex-wrap: nowrap; gap: 10px; padding: 6px 6px 6px 14px; }
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste :is(.quiz-hinweis, .quiz-fokus, .quiz-faellig, #quiz-start) { display: none; }
 /* Eine Zeile: Stand (kürzt mit …), schmaler Balken, „Abfrage beenden“; die lange Zahl bleibt nur für Vorlesehilfen */
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-stand { flex: 1 1 0; min-width: 0; display: flex; }
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-anweisung { min-width: 0; align-self: center; white-space: normal; overflow-wrap: normal; font-size: 15px; line-height: 1.2; } /* bricht um statt abzuschneiden */
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-zahl {
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste .quiz-stand { flex: 1 1 0; min-width: 0; display: flex; }
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste .quiz-anweisung { min-width: 0; align-self: center; white-space: normal; overflow-wrap: normal; font-size: 15px; line-height: 1.2; } /* bricht um statt abzuschneiden */
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste .quiz-zahl {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-.quizleiste:has(#quiz-ende:not([hidden])) .quiz-balken { flex: 0 0 clamp(36px, 14vw, 72px); }
-.quizleiste:has(#quiz-ende:not([hidden])) #quiz-ende { flex: none; padding: 0 12px; }
-@media (orientation: landscape) and (max-height: 500px) { .quizleiste:has(#quiz-ende:not([hidden])) .quiz-balken { flex-basis: 28px; } }
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste .quiz-balken { flex: 0 0 clamp(36px, 14vw, 72px); }
+body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste #quiz-ende { flex: none; padding: 0 12px; }
+@media (orientation: landscape) and (max-height: 500px) { body:has(:is(#quizleiste #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .quizleiste .quiz-balken { flex-basis: 28px; } }
 
 /* Hinweis als schwebende Zeile unter der Suche */
 .hinweis {
   position: fixed; z-index: 9; top: calc(var(--sicher-oben) + var(--kopf-h) + 10px); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: calc(100vw - 20px); margin: 0; padding: 10px 16px; border-radius: 16px; font-size: 14px;
-  background: var(--glas-dicht-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
+  background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
   animation: ort-hinweis var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus);
 }
 body:has(#quizleiste:not([hidden])) .hinweis, body:has(#quizleiste:not([hidden])) .chips { top: calc(var(--sicher-oben) + var(--kopf-h) + 84px); }
@@ -346,10 +347,8 @@ body:has(#quizleiste:not([hidden])) .hinweis, body:has(#quizleiste:not([hidden])
 .dock-form > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dock-glas {
   background: var(--glas-flaeche); border-radius: var(--dock-rund); margin-top: var(--woelb); height: calc(100% - var(--woelb));
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
 }
 .dock-form[data-form] .dock-glas { margin-top: 0; height: 100%; border-radius: 0; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .dock-glas { background: var(--glas-dicht-flaeche); } }
 .dock-schatten path { fill: #000; stroke: none; filter: url(#dock-schatten-filter); }
 .dock-kante path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .dock-kante .umriss { stroke: url(#dock-kante-verlauf); stroke-width: 1.2; }
@@ -417,7 +416,6 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
   position: fixed; z-index: 7; left: 8px; right: 8px; bottom: calc(var(--sicher-unten) + var(--dock-h) + 8px);
   max-height: min(46svh, 30rem); overflow-y: auto; overscroll-behavior: contain; padding: 26px 20px 18px; border-radius: 26px;
   background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
-  -webkit-backdrop-filter: blur(28px) saturate(1.35); backdrop-filter: blur(28px) saturate(1.35);
   animation: ort-blatt var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus); transition: max-height var(--d-feder) var(--feder-ruhig);
   hanging-punctuation: first last;
 }
@@ -530,7 +528,33 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 /* Quiz im Blatt */
 /* Frage: kompaktes Blatt, höchstens 35 % der Höhe (der Rest bleibt für das Modell); ohne Art-Zeile der Infokarte */
 .karte[data-quiz]::before { display: none; }
-.karte[data-quiz="frage"] { max-height: 35svh; padding: 14px 16px 12px; border-radius: 22px; }
+.karte[data-quiz="frage"] { max-height: 35svh; padding: 14px 16px 12px; border-radius: 22px; transition: none; } /* ohne Übergang: die Kamera misst sofort */
+.karte[data-quiz="wertung"] { transition: none; }
+@media (max-width: 899px) {
+  /* Auflösung am Handy: Kopf in einer Zeile, damit die Lösung ohne Scrollen über der Fußzeile steht */
+  .karte[data-quiz="wertung"] { padding: 14px 16px 18px; border-radius: 22px; }
+  .karte[data-quiz="wertung"] .karte-kopf { display: flex; align-items: baseline; gap: 10px; }
+  .karte[data-quiz="wertung"] h2 { font-size: 20px; }
+  .karte[data-quiz="wertung"] .untertitel { margin: 0; }
+  .karte[data-quiz="wertung"] .quiz-gesamt { margin: 2px 0 6px; font-size: 16px; }
+  .karte[data-quiz="wertung"] .quiz-ergebnis { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: baseline; margin-top: 0; padding-top: 8px; }
+  .karte[data-quiz="wertung"] .quiz-ergebnis > * { grid-column: 1 / -1; }
+  .karte[data-quiz="wertung"] .quiz-ergebnis > h3 { grid-column: 1; margin: 0; }
+  .karte[data-quiz="wertung"] .quiz-ergebnis > .quiz-wort { grid-column: 2; margin: 0; }
+}
+/* Ebenen-Leiste: am Handy hoch während Runde oder offener Frage aus, das Blatt rückt an den unteren Rand */
+@media (orientation: portrait) and (max-width: 899px) {
+  body:has(#quizleiste:not([hidden])) .buehne { --frei-oben: 116px; } /* Kopf und einzeilige Quiz-Leiste: die Kamera rahmt darunter */
+  body:has(:is(#quizleiste:not([hidden]) #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) { --dock-h: 0px; }
+  body:has(:is(#quizleiste:not([hidden]) #quiz-ende:not([hidden]), #karte:is([data-quiz="frage"], [data-quiz="wertung"]):not([hidden]))) .ebenen { visibility: hidden; }
+  /* Nach der Antwort darf das Blatt höher werden: Rückmeldung und „Weiter“ stehen ganz darin (der Platz des Docks ist frei) */
+  .karte[data-quiz="frage"]:has(.antwort-weiter, .art-wahl:not([hidden])) { max-height: min(52svh, 32rem); }
+  .karte[data-quiz="frage"]:has(.antwort-text[data-offen]) { max-height: min(60svh, 36rem); }
+}
+/* Im Panel (ab 900 px) ist Platz: Rückmeldung und offene Auswahl stehen ganz da */
+@media (min-width: 900px) and (min-height: 501px) {
+  .karte[data-quiz="frage"]:has(.antwort-weiter, .art-wahl:not([hidden])) { max-height: none; }
+}
 .karte[data-quiz="frage"] .karte-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .karte[data-quiz="frage"] h2 { font-size: 22px; }
 .karte[data-quiz="frage"] .untertitel { margin: 0; font-size: 14px; }
@@ -566,12 +590,16 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .chip-marke { flex: none; width: 1.1em; font-weight: 700; }
 .chip-text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; flex: 1;
-  overflow-wrap: normal; word-break: normal; hyphens: manual;
+  overflow-wrap: anywhere; word-break: normal; hyphens: manual; /* ein Wort bricht nur um, wenn es sonst abgeschnitten wäre */
 }
 .antwort-chip:focus-visible .chip-text, .antwort-chip[data-voll] .chip-text { -webkit-line-clamp: unset; line-clamp: unset; }
 .antwort-chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.antwort-aktion { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.antwort-aktion .antwort-meldung { display: block; }
+.antwort-aktion { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.antwort-text { display: grid; justify-items: start; align-self: center; min-width: 0; }
+.antwort-text:has(.antwort-meldung:empty) { display: none; }
+.antwort-text:not([data-offen]) .antwort-meldung { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.antwort-mehr { position: relative; min-height: 36px; margin-left: -.6rem; font-size: 14px; }
+.antwort-mehr::after { content: ""; position: absolute; inset: -4px 0; }
 .antwort-chip[data-zustand="richtig"] { border-color: var(--richtig); background: color-mix(in srgb, var(--richtig) 14%, transparent); }
 .antwort-chip[data-zustand="richtig"] .chip-marke { color: var(--richtig); }
 .antwort-chip[data-zustand="falsch"] { border-color: var(--falsch); background: color-mix(in srgb, var(--falsch) 14%, transparent); animation: falsch 420ms var(--aus); }
@@ -584,38 +612,42 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .antwort-frage .quiz-schritt[data-richtig="false"]:not([aria-current="step"])::before { content: "✗ "; color: var(--falsch); }
 .antwort-frage .quiz-knoepfe button { padding: 0 12px; font-size: 14px; }
 .antwort-frage .quiz-schritte { gap: 4px; }
-.antwort-frage .quiz-schritt { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
+.antwort-frage .quiz-schritt { flex: 1 1 auto; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3px; font-size: 12.5px; line-height: 1.1; white-space: nowrap; }
 .antwort-zeigen-knoepfe button:first-child:not(.haupt) { color: var(--text); background: var(--glas-hell); border-color: var(--haar); }
 .antwort-liste { display: grid; gap: 6px; }
 .antwort-liste input { width: 100%; height: 44px; padding: 0 14px; border-radius: 14px; }
 .antwort-treffer { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .antwort-vorschlag { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; font-size: 14px; background: transparent; border-color: var(--haar); }
 .antwort-weiter { justify-self: start; }
-.antwort-fuss { margin-top: 8px; }
-.art-wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 14px; background: var(--glas-hell); border: 1px solid var(--haar); }
-.art-knopf { position: relative; min-height: 36px; padding: 0 4px; font-size: 13.5px; color: var(--leise); background: transparent; border-color: transparent; border-radius: 11px; white-space: nowrap; }
-.art-knopf::after { content: ""; position: absolute; inset: -5px 0; } /* 36 px + 2 × 4 px um den Rand = 44 px Tippfläche */
+/* Antwortart: kleiner Knopf rechts im Kopf des Blatts, die vier Arten klappen darunter auf */
+.art-feld { display: contents; }
+.karte[data-quiz="frage"] .karte-kopf:has(.art-feld) { position: relative; padding-right: 82px; min-height: 32px; }
+.art-oeffner { position: absolute; z-index: 1; top: -4px; right: 0; min-height: 36px; padding: 0 10px; font-size: 13.5px; color: var(--leise); }
+.art-oeffner::before { content: ""; position: absolute; inset: -5px 0; } /* 36 px + 2 × 4 px um den Rand = 44 px Tippfläche */
+.art-oeffner::after { content: " ▾"; }
+.art-wahl { flex: 0 0 calc(100% + 82px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 3px; border-radius: 14px; background: var(--glas-hell); border: 1px solid var(--haar); }
+.art-knopf { min-height: 44px; padding: 0 4px; font-size: 13.5px; color: var(--leise); background: transparent; border-color: transparent; border-radius: 11px; white-space: nowrap; }
 .antwort-frage .quiz-schritt::after { inset: -5px -2px; }
 .art-knopf[aria-checked="true"] { color: var(--eis); background: var(--eis-grund); border-color: rgb(143 208 245 / .4); }
-body.tastatur .antwort-fuss { display: none; }
+body.tastatur :is(.art-oeffner, .art-wahl) { display: none; }
+body.tastatur .karte[data-quiz="frage"] .karte-kopf:has(.art-feld) { padding-right: 0; min-height: 0; }
 .karteikarte { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
 .karteikarte-vorn { display: grid; gap: 10px; justify-items: start; }
 .karteikarte-hinweis { margin: 0; color: var(--leise); font-size: 14px; line-height: 1.35; }
 .karteikarte-aufdecken { min-width: 160px; }
 .karteikarte-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; font: 400 15px/1.45 var(--schrift); }
 .karteikarte-quelle { margin: 0; color: var(--leise); font-size: 13px; }
-.karteikarte-noten { position: sticky; bottom: -12px; z-index: 1; margin-top: 0; padding: 10px 0 4px; background: #161d24; }
+.karteikarte-noten { position: sticky; bottom: -12px; z-index: 1; margin-top: 0; padding: 10px 0 4px; background: linear-gradient(transparent, rgb(18 26 34) 8px); }
 .karteikarte-noten .quiz-bewertung-frage { display: none; }
 .karte[data-art="karte"] { overscroll-behavior: contain; touch-action: pan-y; }
 @media (orientation: landscape) and (max-height: 500px) {
   .antwort-chip { min-height: 44px; padding: 5px 9px; }
   .antwort-chips, .antwort-koerper, .antwort-frage { gap: 5px; }
-  .antwort-fuss { margin-top: 4px; }
   .antwort-meldung { font-size: 13px; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) { .antwort-chip, .antwort-chip[data-zustand="falsch"] { transition: none; animation: none; } .antwort-chip:not(:disabled):active { transform: none; } }
 /* Auflösung: Bewertung und Knöpfe bleiben am Boden des Blatts (über dem Dock), die Ergebnisse scrollen darüber */
-.quiz-fuss { position: sticky; bottom: -18px; z-index: 1; margin: 12px -4px -18px; padding: 8px 4px 18px; background: #161d24; border-top: 1px solid var(--haar); display: grid; gap: 8px; }
+.quiz-fuss { position: sticky; bottom: -18px; z-index: 1; margin: 12px -4px -18px; padding: 8px 4px 18px; background: linear-gradient(transparent, rgb(18 26 34) 8px); display: grid; gap: 8px; }
 .quiz-fuss .quiz-bewertung { margin-top: 0; padding-top: 0; border-top: 0; }
 .quiz-fuss .quiz-bewertung-frage { display: none; }
 .quiz-fuss .quiz-knoepfe button { min-height: 44px; }
@@ -652,7 +684,7 @@ body.tastatur .karte[data-quiz="frage"] { max-height: min(calc(var(--voll-h, 100
 /* ---------- Quellen ---------- */
 .quellen {
   width: min(38rem, calc(100vw - 20px)); max-height: min(85svh, 48rem); padding: 18px 24px 24px; color: var(--text);
-  background: var(--glas-dicht-flaeche); border: 1px solid var(--haar); border-radius: 26px; box-shadow: var(--schatten-glas);
+  background: var(--glas-flaeche); border: 1px solid var(--haar); border-radius: 26px; box-shadow: var(--schatten-glas);
   font: 400 16px/1.55 var(--schrift); animation: ort-auftauchen var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus);
 }
 .quellen::backdrop { background: rgb(8 12 16 / .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -671,7 +703,7 @@ body.tastatur .karte[data-quiz="frage"] { max-height: min(calc(var(--voll-h, 100
 .rueckgaengig {
   position: fixed; z-index: 30; left: 50%; translate: -50% 0; width: min(30rem, calc(100vw - 24px));
   bottom: calc(var(--sicher-unten) + var(--dock-h) + 16px); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 18px; overflow: hidden;
-  border-radius: 999px; background: var(--glas-dicht-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
+  border-radius: 999px; background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
   animation: licht 180ms var(--aus);
 }
 .rueckgaengig p { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 14px; }
@@ -721,6 +753,8 @@ kbd {
 .geste + .geste { border-left: 1px solid var(--haar); }
 .geste svg { width: 36px; height: 36px; fill: none; stroke: var(--eis); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .geste span { color: var(--text); }
+/* Beschriftung darf umbrechen („Zoomen · Schieben“ läuft sonst in „Antippen“ über) */
+.geste > span { max-width: 6.5em; text-align: center; white-space: normal; line-height: 1.2; }
 .geste-weg { min-width: 96px; }
 .geste-weg > span { max-width: 7.5em; text-align: center; white-space: normal; line-height: 1.2; }
 /* Vorschlagsliste offen: die Gesten-Hilfe tritt zurück, statt halb durchsichtig darunter zu liegen */
@@ -767,7 +801,7 @@ body:has(#quizleiste:not([hidden])) .weg-chip { display: none; }
   .spalte::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--glas-flaeche);
     border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
-    -webkit-backdrop-filter: blur(28px) saturate(1.35); backdrop-filter: blur(28px) saturate(1.35);
+    -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(.7); backdrop-filter: blur(8px) saturate(1.6) brightness(.7);
   }
   body.tastatur .kopf { translate: none; }
   body.tastatur .spalte { translate: 0 var(--vv-oben, 0px); bottom: calc(var(--rand) + var(--kb, 0px)); }
@@ -828,10 +862,7 @@ body:has(#quizleiste:not([hidden])) .weg-chip { display: none; }
   }
   .karte.voll { max-height: none; }
   .karte[data-quiz="frage"] { max-height: none; padding: 10px 14px; }
-  /* Offene Frage im Querformat: der Hinweis der Leiste und enge Abstände geben der Frage den Platz */
-  body:has(.karte[data-quiz="frage"]:not([hidden])) .quiz-hinweis { display: none; }
-  /* … und die Knopfzeile des freien Übens (Fokus wählen, Abfrage starten): solange eine Frage offen ist, braucht sie den Platz */
-  body:has(.karte[data-quiz="frage"]:not([hidden])) .quizleiste:has(#quiz-start:not([hidden])) :is(#quiz-start, .quiz-fokus, .quiz-faellig) { display: none; }
+  /* Offene Frage im Querformat: enge Abstände geben der Frage den Platz */
   .karte[data-quiz="frage"] .quiz-frage { margin-top: 6px; gap: 8px; }
   body.tastatur .kopf { translate: none; }
   body.tastatur .spalte { translate: 0 var(--vv-oben, 0px); bottom: calc(var(--sq-rand) + var(--kb, 0px)); }
@@ -916,7 +947,6 @@ body:has(#quizleiste:not([hidden])) .weg-chip { display: none; }
   grid-area: leiste; justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 44px; padding: 0 16px 0 10px;
   border-radius: 999px; color: var(--text); font: 600 14px/1 var(--ui); white-space: nowrap;
   background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--schatten-glas);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
   animation: ort-aufklappen var(--d-feder) var(--feder-ruhig), licht 180ms var(--aus);
 }
 .heute-chip[aria-expanded="true"] { border-color: rgb(143 208 245 / .5); }
@@ -939,7 +969,7 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .heute {
   position: absolute; z-index: 9; left: 50%; translate: -50% 0; width: min(30rem, calc(100% - 16px)); display: flex; flex-direction: column;
   bottom: calc(var(--sicher-unten) + var(--dock-h) + 8px); max-height: 60svh; padding: 0 18px 14px; border-radius: 26px; overflow: hidden;
-  background: var(--glas-dicht-flaeche); opacity: 0; transform: translateY(28px); outline: none;
+  background: var(--glas-flaeche); opacity: 0; transform: translateY(28px); outline: none;
   transition: transform var(--d-feder) var(--feder-ruhig), opacity 180ms var(--aus);
 }
 .heute.da { opacity: 1; transform: none; }
@@ -1049,7 +1079,6 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .quiz-bewertung-knoepfe {
   display: flex; gap: 4px; padding: 4px; border-radius: 999px;
   background: var(--glas-flaeche); border: 1px solid var(--haar); box-shadow: var(--lichtkante);
-  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
 }
 .quiz-bewertung-knoepfe button {
   flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 7px; gap: 5px; display: inline-flex; align-items: center; justify-content: center;
@@ -1116,7 +1145,7 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .pruefung {
   position: absolute; z-index: 9; left: 50%; translate: -50% 0; width: min(32rem, calc(100% - 16px)); display: flex; flex-direction: column;
   bottom: calc(var(--sicher-unten) + var(--dock-h) + 8px + var(--pruef-tastatur, 0px)); max-height: min(58svh, calc(var(--pruef-hoehe, 100svh) - 150px)); padding: 0 18px 14px; border-radius: 26px; overflow: hidden;
-  background: var(--glas-dicht-flaeche); opacity: 0; transform: translateY(28px); outline: none;
+  background: var(--glas-flaeche); opacity: 0; transform: translateY(28px); outline: none;
   transition: transform var(--d-feder) var(--feder-ruhig), opacity 180ms var(--aus);
 }
 .pruefung.da { opacity: 1; transform: none; }
@@ -1124,6 +1153,16 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .pruefung-kopf h2 { flex: 1 1 auto; margin: 0; font: 600 clamp(17px, 5vw, 20px)/1.2 var(--ui); white-space: nowrap; }
 .pruefung-kopf .schliessen { margin: 0; }
 .pruefung[data-phase="wahl"] #pruefung-beenden, .pruefung[data-phase="ende"] #pruefung-beenden { display: none; }
+/* Gespräch: eine Kopfreihe aus Zähler, Zeit und „Beenden“, darunter der Balken. Der Titel bleibt für Vorlesehilfen. */
+.pruefung[data-phase="gespraech"] { padding-bottom: 8px; }
+.pruefung[data-phase="gespraech"] .pruefung-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; min-height: 0; padding-top: 2px; }
+.pruefung[data-phase="gespraech"] .pruefung-kopf h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pruefung[data-phase="gespraech"] :is(.schliessen, #pruefung-beenden) { grid-row: 1; }
+.pruefung[data-phase="gespraech"] .schliessen { display: none; }
+.pruefung[data-phase="gespraech"] #pruefung-beenden { grid-column: 3; }
+.pruefung[data-phase="gespraech"] .pruefung-inhalt { gap: 8px; margin: 0 -4px; padding: 4px; } /* Platz für den Fokusring */
+.pruef-stand { display: contents; color: var(--leise); font-size: 13px; font-variant-numeric: tabular-nums slashed-zero; }
+.pruef-stand > span { grid-row: 1; }
 .pruefung-inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 14px; align-content: start; padding: 2px 2px 4px 0; }
 .pruef-einleitung, .pruef-sub, .pruef-hinweis, .pruef-meldung { margin: 0; color: var(--leise); font-size: 14px; line-height: 1.4; }
 .pruef-gruppe { display: grid; gap: 8px; }
@@ -1137,19 +1176,18 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 .pruef-haupt { min-height: 48px; padding: 0 22px; font-size: 16px; color: var(--eis-tief); background: var(--eis); border-color: transparent; }
 .pruef-haupt:hover { background: #a9dcf8; }
 .pruef-leise { min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--text); }
-.pruef-stand { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; color: var(--leise); font-size: 13px; font-variant-numeric: tabular-nums slashed-zero; }
-.pruef-band { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: var(--haar-2); overflow: hidden; }
+.pruef-band { grid-column: 1 / -1; grid-row: 2; height: 4px; border-radius: 99px; background: var(--haar-2); overflow: hidden; }
 .pruef-band span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--eis); transform-origin: left; transform: scaleX(var(--a, 1)); transition: transform 900ms linear; }
-.pruef-frage { margin: 0; font: 500 21px/1.35 var(--schrift); text-wrap: balance; }
+.pruef-frage { margin: 0; font: 500 19px/1.3 var(--schrift); text-wrap: balance; }
 .pruef-eingabe { display: flex; gap: 8px; align-items: flex-start; }
-.pruef-antwort { flex: 1 1 auto; min-width: 0; min-height: 88px; max-height: 30svh; resize: none; padding: 12px 14px; font: 400 17px/1.4 var(--ui); color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar-2); border-radius: 16px; }
+.pruef-antwort { flex: 1 1 auto; min-width: 0; min-height: 48px; max-height: 30svh; resize: none; padding: 10px 14px; font: 400 17px/1.4 var(--ui); color: var(--text); background: var(--glas-hell); border: 1px solid var(--haar-2); border-radius: 16px; }
 .pruef-antwort:focus-visible, .pruef-auswahl:focus-visible, .pruef-mic:focus-visible { outline: 2px solid var(--eis); outline-offset: 2px; }
 .pruef-mic { flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
 .pruef-mic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pruef-mic[aria-pressed="true"] { color: var(--eis-tief); background: var(--eis); }
-.pruef-antwort.fertig { min-height: 0; max-height: 4.6em; padding: 8px 12px; font-size: 15px; color: var(--leise); }
 .pruef-rueck { display: grid; gap: 12px; animation: licht 220ms var(--aus); }
-.pruef-rueck > .pruef-knoepfe { position: sticky; bottom: -4px; padding: 10px 0 4px; background: #182029; box-shadow: 0 -10px 12px -4px #182029; }
+/* „Weiter“ steht unter dem Scrollbereich: nichts scheint darunter durch, darum braucht es keinen deckenden Kasten */
+.pruef-fuss { flex: none; padding-top: 8px; }
 .pruef-feld { display: grid; gap: 6px; }
 .pruef-feld h3 { margin: 0; font: 600 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
 .pruef-zeilen { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -1174,10 +1212,28 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 @media (min-width: 700px) and (max-width: 899.98px) { .pruefung { width: min(600px, calc(100% - 16px)); } }
 @media (min-width: 900px) and (min-height: 501px) { .pruefung { bottom: calc(var(--rand) + var(--dock-h) + 12px + var(--pruef-tastatur, 0px)); } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .pruefung { top: var(--sicher-oben); bottom: var(--sq-rand); max-height: none; width: calc(100% - var(--kasten-l) - var(--kasten-r) - 20px); left: calc(var(--kasten-l) + (100% - var(--kasten-l) - var(--kasten-r)) / 2); }
+  /* Flach und unten: so bleibt das Gefragte darüber sichtbar (die Kamera rechnet das Blatt als unten verdeckt) */
+  .pruefung { bottom: calc(var(--sq-rand) + var(--pruef-tastatur, 0px)); max-height: min(58svh, calc(var(--pruef-hoehe, 100svh) - 20px)); width: calc(100% - var(--kasten-l) - var(--kasten-r) - 20px); left: calc(var(--kasten-l) + (100% - var(--kasten-l) - var(--kasten-r)) / 2); }
+  .pruefung[data-phase="wahl"], .pruefung[data-phase="ende"] { max-height: calc(var(--pruef-hoehe, 100svh) - 20px); }
+  /* Frage: Feld und Knöpfe in einer Reihe */
+  .pruefung[data-phase="gespraech"] .pruefung-inhalt { grid-template-columns: minmax(0, 1fr) auto; }
+  .pruefung[data-phase="gespraech"] .pruefung-inhalt > * { grid-column: 1 / -1; }
+  .pruefung[data-phase="gespraech"] .pruefung-inhalt > .pruef-eingabe { grid-column: 1; }
+  .pruefung[data-phase="gespraech"] .pruef-eingabe + .pruef-knoepfe { grid-column: 2; flex-direction: column; gap: 4px; align-self: start; }
+  .pruef-eingabe + .pruef-knoepfe > button { min-height: 44px; padding: 0 12px; font-size: 14px; }
   .pruef-frage { font-size: 18px; }
-  .pruef-antwort { min-height: 64px; }
 }
+/* Am Handy und am iPad hoch macht die Ebenen-Leiste dem Gespräch Platz; --dock-h: 0 setzt alles darüber an den Rand */
+@media (orientation: portrait) and (max-width: 899.98px) {
+  body:has(#pruefung[data-phase="gespraech"]:not([hidden])) { --dock-h: 0px; }
+  body:has(#pruefung[data-phase="gespraech"]:not([hidden])) :is(.ebenen, #ansicht-zurueck) { display: none; } /* der runde Knopf läge sonst hinter dem Glas */
+}
+/* Tastatur offen: jeder Pixel gehört Frage, Feld und Modell */
+body:has(#pruefung[data-tastatur="auf"]:not([hidden])) .kopf { visibility: hidden; }
+.pruefung[data-tastatur="auf"] .pruef-vorab, .pruefung[data-tastatur="auf"] .diktat-hinweis { display: none; }
+.pruefung[data-tastatur="auf"] { bottom: calc(8px + var(--pruef-tastatur, 0px)); max-height: calc(var(--pruef-hoehe, 100svh) - 124px); } /* die Tastatur deckt den sicheren Rand unten schon ab */
+.pruefung[data-tastatur="auf"] #pruefung-beenden { margin-block: -7px; }
+.pruefung[data-tastatur="auf"] .pruef-knoepfe > button { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .pruef-band span { transition: none; } .pruef-rueck { animation: none; } }
 /* ===== Ende P9 ===== */
 
@@ -1663,6 +1719,10 @@ var init_viewer = __esm({
       // „Zeigen“ (Quiz): getroffene Netze leuchten in Eis-Blau
       #warm = /* @__PURE__ */ new Set();
       // „Zeigen“: Fehltipp, kurz in Warnfarbe
+      #pruefOben = null;
+      // Oberkante des Prüfungsblatts beim letzten Nachziehen
+      #pruefRahmen = null;
+      // letzter Flug während der Prüfung: [rahmen, optionen]
       #frei = null;
       // {oben, unten} in px: Teil der Bühne, den Karte oder Dock nicht verdecken; null: ganze Bühne
       #beiTipp = null;
@@ -1796,6 +1856,13 @@ var init_viewer = __esm({
           }).observe(blattEl, { attributes: true, attributeFilter: ["hidden"] });
         }
         if (karteEl) new MutationObserver(() => this.aktualisiereRand()).observe(karteEl, { attributes: true, attributeFilter: ["hidden"] });
+        const pruefung = document.getElementById("pruefung");
+        if (pruefung) {
+          const folge = () => this.#folgePruefung();
+          new ResizeObserver(folge).observe(pruefung);
+          new MutationObserver(folge).observe(pruefung, { attributes: true, attributeFilter: ["hidden", "style"] });
+          this.steuerung.addEventListener("start", () => this.#pruefRahmen = null);
+        }
       }
       /** Hintergrund der Szene = Hintergrund der Seite (CSS --bg); auch Ziel der Blässe. */
       setzeHintergrund() {
@@ -1836,6 +1903,22 @@ var init_viewer = __esm({
         const blatt = document.getElementById("ebenen-blatt");
         return blatt && !blatt.hidden && blatt.offsetHeight ? blatt : null;
       }
+      /** Oberkante des offenen Prüfungsblatts in px unter der Oberkante der Bühne (ohne Einblend-Bewegung), sonst null. */
+      #pruefungOben() {
+        const p = document.getElementById("pruefung");
+        if (!p || p.hidden || !p.offsetHeight) return null;
+        const bezug = p.offsetParent?.getBoundingClientRect().top ?? 0;
+        return bezug + p.offsetTop - this.container.getBoundingClientRect().top;
+      }
+      /** Das Prüfungsblatt hat Größe oder Lage geändert: Ausschnitt nachziehen und das zuletzt angeflogene Ziel neu einpassen. */
+      #folgePruefung() {
+        const oben = this.#pruefungOben();
+        if (oben === this.#pruefOben) return;
+        this.#pruefOben = oben;
+        if (oben !== null && this.#pruefRahmen) return this.fliegeZu(...this.#pruefRahmen);
+        this.#frei = this.#freiBereich();
+        this.aktualisiereRand();
+      }
       /** Das Blatt der Karte (Handy: fest über dem Dock) deckt unten einen Teil der Bühne ab. Gibt {oben, unten} des
        *  sichtbaren Teils zurück, oder null, wenn keine Karte darüber liegt (Panel ab 900 px, keine Auswahl). */
       #freiBereich() {
@@ -1850,6 +1933,11 @@ var init_viewer = __esm({
             unten = Math.max(unten, (parseFloat(stil.bottom) || 0) + karte.offsetHeight + 8);
             verdeckt = true;
           }
+        }
+        const pruefOben = this.#pruefungOben();
+        if (pruefOben !== null) {
+          unten = Math.max(unten, this.container.clientHeight - pruefOben + 8);
+          verdeckt = true;
         }
         const blatt = this.#blatt();
         let obenFrei = oben;
@@ -2489,6 +2577,8 @@ var init_viewer = __esm({
       /** Kamera zu einer Kugel {mitte, radius}: Blickrichtung bleibt, 650 ms ease-in-out; bei reduzierter Bewegung sofort. */
       fliegeZu({ mitte, radius }, { rand = 1.15, richtung: blick = null } = {}) {
         this.groesse();
+        this.#pruefOben = this.#pruefungOben();
+        this.#pruefRahmen = this.#pruefOben === null ? null : [{ mitte, radius }, { rand, richtung: blick }];
         const ziel = mitte.isVector3 ? mitte.clone() : new THREE.Vector3(...mitte);
         this.#frei = this.#freiBereich();
         this.#wendeFreiAn();
@@ -4482,7 +4572,7 @@ function mitRueckfrage(knopfElement, frage2, aktion, zeit = 5e3) {
   return zurueck;
 }
 var KURZ = { "Ursprung von": "Ursprung", "Ansatz von": "Ansatz", "Welche Muskeln versorgt er?": "Muskeln" };
-function zeigeFrage(element, frage2, { beiAufloesen, fuss = null }) {
+function zeigeFrage(element, frage2, { beiAufloesen, artWahl = null }) {
   const neu = baue(element);
   const dokument = element.ownerDocument;
   const felder = [];
@@ -4567,15 +4657,17 @@ function zeigeFrage(element, frage2, { beiAufloesen, fuss = null }) {
   behalteFokus(weissNicht);
   knoepfe.append(aufloesen, weissNicht);
   block.append(knoepfe);
-  if (fuss) element.dataset.art = "frei";
-  else {
+  if (artWahl) {
+    element.dataset.art = "frei";
+    kopf.append(artWahl);
+  } else {
     delete element.dataset.art;
     delete element.dataset.mehrfach;
   }
   weiterKnopf.classList.toggle("haupt", mehrere);
   aufloesen.classList.toggle("haupt", !mehrere);
   element.dataset.quiz = "frage";
-  element.replaceChildren(kopf, block, ...fuss ? [fuss] : []);
+  element.replaceChildren(kopf, block);
   element.hidden = false;
   titel.focus({ preventScroll: true });
 }
@@ -6477,10 +6569,24 @@ function knopf2(neu, text, aktion, klasse = "") {
   k.addEventListener("click", aktion);
   return k;
 }
-function baueArtWahl(neu, { art, beiWahl }) {
+function baueArtWahl(neu, { art, beiWahl, offen = false }) {
+  const feld = neu("div", "art-feld");
+  const aktuell = ARTEN2.find((a) => a.id === art) ?? ARTEN2[0];
+  const oeffner = neu("button", "art-oeffner", aktuell.text);
+  oeffner.type = "button";
+  oeffner.setAttribute("aria-label", `Antwortart: ${aktuell.text}`);
   const gruppe = neu("div", "art-wahl");
   gruppe.setAttribute("role", "radiogroup");
   gruppe.setAttribute("aria-label", "Antwortart");
+  const setzeOffen = (ja) => {
+    gruppe.hidden = !ja;
+    oeffner.setAttribute("aria-expanded", String(ja));
+  };
+  oeffner.addEventListener("click", () => setzeOffen(gruppe.hidden));
+  const schliesse = () => {
+    setzeOffen(false);
+    oeffner.focus({ preventScroll: true });
+  };
   const knoepfe = ARTEN2.map(({ id, text, lang }) => {
     const k = neu("button", "art-knopf", text);
     k.type = "button";
@@ -6489,7 +6595,7 @@ function baueArtWahl(neu, { art, beiWahl }) {
     k.setAttribute("aria-label", lang);
     k.dataset.art = id;
     k.tabIndex = id === art ? 0 : -1;
-    k.addEventListener("click", () => id !== art && beiWahl(id));
+    k.addEventListener("click", () => id === art ? schliesse() : beiWahl(id));
     return k;
   });
   gruppe.addEventListener("keydown", (ereignis) => {
@@ -6500,10 +6606,18 @@ function baueArtWahl(neu, { art, beiWahl }) {
     const ziel = ARTEN2[(i + schritt + ARTEN2.length) % ARTEN2.length].id;
     beiWahl(ziel, { fokus: true });
   });
+  feld.addEventListener("keydown", (ereignis) => {
+    if (ereignis.key !== "Escape" || gruppe.hidden) return;
+    ereignis.preventDefault();
+    ereignis.stopPropagation();
+    schliesse();
+  });
   gruppe.append(...knoepfe);
-  return gruppe;
+  setzeOffen(offen);
+  feld.append(oeffner, gruppe);
+  return feld;
 }
-function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, beiSchritt, beiFertig, nameBekannt = () => true, name = "" }) {
+function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, beiSchritt, beiAntwort, beiFertig, nameBekannt = () => true, name = "" }) {
   const neu = baue2(element.ownerDocument);
   const ergebnisse = schritte.map(() => null);
   let aktiv = 0;
@@ -6528,6 +6642,22 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
   const meldung = neu("p", "antwort-meldung");
   meldung.setAttribute("role", "status");
   meldung.setAttribute("aria-live", "polite");
+  const mehr = knopf2(neu, "Mehr", () => klappe(!antwortText.dataset.offen), "leise-knopf antwort-mehr");
+  const antwortText = neu("div", "antwort-text");
+  antwortText.append(meldung, mehr);
+  function klappe(auf) {
+    if (auf) antwortText.dataset.offen = "ja";
+    else delete antwortText.dataset.offen;
+    mehr.textContent = auf ? "Weniger" : "Mehr";
+    mehr.setAttribute("aria-expanded", String(auf));
+    if (auf) beiAntwort?.();
+  }
+  function pruefeLaenge() {
+    if (!antwortText.dataset.offen) mehr.hidden = !(meldung.scrollHeight > meldung.clientHeight + 1);
+  }
+  klappe(false);
+  mehr.hidden = true;
+  new element.ownerDocument.defaultView.ResizeObserver(pruefeLaenge).observe(meldung);
   const block = neu("div", "quiz-frage antwort-frage");
   block.append(...tabs ? [tabs] : [], koerper);
   function stoppe() {
@@ -6568,33 +6698,40 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
   function gehe(i) {
     stoppe();
     aktiv = i;
-    meldung.textContent = "";
-    meldung.dataset.art = "";
+    setzeMeldung("", "");
     aktualisiereKopf();
     koerper.replaceChildren();
     if (ergebnisse[i]) zeigeErledigt(i);
     else if (schritte[i].typ === "zeigen") baueZeigen(i);
     else if (schritte[i].typ === "selbst") baueSelbst(i);
     else baueChips2(i);
-    if (schritte[i].typ === "zeigen" && !ergebnisse[i]) koerper.prepend(meldung);
-    else if (!ergebnisse[i] && !meldung.isConnected) koerper.append(meldung);
+    if (schritte[i].typ === "zeigen" && !ergebnisse[i]) koerper.prepend(antwortText);
+    else if (!ergebnisse[i] && !antwortText.isConnected) koerper.append(antwortText);
+    pruefeLaenge();
     element.dataset.mehrfach = !ergebnisse[i] && schritte[i].mehrfach ? "ja" : "";
     if (!element.dataset.mehrfach) delete element.dataset.mehrfach;
     beiSchritt?.(i, ergebnisse);
   }
   function setzeMeldung(text, art = "info") {
+    klappe(false);
     meldung.textContent = text;
     meldung.dataset.art = art;
+    pruefeLaenge();
   }
   function zeigeWeiter(text) {
     const zeile = neu("div", "antwort-aktion");
-    zeile.append(meldung, knopf2(neu, text, naechster, "haupt antwort-weiter"));
+    zeile.append(antwortText, knopf2(neu, text, naechster, "haupt antwort-weiter"));
     koerper.append(zeile);
+    pruefeLaenge();
   }
   function zeigeErledigt(i) {
     const e = ergebnisse[i];
     setzeMeldung(`${e.richtig ? "✓ Richtig" : "✗ Nicht ganz"}. Lösung: ${schritte[i].loesung}`, e.richtig ? "ja" : "nein");
     zeigeWeiter(ergebnisse.every(Boolean) ? "Auflösung" : "Weiter");
+  }
+  function wartet() {
+    koerper.querySelector(".antwort-weiter")?.focus({ preventScroll: true });
+    beiAntwort?.();
   }
   function baueSelbst(i) {
     const s = schritte[i];
@@ -6666,7 +6803,7 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
     if (s.mehrfach) {
       setzeMeldung(`0 von ${s.anzahlRichtig} gewählt`);
       const zeile = neu("div", "antwort-aktion");
-      zeile.append(meldung, bestaetige);
+      zeile.append(antwortText, bestaetige);
       koerper.append(zeile);
     }
     function werte2(wahl) {
@@ -6685,12 +6822,12 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
       bestaetige.remove();
       schliesse(i, ergebnis);
       const richtigText = s.chips.filter((c) => c.richtig).map((c) => c.text).join(", ");
-      const mehr = !s.mehrfach && s.name !== "name" && s.loesung && s.loesung !== richtigText ? ` Ganze Karte: ${s.loesung}` : "";
-      setzeMeldung(w.richtig ? `✓ Richtig.${mehr}` : `✗ Nicht ganz. Richtig: ${richtigText}.${mehr}`, w.richtig ? "ja" : "nein");
+      const volltext = !s.mehrfach && s.name !== "name" && s.loesung && s.loesung !== richtigText ? ` Ganze Karte: ${s.loesung}` : "";
+      setzeMeldung(w.richtig ? `✓ Richtig.${volltext}` : `✗ Nicht ganz. Richtig: ${richtigText}.${volltext}`, w.richtig ? "ja" : "nein");
       const letzter = ergebnisse.every(Boolean);
       zeigeWeiter(letzter ? "Auflösung" : "Weiter");
-      if (w.richtig && !mehr) weiterTimer = setTimeout(naechster, WEITER_MS);
-      else koerper.querySelector(".antwort-weiter")?.focus({ preventScroll: true });
+      if (w.richtig && !volltext) weiterTimer = setTimeout(naechster, WEITER_MS);
+      else wartet();
     }
   }
   function baueZeigen(i) {
@@ -6755,7 +6892,7 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
         );
         zeigeWeiter(ergebnisse.every(Boolean) ? "Auflösung" : "Weiter");
         if (richtig && !alle) weiterTimer = setTimeout(naechster, WEITER_MS);
-        else koerper.querySelector(".antwort-weiter")?.focus({ preventScroll: true });
+        else wartet();
       }
     };
     steuer = starteZeigen(s, api);
@@ -6792,11 +6929,10 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
     }
   }
   const kurz = (key) => key.replace(/^[a-z]+:/, "");
-  const fuss = neu("div", "antwort-fuss");
-  fuss.append(baueArtWahl(neu, artWahl));
+  kopf.append(baueArtWahl(neu, artWahl));
   element.dataset.quiz = "frage";
   element.dataset.art = "schritte";
-  element.replaceChildren(kopf, block, fuss);
+  element.replaceChildren(kopf, block);
   element.hidden = false;
   const erste = 0;
   gehe(erste);
@@ -6890,12 +7026,11 @@ function zeigeKarteikarte(element, { inhalt, artWahl, beiNote }) {
     { signal: abbruch.signal }
   );
   koerper.addEventListener("pointercancel", () => start2 = null, { signal: abbruch.signal });
-  const fuss = neu("div", "antwort-fuss");
-  fuss.append(baueArtWahl(neu, artWahl));
+  kopf.append(baueArtWahl(neu, artWahl));
   element.dataset.quiz = "frage";
   element.dataset.art = "karte";
   delete element.dataset.mehrfach;
-  element.replaceChildren(kopf, koerper, fuss);
+  element.replaceChildren(kopf, koerper);
   element.hidden = false;
   titel.focus({ preventScroll: true });
   return { stoppe: () => abbruch.abort(), deckeAuf };
@@ -6937,11 +7072,9 @@ function erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, ids
   }
   function artKnoten(wahl) {
     const neu = (tag, klasse, text) => Object.assign(dokument.createElement(tag), { ...klasse ? { className: klasse } : {}, ...text !== void 0 ? { textContent: text } : {} });
-    const fuss = neu("div", "antwort-fuss");
-    fuss.append(baueArtWahl(neu, wahl));
-    return fuss;
+    return baueArtWahl(neu, wahl);
   }
-  function stelle(opts) {
+  function stelle(opts, { menueOffen = false } = {}) {
     abbrechen();
     const { struktur, fragenDaten, runde, zeigeStruktur, nachBlatt = () => {
     }, beiErgebnis, beiSchliessen } = opts;
@@ -6949,17 +7082,17 @@ function erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, ids
     const waehleArt = (neu, { fokus = false } = {}) => {
       art = neu;
       speichereArt(speicher, art);
-      stelle(opts);
+      stelle(opts, { menueOffen: fokus });
       if (fokus) dokument.querySelector(`#karte .art-knopf[data-art="${neu}"]`)?.focus({ preventScroll: true });
     };
     const wirksam = opts.nurFrei ? "frei" : art;
-    const artWahl = { art: wirksam, beiWahl: waehleArt };
+    const artWahl = { art: wirksam, beiWahl: waehleArt, offen: menueOffen };
     if (wirksam === "frei") {
       zeigeStruktur();
       ui2.quizKarte.zeigeFrage(fragenDaten, {
         beiAufloesen: (antworten) => beiErgebnis({ antworten }),
         beiSchliessen,
-        fuss: opts.nurFrei ? null : artKnoten(artWahl)
+        artWahl: opts.nurFrei ? null : artKnoten(artWahl)
       });
       return nachBlatt();
     }
@@ -6979,6 +7112,7 @@ function erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, ids
       atlas2.quizZeige?.(null);
     } else zeigeStrukturEinmal();
     const nameIndex = schritte.findIndex((s) => s.name === "name");
+    if (wirksam === "zeigen" && !schritte.some((s) => s.typ === "zeigen")) artWahl.art = "chips";
     blatt = null;
     const neuesBlatt = (element) => zeigeSchritte(element, {
       untertitel: ART_NAME[fragenDaten.art] ?? "",
@@ -7014,6 +7148,8 @@ function erstelleAntwortarten({ atlas: atlas2, ui: ui2, strukturen, kontext, ids
           }
         } else zeigeStrukturEinmal();
       },
+      beiAntwort: () => gezeigt && nachBlatt(),
+      // höheres Blatt: Knochen neu darüber einpassen
       beiFertig: (ergebnisse) => {
         zeigen.abbrechen();
         const richtig = ergebnisse.every((e) => e.richtig);
@@ -7174,6 +7310,7 @@ function erstelleQuiz({ atlas: atlas2, ui: ui2, strukturen, gelenke = [], fortsc
         // In der Runde schließt Escape nichts.
         ...fertigMit ? {} : { beiSchliessen: () => tipp(null) }
       });
+      if (aufgleiten && !fokus) atlas2.quizRahme?.(struktur);
     };
     zeichne();
   }
@@ -9036,8 +9173,8 @@ var STIL = `
 .engstelle-karte, .laehmung-leiste {
   position: fixed; z-index: 30; left: 10px; right: 10px; top: calc(var(--sicher-oben, 10px) + var(--kopf-h, 56px) + 64px); max-width: 26rem;
   margin: 0 auto; padding: 12px 14px; border-radius: 18px; max-height: 52svh; overflow: auto; padding-bottom: 26px; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); overscroll-behavior: contain;
-  background: var(--glas-dicht-flaeche, rgb(19 26 33 / .92)); border: 1px solid rgb(143 208 245 / .45); box-shadow: var(--schatten-glas, 0 8px 30px rgb(0 0 0 / .5));
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: var(--text, #eee8dc);
+  background: var(--glas-flaeche, rgb(19 26 33 / .92)); border: 1px solid rgb(143 208 245 / .45); box-shadow: var(--schatten-glas, 0 8px 30px rgb(0 0 0 / .5));
+  color: var(--text, #eee8dc);
 }
 .engstelle-karte header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
 .engstelle-karte h2 { margin: 0; font: italic 600 17px/1.25 var(--schrift, Georgia, serif); color: var(--eis, #8fd0f5); }
@@ -9858,6 +9995,7 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     meldung.setAttribute("role", "status");
     const start2 = knopf3("Prüfung starten", "pruef-haupt", () => starte(meldung), { id: "pruefung-start" });
     teile.push(start2, meldung);
+    raeumeKopfAuf();
     inhalt.replaceChildren(...teile);
     blatt.dataset.phase = "wahl";
     el("pruefung-titel").textContent = "Mündliche Prüfung";
@@ -9906,6 +10044,13 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     const z = el("pruefung-zeit");
     if (z) z.textContent = rest > 0 ? mmss(rest) : "Zeit um";
   }
+  function raeumeKopfAuf() {
+    for (const k of blatt.querySelectorAll(".pruef-stand, .pruef-fuss")) k.remove();
+  }
+  function wachse(feld) {
+    feld.style.height = "";
+    if (feld.scrollHeight) feld.style.height = `${feld.scrollHeight + 2}px`;
+  }
   function kopfZeile(a) {
     const kopf = bau("div", "pruef-stand");
     const t = bau("span", "", `Frage ${a.nr} von ${a.von}`);
@@ -9924,7 +10069,10 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     if (!a) return zeichneEnde();
     if (!lauf.rueck) zeigen.abbrechen();
     blatt.dataset.phase = "gespraech";
-    const teile = [kopfZeile(a)];
+    passeTastaturAn();
+    raeumeKopfAuf();
+    blatt.querySelector(".pruefung-kopf").prepend(kopfZeile(a));
+    const teile = [];
     const s = a.struktur;
     const frage2 = bau("p", "pruef-frage", a.schritt.frage);
     frage2.id = "pruefung-frage";
@@ -9939,6 +10087,7 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     else teile.push(...antwortTeile(a));
     if (lauf.rueck) teile.push(rueckmeldung(lauf.rueck, a));
     inhalt.replaceChildren(...teile);
+    if (lauf.rueck) blatt.append(fussZeile(lauf.rueck, a));
     el("pruefung-titel").textContent = "Mündliche Prüfung";
     zeitBand();
     if (!lauf.rueck) {
@@ -9985,21 +10134,17 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     });
   }
   function antwortTeile(a) {
+    if (lauf.rueck) return [];
     const teile = [];
     const feld = bau("textarea", "pruef-antwort");
     feld.id = "pruefung-antwort";
-    feld.rows = a.schritt.art === "uai" ? 4 : 3;
+    feld.rows = 1;
     feld.setAttribute("aria-labelledby", "pruefung-frage");
     feld.setAttribute("autocapitalize", "sentences");
     feld.setAttribute("autocomplete", "off");
     feld.setAttribute("spellcheck", "false");
-    feld.placeholder = a.schritt.art === "uai" ? "z. B. Ursprung …, Ansatz …, Innervation …" : "Deine Antwort";
-    feld.disabled = Boolean(lauf.rueck);
-    if (lauf.rueck) {
-      feld.rows = 2;
-      feld.classList.add("fertig");
-    }
-    if (lauf.rueck) feld.value = lauf.rueck.antwort;
+    feld.placeholder = a.schritt.art === "uai" ? "z. B. Ursprung …, Ansatz …" : "Deine Antwort";
+    feld.addEventListener("input", () => wachse(feld));
     feld.addEventListener("focus", () => fenster.setTimeout(() => feld.scrollIntoView?.({ block: "nearest" }), 250));
     feld.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -10009,21 +10154,19 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     });
     const zeile2 = bau("div", "pruef-eingabe");
     zeile2.append(feld);
-    if (faehig.dictation && !lauf.rueck) zeile2.append(mikrofon(feld));
+    if (faehig.dictation) zeile2.append(mikrofon(feld));
     teile.push(zeile2);
-    if (!lauf.rueck) {
-      const h = diktierHinweis();
-      if (h) teile.push(h);
-      const reihe = bau("div", "pruef-knoepfe");
-      reihe.append(
-        knopf3("Antworten", "pruef-haupt", () => gibAb(feld), { id: "pruefung-antworten" }),
-        knopf3("Weiß ich nicht", "pruef-leise", () => {
-          lauf.rueck = lauf.p.weissNicht();
-          zeichneGespraech();
-        }, { id: "pruefung-weiss-nicht" })
-      );
-      teile.push(reihe);
-    }
+    const h = diktierHinweis();
+    if (h) teile.push(h);
+    const reihe = bau("div", "pruef-knoepfe");
+    reihe.append(
+      knopf3("Antworten", "pruef-haupt", () => gibAb(feld), { id: "pruefung-antworten" }),
+      knopf3("Weiß ich nicht", "pruef-leise", () => {
+        lauf.rueck = lauf.p.weissNicht();
+        zeichneGespraech();
+      }, { id: "pruefung-weiss-nicht" })
+    );
+    teile.push(reihe);
     return teile;
   }
   function gibAb(feld) {
@@ -10055,10 +10198,14 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     const d = faehig.dictation;
     const stand = (an) => b.setAttribute("aria-pressed", String(an));
     d.onState?.(({ state }) => stand(state === "listening" || state === "starting"));
-    d.onPartial?.(({ text }) => feld.value = `${basis}${text}`);
+    const setze = (wert) => {
+      feld.value = wert;
+      wachse(feld);
+    };
+    d.onPartial?.(({ text }) => setze(`${basis}${text}`));
     d.onFinal?.(({ text }) => {
       basis = `${basis}${text} `;
-      feld.value = basis;
+      setze(basis);
     });
     lauf.mic = { beenden: () => d.stop?.().catch?.(() => {
     }) };
@@ -10095,14 +10242,16 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
       for (const x of r.notizen.filter((x2) => x2.sicher || x2.begriffe.length)) n.append(zeile("vorab", `Richtig – gehört ${{ Ursprung: "zum Ursprung", Ansatz: "zum Ansatz", Innervation: "zur Innervation", Funktion: "zur Funktion", Klinik: "zur Klinik" }[x.titel] ?? `zu: ${x.titel}`}: ${x.begriffe.join(", ")} (wird gleich gefragt)`));
       box.append(n);
     }
-    const reihe = bau("div", "pruef-knoepfe");
-    const sample = sampleKnopf(r, a, box);
+    return box;
+  }
+  function fussZeile(r, a) {
+    const reihe = bau("div", "pruef-knoepfe pruef-fuss");
+    const sample = sampleKnopf(r, a, el("pruefung-rueck"));
     if (sample) reihe.append(sample);
     const weiter = knopf3(lauf.p.abgelaufen() && a.schrittNr === a.schritte ? "Zur Übersicht" : "Weiter", "pruef-haupt", naechster, { id: "pruefung-weiter" });
     reihe.append(weiter);
-    box.append(reihe);
     fenster.setTimeout(() => weiter.focus({ preventScroll: true }), 0);
-    return box;
+    return reihe;
   }
   function zeile(art, text) {
     const li = bau("li", `pruef-zeile ${art}`);
@@ -10131,7 +10280,8 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
       const aus = bau("p", "pruef-ki");
       aus.setAttribute("role", "status");
       aus.textContent = "Einen Moment …";
-      box.insertBefore(aus, box.lastChild);
+      box.append(aus);
+      aus.scrollIntoView({ block: "nearest" });
       try {
         const res = await faehig.sample(baueSampleAnfrage({ frage: a.schritt.frage, antwort: r.antwort, felder: r.felder }), { modelTier: "default", cache: false });
         aus.textContent = res.text;
@@ -10193,6 +10343,7 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
       ul.append(li);
     }
     teile.push(ul);
+    raeumeKopfAuf();
     const reihe = bau("div", "pruef-knoepfe");
     if (u.wiederholen.length) {
       reihe.append(knopf3(`Diese ${u.wiederholen.length} wiederholen`, "pruef-haupt", () => {
@@ -10265,6 +10416,7 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     atlas2.quizZeige?.(null);
     stelleEbenenWiederHer();
     offen = false;
+    passeTastaturAn();
     blatt.classList.remove("da");
     clearTimeout(schliessTimer);
     schliessTimer = setTimeout(() => blatt.hidden = true, still() ? 0 : ZU_MS2);
@@ -10274,6 +10426,11 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
     const vv = fenster.visualViewport;
     if (!vv) return;
     const verdeckt = Math.max(0, fenster.innerHeight - vv.height - vv.offsetTop);
+    const auf = offen && verdeckt > 120 && blatt.dataset.phase === "gespraech";
+    const buehne = dokument.querySelector(".buehne");
+    if (auf) buehne?.style.setProperty("--frei-oben", `${Math.round(vv.offsetTop) + 12}px`);
+    else buehne?.style.removeProperty("--frei-oben");
+    blatt.dataset.tastatur = auf ? "auf" : "zu";
     blatt.style.setProperty("--pruef-tastatur", `${Math.round(verdeckt)}px`);
     blatt.style.setProperty("--pruef-hoehe", `${Math.round(vv.height)}px`);
   }
@@ -12341,6 +12498,15 @@ var FOKUS_MIN_RADIUS = 0.18;
 atlas.fokusRahmen = () => {
   const rahmen = fokusKugel && atlas.viewer?.rahmenVonObjekten(fokusKugel);
   if (rahmen) atlas.viewer.fliegeZu({ mitte: rahmen.mitte, radius: Math.max(rahmen.radius, FOKUS_MIN_RADIUS) });
+};
+atlas.quizRahme = (struktur) => {
+  const v = atlas.viewer;
+  if (!v) return;
+  if (struktur.typ === "punkt" && struktur.anker?.length) return void v.rueckeInsFreie(struktur.anker[0]);
+  const rahmen = v.rahmenVonObjekten(sichtbarVon(struktur).filter((id) => v.objekte.has(id)));
+  if (!rahmen) return;
+  if (["knochen", "teil"].includes(struktur.typ)) v.fliegeZu(rahmen);
+  else v.rueckeInsFreie(rahmen.mitte);
 };
 var quizIsoliert = false;
 atlas.quizZeige = (struktur) => {
