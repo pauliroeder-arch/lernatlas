@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="0987aac">
+<meta name="version" content="d2a641d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -72,7 +72,7 @@ if (navigator.standalone === true || matchMedia("(display-mode: standalone)").ma
   --schatten-glas: var(--lichtkante), var(--schatten);
   --eis-leuchten: 0 0 0 3px rgb(143 208 245 / .35);
   --sicher-oben: max(env(safe-area-inset-top), 10px);
-  --sicher-unten: max(env(safe-area-inset-bottom), 10px);
+  --sicher-unten: max(min(env(safe-area-inset-bottom), 18px), 10px); /* knapp über dem Home-Strich, statt der vollen 34 px */
   --dock-bar: 70px;
   --dock-h: calc(var(--dock-bar) + 10px); /* Dock samt Wölbung: darüber stapeln Karte, Tour und Knöpfe */
   --kopf-h: 56px;
@@ -465,7 +465,16 @@ body:has(#ebenen-blatt:not([hidden])) .zurueck { visibility: hidden; }
 .fokus-ring i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--eis); box-shadow: 0 0 0 2px rgb(13 40 56 / .9), 0 0 14px rgb(143 208 245 / .6); animation: fokus-puls 1.6s ease-out 3; }
 @keyframes fokus-puls { 0% { transform: scale(.6); opacity: .95; } 70% { transform: scale(1.25); opacity: .4; } 100% { transform: scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fokus-ring i { animation: none; } }
-.karte-aktionen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.karte-aktionen { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 14px; }
+.karte-aktionen .aktion-knopf {
+  display: grid; grid-template-rows: auto minmax(0, auto); justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 58px; padding: 8px 2px;
+  border-radius: 16px; font-size: 12.5px; line-height: 1.15; text-align: center;
+}
+.karte-aktionen .aktion-knopf svg { width: 20px; height: 20px; }
+.karte-aktionen .art-abfragen, .karte-aktionen .art-abfragen:hover { color: var(--eis-tief); background: var(--eis); border-color: transparent; }
+.karte-auswahl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; animation: licht 180ms var(--aus); }
+.karte-auswahl[hidden] { display: none; }
+.auswahl-knopf { min-height: 44px; margin: 0; padding: 0 12px; border-radius: 99px; color: var(--eis); }
 .aktion-knopf { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
 .aktion-knopf svg { flex: none; }
 .fokus-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: min(50svh, 26rem); overflow-y: auto; }
@@ -1051,7 +1060,9 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
   .chips .heute-chip { flex: 0 0 auto; }
   body:has(#heute-chip:not([hidden])):not(:has(#quizleiste:not([hidden]))) :is(.zurueck-chip, .weg-chip) { translate: 0 var(--chips-versatz, 0px); }
   body:has(#heute-chip:not([hidden])):not(:has(#quizleiste:not([hidden]))) .hinweis { translate: 0 calc(52px + var(--chips-zeile2, 0px)); }
-  body:has(#heute-chip:not([hidden])):not(:has(#quizleiste:not([hidden]))) .gesten { translate: -50% calc(52px + var(--chips-zeile2, 0px)); }
+  /* Gesten-Hilfe unten über dem Dock und dem Knopf „Ansicht zurücksetzen“: Kopf und Rumpf bleiben frei; offene Blätter haben Vorrang */
+  .gesten { top: auto; bottom: calc(var(--sicher-unten) + var(--dock-h) + 68px); }
+  body:has(:is(#karte, #heute, #pruefung, #ebenen-blatt):not([hidden])) .gesten { visibility: hidden; }
 }
 /* Handy quer: das Blatt füllt den freien Kasten zwischen Dock und Kartenspalte */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -1108,6 +1119,8 @@ html[data-start="ein"] .heute-chip { animation: stufe 360ms var(--aus) 450ms bot
 @media (max-width: 359.98px) {
   .gesten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 0; padding: 8px 4px; width: max-content; max-width: calc(100% - 20px); }
   .geste { min-width: 0; padding: 0 8px; }
+  .karte-aktionen { gap: 4px; }
+  .karte-aktionen .aktion-knopf { font-size: 11.5px; padding-inline: 0; }
   .geste-weg { min-width: 0; }
   .geste + .geste { border-left: 0; }
   .geste:nth-child(even) { border-left: 1px solid var(--haar); }
@@ -3441,6 +3454,12 @@ function erstelleMeldungen({ claude, version = "", uhr = () => Date.now(), zeitl
 
 // app/js/karte.js
 var KERN_MAX = 3;
+var SYMBOLE = {
+  abfragen: "M8 14.2a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM6.2 6.3a1.9 1.9 0 1 1 2.6 1.7c-.6.3-.8.6-.8 1.2M8 11.4v.1",
+  pruefung: "M8 1.8a2 2 0 0 1 2 2v3.4a2 2 0 0 1-4 0V3.8a2 2 0 0 1 2-2zM3.6 7.2a4.4 4.4 0 0 0 8.8 0M8 11.6v2.6M5.8 14.2h4.4",
+  isolieren: "M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M6 6h4v4H6z",
+  bewegung: "M2.2 11a6 6 0 0 1 11.2-2.6M13.8 4.6v3.9H9.9M8 11.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"
+};
 var KNOCHEN_ZEILE = /^\*\*Knochen:\*\*/;
 var FUNKTION_ZEILE = /^\*\*Funktion:\*\*/;
 var NICHT_IM_SKRIPT = "nicht im Skript";
@@ -3549,17 +3568,42 @@ function zeigeKarte(element, modell, { beiAuswahl, beiSchliessen, beiIsolieren, 
   if (modell.untertitel) kopf.append(neu("p", "untertitel", modell.untertitel));
   if (beiIsolieren || fokus.length) {
     const aktionen = neu("div", "karte-aktionen");
+    const wahlen = [];
+    const fokusKnopf = ({ art, text: text3, beiKlick, auswahl }) => {
+      const knopf3 = aktionsKnopf(neu, `fokus-knopf art-${art}`, SYMBOLE[art], text3);
+      if (!auswahl) {
+        knopf3.addEventListener("click", () => beiKlick());
+        return knopf3;
+      }
+      const wahl = neu("div", "karte-auswahl");
+      wahl.id = `karte-auswahl-${art}`;
+      wahl.hidden = true;
+      wahl.setAttribute("role", "group");
+      wahl.setAttribute("aria-label", text3);
+      for (const ziel of auswahl) {
+        const teil = neu("button", "auswahl-knopf", ziel.text);
+        teil.type = "button";
+        teil.addEventListener("click", () => ziel.beiKlick());
+        wahl.append(teil);
+      }
+      knopf3.setAttribute("aria-expanded", "false");
+      knopf3.setAttribute("aria-controls", wahl.id);
+      knopf3.addEventListener("click", () => {
+        wahl.hidden = !wahl.hidden;
+        knopf3.setAttribute("aria-expanded", String(!wahl.hidden));
+      });
+      wahlen.push(wahl);
+      return knopf3;
+    };
+    const bewegung2 = fokus.filter((f) => f.art === "bewegung");
+    aktionen.append(...fokus.filter((f) => f.art !== "bewegung").map(fokusKnopf));
     if (beiIsolieren) {
-      const isolieren = aktionsKnopf(neu, "isolieren-knopf", "M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M6 6h4v4H6z", isoliert ? "Alles zeigen" : "Isolieren");
+      const isolieren = aktionsKnopf(neu, "isolieren-knopf", SYMBOLE.isolieren, isoliert ? "Alles zeigen" : "Isolieren");
       isolieren.addEventListener("click", () => beiIsolieren());
       aktionen.append(isolieren);
     }
-    for (const { text: text3, beiKlick } of fokus) {
-      const knopf3 = aktionsKnopf(neu, "fokus-knopf", "M8 14.2a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4zM6.2 6.3a1.9 1.9 0 1 1 2.6 1.7c-.6.3-.8.6-.8 1.2M8 11.4v.1", text3);
-      knopf3.addEventListener("click", () => beiKlick());
-      aktionen.append(knopf3);
-    }
-    kopf.append(aktionen);
+    aktionen.append(...bewegung2.map(fokusKnopf));
+    kopf.append(aktionen, ...wahlen);
   }
   element.append(kopf);
   if (modell.kern.length) {
@@ -13867,16 +13911,21 @@ function bewegungsKnoepfe(struktur) {
     treffer = bewegung.bewegungenDesMuskels(struktur.id);
     unter = struktur.latein;
   }
-  return treffer.length ? [{ text: "Bewegungen", beiKlick: () => bewegung.zeigeListe(treffer, "Bewegungen", unter) }] : [];
+  return treffer.length ? [{ art: "bewegung", text: "Bewegung", beiKlick: () => bewegung.zeigeListe(treffer, "Bewegungen", unter) }] : [];
 }
 function fokusKnoepfe(struktur) {
   const fokus = atlas.quiz?.fokusDaten;
   if (!struktur || !fokus || atlas.quiz.an()) return [];
-  const gelenk = (g) => ({ text: `${g.deutsch || g.latein} abfragen`, beiKlick: () => atlas.starteFokus(g.id) });
+  const ziele = (liste2) => liste2.map((g) => ({ text: g.deutsch || g.latein, beiKlick: () => atlas.starteFokus(g.id) }));
+  const abfragen = (wahl) => ({ art: "abfragen", text: "Abfragen", ...wahl.length > 1 ? { auswahl: wahl } : { beiKlick: wahl[0].beiKlick } });
   if (struktur.typ === "knochen" && fokus.pool(struktur.id)?.schluessel.length) {
-    return [{ text: "Darüber abfragen", beiKlick: () => atlas.starteFokus(struktur.id) }, { text: "Mündlich prüfen", beiKlick: () => atlas.pruefung?.oeffne({ fokus: struktur.id }) }, ...fokus.gelenkeDes(struktur.id).map(gelenk)];
+    const wahl = [{ text: struktur.latein, beiKlick: () => atlas.starteFokus(struktur.id) }, ...ziele(fokus.gelenkeDes(struktur.id))];
+    return [abfragen(wahl), { art: "pruefung", text: "Prüfung", beiKlick: () => atlas.pruefung?.oeffne({ fokus: struktur.id }) }];
   }
-  if (struktur.typ === "knorpel") return fokus.gelenkeDesKnorpels(struktur).map(gelenk);
+  if (struktur.typ === "knorpel") {
+    const wahl = ziele(fokus.gelenkeDesKnorpels(struktur));
+    return wahl.length ? [abfragen(wahl)] : [];
+  }
   return [];
 }
 atlas.starteFokus = async (id) => {
