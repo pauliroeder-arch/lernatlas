@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lernatlas Bewegungsapparat</title>
-<meta name="version" content="4da75f7">
+<meta name="version" content="391e13d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b232b">
 <link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png">
@@ -1470,7 +1470,7 @@ async function ladeMitFortschritt(adresse, beiFortschritt) {
 }
 function markerMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { uGroesse: { value: MARKER_PX } },
+    uniforms: { uGroesse: { value: MARKER_PX2 } },
     transparent: true,
     depthWrite: false,
     vertexShader: (
@@ -1661,7 +1661,7 @@ function kontaktSchatten(box) {
   scheibe.name = "kontaktschatten";
   return scheibe;
 }
-var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, ROLLEN_LOOK, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, GRENZE_MAX, NAH, NAH_ISOLIERT, SVG7, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
+var THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment, neuerLader, KNOCHEN, MUSKEL, SEHNE, SEHNE_RAUHEIT, ROENTGEN, ROENTGEN_PAUSE, GELENK_RADIUS, GEIST, AUSSEHEN, AUSSEHEN_DER_EBENE, KONSTRUIERT, DURCHSCHEIN, NERV_TIEFE, ROLLEN_LOOK, SCHWACH, KARMIN, MARK_EIS, markFarbeObjekt, markFarbe, WARN, MAX_ANKER, BLAESSE, BLICK, KeinWebGL, RUHE_MS, OBERGRENZE_START, UMGEBUNG, OBERGRENZE_NOT, NOTBREMSE_MS, NOTBREMSE_BILDER, BEWEGT_SCHWELLE, OBERGRENZE_SCHLUESSEL, MARKER_PX2, TIPP_WEG, TIPP_ZEIT, DOPPEL_ZEIT, WEG_MS, WEG_SCHRUMPF, DOPPEL_WEG, MARKER_FANG, MARKER_TIEFE, FLUGZEIT, GRENZE_MAX, NAH, NAH_ISOLIERT, SVG7, Viewer, RAUSCHEN, RELIEF_FARBE, SEHNEN_FARBE, RELIEF_STREIF, ARTEN3;
 var init_viewer = __esm({
   "app/js/viewer.js"() {
     init_isolieren();
@@ -1746,7 +1746,7 @@ var init_viewer = __esm({
     NOTBREMSE_BILDER = 30;
     BEWEGT_SCHWELLE = 3e-4;
     OBERGRENZE_SCHLUESSEL = "atlas-pixel-obergrenze";
-    MARKER_PX = 12;
+    MARKER_PX2 = 12;
     TIPP_WEG = 8;
     TIPP_ZEIT = 500;
     DOPPEL_ZEIT = 300;
@@ -1955,7 +1955,7 @@ var init_viewer = __esm({
         this.renderer.setSize(breite, hoehe, false);
         this.kamera.aspect = breite / hoehe;
         this.kamera.updateProjectionMatrix();
-        this.markerMaterial.uniforms.uGroesse.value = MARKER_PX * this.renderer.getPixelRatio();
+        this.markerMaterial.uniforms.uGroesse.value = MARKER_PX2 * this.renderer.getPixelRatio();
         this.#wendeFreiAn();
         this.zeichneBald();
       }
@@ -2208,7 +2208,7 @@ var init_viewer = __esm({
       #setzePixel(verhaeltnis) {
         if (this.renderer.getPixelRatio() === verhaeltnis) return;
         this.renderer.setPixelRatio(verhaeltnis);
-        this.markerMaterial.uniforms.uGroesse.value = MARKER_PX * verhaeltnis;
+        this.markerMaterial.uniforms.uGroesse.value = MARKER_PX2 * verhaeltnis;
       }
       /** Dieses Bild ist Bewegung (Drehen, Zoomen, Flug): grob zeichnen, 250 ms nach Ruhe einmal scharf nachzeichnen.
        *  Misst nebenbei die Bildzeit; ein Mittel über 40 ms (30 Bilder) löst die Notbremse aus. */
@@ -2392,7 +2392,7 @@ var init_viewer = __esm({
         this.#materialien();
         return this.#wegAnim.size > 0;
       }
-      /** Rückruf für einen Tipp: ID eines Markers oder Knochens, sonst null (Hintergrund). */
+      /** Rückruf für einen Tipp: ID eines Markers oder Knochens, sonst null (Hintergrund), und der Ort {x, y}. */
       beiTipp(rueckruf) {
         this.#beiTipp = rueckruf;
       }
@@ -3048,7 +3048,7 @@ var init_viewer = __esm({
           return;
         }
         this.#letzterTipp = { x: ereignis.clientX, y: ereignis.clientY, zeit: ereignis.timeStamp, id, netz };
-        this.#beiTipp?.(id);
+        this.#beiTipp?.(id, { x: ereignis.clientX, y: ereignis.clientY });
       };
       #zeigerWeg = (ereignis) => this.#zeiger.delete(ereignis.pointerId);
       /** Nächster Marker höchstens 22 px vom Tipp, der nicht hinter einem Knochen liegt. */
@@ -3288,7 +3288,9 @@ var MODELLE = {
   knorpel: "models/knorpel.glb",
   muskeln: "models/muskeln.glb",
   nerven: "models/nerven.glb",
-  organe: "models/organe.glb"
+  organe: "models/organe.glb",
+  haut: "models/haut.glb"
+  // Körperoberfläche (P11), keine Ebene im Dock: Schalter im Ebenen-Blatt
 };
 var DATEIEN_DER_EBENE = { baender: ["baender", "knorpel"] };
 
@@ -5191,6 +5193,7 @@ function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
     /** Karte zeigen (modell null → verbergen); beiSchliessen gilt auch für Escape. Rückrufe wie zeigeKarte in karte.js. */
     zeigeKarte(modell, rueckrufe) {
       schliesseKarte = rueckrufe.beiSchliessen;
+      delete karte.dataset.tast;
       zeigeKarte(karte, modell, rueckrufe);
       if (modell) rueckweg2?.halte("karte", () => schliesseKarte());
       else rueckweg2?.loese("karte");
@@ -5417,6 +5420,27 @@ function baueOberflaeche(dokument, { rueckweg: rueckweg2 } = {}) {
         schliesseKarte = () => {
         };
         delete karte.dataset.bewegung;
+        karte.hidden = true;
+        karte.replaceChildren();
+        rueckweg2?.loese("karte");
+      }
+    },
+    /** Tast-Übung: eigenes Blatt in der Karte, wie `bewegungKarte`. */
+    tastKarte: {
+      zeige(baue3, beiSchliessen) {
+        schliesseKarte = beiSchliessen ?? (() => {
+        });
+        karte.hidden = false;
+        karte.dataset.typ = "";
+        karte.dataset.art = "";
+        karte.classList.remove("voll");
+        baue3(karte);
+        rueckweg2?.halte("karte", () => schliesseKarte());
+      },
+      verberge() {
+        schliesseKarte = () => {
+        };
+        delete karte.dataset.tast;
         karte.hidden = true;
         karte.replaceChildren();
         rueckweg2?.loese("karte");
@@ -6822,14 +6846,14 @@ function zeigeSchritte(element, { untertitel, schritte, artWahl, starteZeigen, b
     const knoepfe = neu("div", "quiz-knoepfe");
     const aufdecken = knopf2(neu, "Aufdecken", () => {
       setzeMeldung(`Lösung: ${s.loesung}`);
-      const gewusst = knopf2(neu, "✓ Gewusst", () => bewerte2(true), "haupt");
-      const nicht = knopf2(neu, "✗ Nicht gewusst", () => bewerte2(false));
+      const gewusst = knopf2(neu, "✓ Gewusst", () => bewerte3(true), "haupt");
+      const nicht = knopf2(neu, "✗ Nicht gewusst", () => bewerte3(false));
       knoepfe.replaceChildren(nicht, gewusst);
       gewusst.focus({ preventScroll: true });
     }, "haupt");
     knoepfe.append(aufdecken);
     koerper.append(knoepfe);
-    function bewerte2(richtig) {
+    function bewerte3(richtig) {
       if (ergebnisse[i]) return;
       schliesse(i, { richtig, antwort: richtig ? "gewusst (selbst bewertet)" : "nicht gewusst (selbst bewertet)", hinweis: "" });
       zeigeErledigt(i);
@@ -8250,6 +8274,9 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
     if (atlas2.pruefung) {
       teile.push(abschnitt("Prüfung", zeile({ titel: bau("strong", "", "Mündliche Prüfung üben"), sub: "Zeigen, aufsagen, erklären – wie vor dem Prüfer", klasse: "pruefung-zeile", name: "pruefung", aktion: () => (schliesse({ fokus: false }), atlas2.pruefung.oeffne()) })));
     }
+    if (atlas2.tasten?.liste().length) {
+      teile.push(abschnitt("Tasten", zeile({ titel: bau("strong", "", "Tasten üben"), sub: "Wo liegt es? Auf die Haut tippen – 5 Fragen", ebene: "tasten", klasse: "tast-zeile", name: "tasten", aktion: () => (schliesse({ fokus: false }), atlas2.tasten.starte()) })));
+    }
     const faelle = atlas2.faelle?.liste() ?? [];
     if (faelle.length) {
       const offen2 = faelle.filter((f) => (fortschritt2.karte(schluesselVon(f.id))?.faellig ?? Infinity) <= d.jetzt).length;
@@ -8333,6 +8360,35 @@ function erstelleHeute({ atlas: atlas2, fortschritt: fortschritt2, strukturen, d
         const b = zeile({ ring: rr, titel: bau("strong", "", z.k.titel), ebene: "bewegung", sub: `${z.sicher} von ${z.gesamt} sicher`, name: `bewegung-${z.k.id}`, aktion: () => (schliesse({ fokus: false }), atlas2.bewegung.uebeKapitel(z.k.id)) });
         b.setAttribute("aria-label", `${z.k.titel}: ${z.sicher} von ${z.gesamt} sicher gewusst. Üben starten`);
         b.dataset.bewegungKapitel = z.k.id;
+        liste2.append(b);
+      }
+      gruppe.append(kopf, liste2);
+      gruppen.append(gruppe);
+    }
+    const tastKapitel = atlas2.tasten?.kapitel() ?? [];
+    if (tastKapitel.length) {
+      const stande = tastKapitel.map((k) => ({ k, ...kapitelStand(k, kontext) }));
+      const gruppe = bau("details", "heute-gruppe");
+      gruppe.dataset.ebene = "tasten";
+      gruppe.open = gruppenWahl.get("tasten") ?? false;
+      const kopf = bau("summary", "heute-gruppe-kopf");
+      kopf.dataset.fokus = "gruppe-tasten";
+      const sicher = stande.reduce((n, z) => n + z.sicher, 0);
+      const gesamt = stande.reduce((n, z) => n + z.gesamt, 0);
+      const t = bau("span", "heute-gruppe-text");
+      t.append(bau("strong", "", "Tasten"), bau("span", "heute-sub", `${sicher} von ${gesamt} sicher`));
+      const r = ring({ anteil: gesamt ? sicher / gesamt : 0, beschriftung: "", klasse: "klein-nicht" });
+      r.removeAttribute("role");
+      r.setAttribute("aria-hidden", "true");
+      r.removeAttribute("aria-label");
+      kopf.append(r, t);
+      kopf.addEventListener("click", () => gruppenWahl.set("tasten", !gruppe.open));
+      const liste2 = bau("div", "heute-liste");
+      for (const z of stande) {
+        const rr = ring({ anteil: z.anteil, beschriftung: `${z.sicher} von ${z.gesamt} sicher gewusst` });
+        const b = zeile({ ring: rr, titel: bau("strong", "", z.k.region), ebene: "tasten", sub: `${z.sicher} von ${z.gesamt} sicher`, name: `tasten-${z.k.id}`, aktion: () => (schliesse({ fokus: false }), atlas2.tasten.uebeKapitel(z.k.id)) });
+        b.setAttribute("aria-label", `${z.k.titel}: ${z.sicher} von ${z.gesamt} sicher gewusst. Üben starten`);
+        b.dataset.tastKapitel = z.k.id;
         liste2.append(b);
       }
       gruppe.append(kopf, liste2);
@@ -10566,6 +10622,7 @@ function erstellePruefungsblatt({ atlas: atlas2, fortschritt: fortschritt2, stru
       }
     }
     atlas2.touren?.beende?.();
+    atlas2.tasten?.beende();
     if (optionen.fokus) wahl = { ...wahl, thema: "fokus", fokus: optionen.fokus };
     clearTimeout(schliessTimer);
     pruefeFaehigkeiten();
@@ -11016,6 +11073,7 @@ function erstelleFaelleblatt({ atlas: atlas2, fortschritt: fortschritt2, struktu
     atlas2.pruefung?.schliesse?.({ fokus: false });
     atlas2.bewegung?.schliesse?.();
     atlas2.touren?.beende?.();
+    atlas2.tasten?.beende();
     const schalter = dokument.getElementById("quiz-an");
     if (schalter?.checked) {
       schalter.checked = false;
@@ -12762,6 +12820,647 @@ function erstelleBewegung({ atlas: atlas2, ui: ui2, fortschritt: fortschritt2, d
   };
 }
 
+// app/js/haut.js
+var HAUTTON = 14069139;
+var STANDARD_DECKKRAFT = 0.35;
+var MIN_DECKKRAFT = 0.1;
+var MAX_DECKKRAFT = 0.7;
+var MARKER_PX = 15;
+var FANG_PX = 20;
+async function erstelleHaut(viewer, puffer, punkte) {
+  const [THREE2, { GLTFLoader: GLTFLoader2 }, { MeshoptDecoder: MeshoptDecoder2 }] = await Promise.all([
+    import("three"),
+    import("three/addons/loaders/GLTFLoader.js"),
+    import("three/addons/libs/meshopt_decoder.module.js")
+  ]);
+  const gltf = await new GLTFLoader2().setMeshoptDecoder(MeshoptDecoder2).parseAsync(puffer, "");
+  let netz = null;
+  gltf.scene.traverse((objekt) => {
+    if (!netz && objekt.isMesh) netz = objekt;
+  });
+  if (!netz) throw new Error("Haut: kein Netz");
+  const material = new THREE2.ShaderMaterial({
+    uniforms: { uFarbe: { value: new THREE2.Color().setHex(HAUTTON, THREE2.LinearSRGBColorSpace) }, uDeckung: { value: STANDARD_DECKKRAFT } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: (
+      /* glsl */
+      `
+varying float vZugewandt;
+void main() {
+  vec4 ort = modelViewMatrix * vec4(position, 1.0);
+  vZugewandt = dot(normalize(normalMatrix * normal), normalize(-ort.xyz));
+  gl_Position = projectionMatrix * ort;
+}`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+uniform vec3 uFarbe;
+uniform float uDeckung;
+varying float vZugewandt;
+void main() {
+  float z = clamp(abs(vZugewandt), 0.0, 1.0);
+  float rand = 1.0 - z;
+  gl_FragColor = vec4(uFarbe * (0.55 + 0.35 * z), uDeckung * (0.65 + 1.4 * rand * rand));
+}`
+    )
+  });
+  netz.material = material;
+  netz.renderOrder = 3;
+  netz.frustumCulled = false;
+  const gruppe = gltf.scene;
+  gruppe.visible = false;
+  gruppe.name = "haut";
+  viewer.szene.add(gruppe);
+  gruppe.updateMatrixWorld(true);
+  const orte = punkte.flatMap(
+    (t) => t.haut.map((p, i) => {
+      const haut2 = new THREE2.Vector3(...p);
+      const aussen = haut2.clone().sub(new THREE2.Vector3(...t.anker[i] ?? p));
+      return { id: t.id, haut: haut2, aussen: aussen.lengthSq() > 1e-10 ? aussen.normalize() : null };
+    })
+  );
+  const marker2 = [];
+  for (const t of punkte) {
+    const eigene = orte.filter((o) => o.id === t.id);
+    const seiten = [eigene.filter((o) => o.haut.x <= 4e-3), eigene.filter((o) => o.haut.x > 4e-3)];
+    for (const liste2 of seiten) if (liste2.length) marker2.push(liste2[Math.floor(liste2.length / 2)]);
+  }
+  const zeigt = new Array(marker2.length).fill(false);
+  const ringe = punktwolke(THREE2, marker2.map((m) => m.haut), RING_SHADER, MARKER_PX, () => pruefeSeiten());
+  ringe.geometry.setAttribute("an", new THREE2.BufferAttribute(new Float32Array(marker2.length), 1));
+  ringe.visible = false;
+  const blick = new THREE2.Vector3();
+  const vorne = (m) => !m.aussen || blick.copy(viewer.kamera.position).sub(m.haut).normalize().dot(m.aussen) > 0.15;
+  function pruefeSeiten() {
+    const an = ringe.geometry.getAttribute("an");
+    marker2.forEach((m, i) => {
+      zeigt[i] = vorne(m);
+      an.array[i] = zeigt[i] ? 1 : 0;
+    });
+    an.needsUpdate = true;
+  }
+  viewer.szene.add(ringe);
+  const tipp = punktwolke(THREE2, [new THREE2.Vector3()], TIPP_SHADER, 18);
+  const ziel = punktwolke(THREE2, [new THREE2.Vector3()], ZIEL_SHADER, 34);
+  const linie = new THREE2.Line(
+    new THREE2.BufferGeometry().setFromPoints([new THREE2.Vector3(), new THREE2.Vector3()]),
+    new THREE2.LineBasicMaterial({ color: 15920610, transparent: true, opacity: 0.9, depthTest: false })
+  );
+  linie.renderOrder = 4;
+  linie.frustumCulled = false;
+  for (const o of [tipp, ziel, linie]) {
+    o.visible = false;
+    viewer.szene.add(o);
+  }
+  const setze = (objekt, p) => {
+    objekt.visible = Boolean(p);
+    if (!p) return;
+    objekt.geometry.getAttribute("position").setXYZ(0, ...p);
+    objekt.geometry.getAttribute("position").needsUpdate = true;
+  };
+  const strahl = new THREE2.Raycaster();
+  const haut = {
+    netz,
+    sichtbar: () => gruppe.visible,
+    zeige(an) {
+      gruppe.visible = Boolean(an);
+      if (!an) ringe.visible = false;
+      viewer.zeichneBald();
+    },
+    marker(an) {
+      ringe.visible = Boolean(an) && gruppe.visible;
+      viewer.zeichneBald();
+    },
+    markerSichtbar: () => ringe.visible ? marker2.filter((_, i) => zeigt[i]).map((m) => ({ id: m.id, punkt: m.haut.toArray() })) : [],
+    deckkraft(anteil) {
+      material.uniforms.uDeckung.value = Math.min(MAX_DECKKRAFT, Math.max(MIN_DECKKRAFT, anteil));
+      viewer.zeichneBald();
+    },
+    deckkraftWert: () => material.uniforms.uDeckung.value,
+    /** Stelle der Haut unter einer Fensterposition (CSS-Pixel) als [x, y, z], sonst null. */
+    trefferBei(x, y) {
+      const rahmen = viewer.renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE2.Vector2((x - rahmen.left) / rahmen.width * 2 - 1, 1 - (y - rahmen.top) / rahmen.height * 2);
+      viewer.kamera.updateMatrixWorld();
+      strahl.setFromCamera(ndc, viewer.kamera);
+      return strahl.intersectObject(netz, false)[0]?.point.toArray() ?? null;
+    },
+    /** Sichtbarer Marker unter einer Fensterposition ({ id, x }: x sagt die Seite), sonst null. */
+    markerBei(x, y) {
+      if (!ringe.visible) return null;
+      let gefunden = null;
+      let naechster = FANG_PX;
+      marker2.forEach((m, i) => {
+        if (!zeigt[i]) return;
+        const p = viewer.bildschirmPosition(m.haut);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (p.sichtbar && d <= naechster) {
+          gefunden = { id: m.id, x: m.haut.x };
+          naechster = d;
+        }
+      });
+      return gefunden;
+    },
+    /** Auflösung der Übung: `getippt` (oder null), `richtig` (der echte Punkt) und die Linie dazwischen. */
+    zeigeAufloesung(getippt, richtig) {
+      setze(tipp, getippt);
+      setze(ziel, richtig);
+      linie.visible = Boolean(getippt && richtig);
+      if (linie.visible) {
+        const lage = linie.geometry.getAttribute("position");
+        lage.setXYZ(0, ...getippt);
+        lage.setXYZ(1, ...richtig);
+        lage.needsUpdate = true;
+      }
+      viewer.zeichneBald();
+    }
+  };
+  return haut;
+}
+function punktwolke(THREE2, orte, fragment, px, vorZeichnen) {
+  const geometrie = new THREE2.BufferGeometry().setFromPoints(orte);
+  const material = new THREE2.ShaderMaterial({
+    uniforms: { uPx: { value: px } },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: (
+      /* glsl */
+      `
+uniform float uPx;
+attribute float an;
+varying float vAn;
+void main() {
+  vAn = an;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uPx;
+}`
+    ),
+    fragmentShader: fragment
+  });
+  const punkte = new THREE2.Points(geometrie, material);
+  punkte.frustumCulled = false;
+  punkte.renderOrder = 5;
+  punkte.onBeforeRender = (renderer) => {
+    material.uniforms.uPx.value = px * renderer.getPixelRatio();
+    vorZeichnen?.();
+  };
+  return punkte;
+}
+var RING_SHADER = (
+  /* glsl */
+  `
+varying float vAn;
+void main() {
+  if (vAn < 0.5) discard;
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float ring = smoothstep(0.46, 0.58, r) * (1.0 - smoothstep(0.74, 0.86, r));
+  float saum = smoothstep(0.26, 0.4, r) * (1.0 - smoothstep(0.88, 1.0, r));
+  float deckung = max(ring, saum * 0.55);
+  if (deckung <= 0.02) discard;
+  vec3 farbe = mix(vec3(0.075, 0.102, 0.129), vec3(0.561, 0.816, 0.961), ring);
+  gl_FragColor = vec4(farbe, deckung * 0.95);
+}`
+);
+var TIPP_SHADER = (
+  /* glsl */
+  `
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float deckung = 1.0 - smoothstep(0.85, 1.0, r);
+  if (deckung <= 0.0) discard;
+  gl_FragColor = vec4(mix(vec3(0.97, 0.95, 0.9), vec3(0.075, 0.102, 0.129), smoothstep(0.5, 0.62, r)), deckung);
+}`
+);
+var ZIEL_SHADER = (
+  /* glsl */
+  `
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float kern = 1.0 - smoothstep(0.24, 0.32, r);
+  float ring = smoothstep(0.58, 0.66, r) * (1.0 - smoothstep(0.8, 0.88, r));
+  float dunkel = (1.0 - smoothstep(0.92, 1.0, r)) * (smoothstep(0.46, 0.56, r)) + (1.0 - smoothstep(0.4, 0.46, r));
+  float deckung = max(max(kern, ring), dunkel * 0.5);
+  if (deckung <= 0.02) discard;
+  gl_FragColor = vec4(mix(vec3(0.075, 0.102, 0.129), vec3(0.42, 0.79, 1.0), max(kern, ring)), deckung);
+}`
+);
+
+// app/js/tasten.js
+var SEHR_GUT_CM = 2;
+var GUT_CM = 4;
+var RUNDE2 = 5;
+var schluesselVon3 = (id) => `tasten:${id}`;
+var stamm = (id) => String(id).replace(/-[rl]$/, "");
+function abstandCm(tipp, ziele) {
+  let beste = Infinity;
+  for (const z of ziele) beste = Math.min(beste, Math.hypot(tipp[0] - z[0], tipp[1] - z[1], tipp[2] - z[2]));
+  return beste * 100;
+}
+function naechstesZiel(tipp, ziele) {
+  let beste = null;
+  for (const z of ziele) {
+    const d = abstandCm(tipp, [z]);
+    if (!beste || d < beste.cm) beste = { ziel: z, cm: d };
+  }
+  return beste?.ziel ?? null;
+}
+function bewerte2(cm) {
+  if (cm < SEHR_GUT_CM) return { id: "sehrgut", text: "Sehr gut", richtig: true };
+  if (cm < GUT_CM) return { id: "gut", text: "Gut", richtig: true };
+  return { id: "nochmal", text: "Noch nicht", richtig: false };
+}
+var cmText = (cm) => cm < 10 ? cm.toFixed(1).replace(".", ",") : String(Math.round(cm));
+function strukturDerSeite(id, x, gibt) {
+  const s = stamm(id);
+  const kandidaten = x > 0 ? [`${s}-l`, id] : [id, `${s}-r`];
+  return kandidaten.find(gibt) ?? id;
+}
+function eintragFuer(tasten2, strukturId) {
+  const s = stamm(strukturId);
+  return tasten2.find((t) => stamm(t.id) === s) ?? null;
+}
+function kapitelTasten(tasten2) {
+  const kapitel = /* @__PURE__ */ new Map();
+  for (const t of tasten2) {
+    const id = `tasten|${t.region}`;
+    if (!kapitel.has(id)) kapitel.set(id, { id, region: t.region, titel: `Tasten · ${t.region}`, schluessel: [] });
+    kapitel.get(id).schluessel.push(schluesselVon3(t.id));
+  }
+  return [...kapitel.values()];
+}
+function waehleRunde(tasten2, { karte, hat, tag, zufall = Math.random, anzahl = RUNDE2 }) {
+  const faellig = new Set(faelligVon(tasten2.map((t) => schluesselVon3(t.id)), karte, tag));
+  const rang = (t) => {
+    const k = schluesselVon3(t.id);
+    return faellig.has(k) ? 0 : !karte(k) && !hat(k) ? t.schwierigkeit : 4;
+  };
+  return tasten2.map((t) => ({ t, r: rang(t), z: zufall() })).sort((a, b) => a.r - b.r || a.z - b.z).slice(0, anzahl).map(({ t }) => t);
+}
+function normalisiereTasten(roh) {
+  const punkt = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+  return (Array.isArray(roh?.tasten) ? roh.tasten : []).filter(
+    (t) => typeof t?.id === "string" && typeof t.name === "string" && Array.isArray(t.haut) && t.haut.length && t.haut.every(punkt) && Array.isArray(t.anker)
+  );
+}
+async function ladeTasten(dokument, holen = (adresse) => fetch(adresse)) {
+  const eingebettet = dokument.getElementById("daten-tasten");
+  if (eingebettet) return normalisiereTasten(JSON.parse(eingebettet.textContent));
+  const antwort = await holen("data/tasten.json");
+  if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+  return normalisiereTasten(await antwort.json());
+}
+
+// app/js/tastmodus.js
+var DURCHBLICK = 0.1;
+var DURCHBLICK_MS = 2600;
+var GEGEND = {
+  Becken: [[0, 0.93, 0], 0.24],
+  Femur: [[0, 0.76, 0], 0.27],
+  Knie: [[0, 0.45, 0], 0.2],
+  Unterschenkel: [[0, 0.3, 0], 0.27],
+  "Sprunggelenkmuskeln (Unterschenkel)": [[0, 0.2, 0], 0.22],
+  Schultergürtel: [[0, 1.38, 0], 0.27],
+  Brustkorb: [[0, 1.27, 0], 0.27],
+  Oberarm: [[-0.2, 1.17, 0], 0.22],
+  Unterarm: [[-0.24, 0.98, 0], 0.24],
+  Hand: [[-0.27, 0.82, 0], 0.15],
+  Wirbelsäule: [[0, 1.4, 0], 0.22],
+  Kopf: [[0, 1.55, 0], 0.18]
+};
+var VON_HINTEN = /* @__PURE__ */ new Set(["Wirbelsäule"]);
+var STIL4 = `
+.karte[data-tast] { max-height: min(42svh, 26rem); padding: 14px 16px; border-radius: 24px; --ton: var(--eis); hyphens: manual; }
+.karte[data-tast="ergebnis"] { max-height: min(50svh, 30rem); }
+.karte[data-tast]::before { display: none; }
+.karte[data-tast] .karte-kopf { grid-template-columns: minmax(0, 1fr) auto; }
+.karte[data-tast] h2 { font-size: 21px; line-height: 1.2; }
+.karte[data-tast] h2:focus-visible { outline: none; }
+.tast-runde { color: var(--leise); font-size: 13px; margin: 0 0 2px; font-variant-numeric: tabular-nums slashed-zero; }
+.tast-frage { margin: 8px 0 0; font: 600 18px/1.3 var(--ui); }
+.tast-leise { color: var(--leise); font-size: 14px; margin: 4px 0 0; }
+.tast-ergebnis { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 8px 0 0; }
+.tast-ergebnis strong { font: 700 24px/1.1 var(--ui); }
+.tast-ergebnis[data-richtig="ja"] strong { color: var(--richtig); }
+.tast-ergebnis[data-richtig="nein"] strong { color: var(--falsch); }
+.tast-ergebnis span { color: var(--leise); font-size: 15px; font-variant-numeric: tabular-nums slashed-zero; }
+.tast-texte h3 { margin: 10px 0 2px; font: 600 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+.tast-texte p { margin: 0; font-size: 15px; }
+.tast-quellen { margin-top: 10px; font-size: 13.5px; color: var(--leise); }
+.tast-quellen summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--text); }
+.tast-quellen ul { margin: 0 0 4px; padding-left: 18px; display: grid; gap: 6px; }
+.tast-quellen a { color: var(--eis); overflow-wrap: anywhere; }
+.tast-aktionen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tast-aktionen button { min-height: 44px; }
+.tast-haupt { color: var(--eis-tief); background: var(--eis); border-color: transparent; }
+.tast-haupt:hover { background: #a9dcf8; }
+.tast-karte-abschnitt { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--haar); }
+.tast-karte-abschnitt h3.tast-titel { margin: 0; font: 600 15px/1.3 var(--ui); color: var(--eis); }
+.heute-zeile[data-ebene="tasten"], .heute-gruppe[data-ebene="tasten"] { --ton: var(--eis); }
+.blatt-haut { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; margin: 0 0 10px; padding: 0 0 6px; border-bottom: 1px solid var(--haar); }
+.blatt-haut label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.blatt-haut output { color: var(--leise); font-size: 14px; font-variant-numeric: tabular-nums slashed-zero; }
+.blatt-haut input[type="range"] { grid-column: 1 / -1; }
+.blatt-haut:has(input[type="checkbox"]:not(:checked)) :is(output, input[type="range"]) { display: none; }
+@media (orientation: landscape) and (max-height: 500px) { .karte[data-tast] { max-height: calc(100svh - var(--sicher-oben) - var(--sicher-unten) - 24px); } }
+@media (prefers-reduced-motion: reduce) { .karte[data-tast] { animation: none; } }`;
+function erstelleTastModus({ atlas: atlas2, ui: ui2, fortschritt: fortschritt2, ladeModell, dokument = document, fenster = window, zufall = Math.random }) {
+  let liste2 = [];
+  let haut = null;
+  let ladung = null;
+  let hautAn = false;
+  let anteil = STANDARD_DECKKRAFT;
+  let runde = null;
+  let frage2 = null;
+  let durchblickTimer = null;
+  const waehleRoh = atlas2.waehle;
+  if (!dokument.getElementById("tast-stil")) {
+    const stil = dokument.createElement("style");
+    stil.id = "tast-stil";
+    stil.textContent = STIL4;
+    dokument.head.append(stil);
+  }
+  function neu(tag, klasse, text2) {
+    const k = dokument.createElement(tag);
+    if (klasse) k.className = klasse;
+    if (text2 !== void 0) k.textContent = text2;
+    return k;
+  }
+  function knopf3(text2, aktion, klasse = "") {
+    const k = neu("button", klasse, text2);
+    k.type = "button";
+    k.addEventListener("click", aktion);
+    return k;
+  }
+  const still = () => Boolean(fenster.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const markerAktualisieren = () => haut?.marker(hautAn && !runde && !atlas2.quiz?.an());
+  async function laden() {
+    if (haut) return haut;
+    if (!atlas2.viewer) return null;
+    ladung ??= (async () => {
+      haut = await erstelleHaut(atlas2.viewer, await ladeModell(), liste2);
+      haut.deckkraft(anteil);
+      return haut;
+    })().catch((fehler) => {
+      ladung = null;
+      throw fehler;
+    });
+    return ladung;
+  }
+  async function setzeHaut(an) {
+    hautAn = Boolean(an);
+    spiegeleSchalter();
+    if (hautAn) {
+      try {
+        if (!await laden()) return false;
+      } catch (fehler) {
+        console.error("Haut nicht geladen:", fehler);
+        hautAn = false;
+        spiegeleSchalter();
+        ui2.zeigeHinweis("Die Haut konnte nicht geladen werden.");
+        return false;
+      }
+    }
+    haut?.zeige(hautAn);
+    markerAktualisieren();
+    return true;
+  }
+  function setzeDeckkraft(wert) {
+    anteil = Math.min(MAX_DECKKRAFT, Math.max(MIN_DECKKRAFT, wert));
+    haut?.deckkraft(anteil);
+    spiegeleSchalter();
+  }
+  const schalter = dokument.getElementById("haut-an");
+  const regler = dokument.getElementById("haut-deckkraft");
+  const wertAnzeige = dokument.getElementById("haut-wert");
+  function spiegeleSchalter() {
+    if (!schalter) return;
+    schalter.checked = hautAn;
+    regler.value = String(Math.round(anteil * 100));
+    wertAnzeige.textContent = `${Math.round(anteil * 100)} %`;
+  }
+  schalter?.addEventListener("change", () => setzeHaut(schalter.checked));
+  regler?.addEventListener("input", () => setzeDeckkraft(Number(regler.value) / 100));
+  spiegeleSchalter();
+  dokument.getElementById("quiz-an")?.addEventListener("change", (e) => {
+    if (e.target.checked && runde) beende();
+    queueMicrotask(markerAktualisieren);
+  });
+  function quellen(eintrag) {
+    const d = neu("details", "tast-quellen");
+    d.append(neu("summary", "", "Quellen"));
+    const ul = neu("ul");
+    for (const q of eintrag.quellen ?? []) {
+      const li = neu("li");
+      const m = /^(.*?)\s*\((https?:\/\/[^\s]+)\)$/.exec(q);
+      if (m) {
+        const a = neu("a", "", m[1]);
+        a.href = m[2];
+        a.target = "_blank";
+        a.rel = "noreferrer";
+        li.append(a);
+      } else li.textContent = q;
+      ul.append(li);
+    }
+    d.append(ul);
+    return d;
+  }
+  function texte(eintrag) {
+    const block = neu("div", "tast-texte");
+    for (const [titel, text2] of [["Ausgangsstellung", eintrag.ausgangsstellung], ["Anleitung", eintrag.anleitung], ["Orientierung", eintrag.orientierung], ["Klinik", eintrag.klinik]]) {
+      if (text2) block.append(neu("h3", "", titel), neu("p", "", text2));
+    }
+    if (!eintrag.anleitung && !eintrag.orientierung && !eintrag.klinik) {
+      block.append(neu("p", "tast-leise", "Zu dieser Stelle ist noch keine Anleitung belegt."));
+    }
+    block.append(quellen(eintrag));
+    return block;
+  }
+  function ergaenzeKarte(struktur) {
+    const eintrag = struktur && !atlas2.quiz?.an() ? eintragFuer(liste2, struktur.id) : null;
+    const karte = dokument.getElementById("karte");
+    if (!eintrag || !karte || karte.querySelector(".tast-karte-abschnitt")) return;
+    const block = neu("section", "tast-karte-abschnitt");
+    const aktionen = neu("div", "tast-aktionen");
+    aktionen.append(knopf3("Tasten üben", () => starte({ ids: [eintrag.id] }), "tast-haupt"));
+    block.append(neu("h3", "tast-titel", "Tasten"), texte(eintrag), aktionen);
+    karte.insertBefore(block, karte.querySelector(".karte-fuss"));
+  }
+  function tippeMarker(ort) {
+    if (!hautAn || runde || !ort) return false;
+    const m = haut?.markerBei(ort.x, ort.y);
+    if (!m) return false;
+    const id = strukturDerSeite(m.id, m.x, (k) => Boolean(atlas2.struktur(k)));
+    return atlas2.waehle(id, { fliegen: false });
+  }
+  const kopf = (titel) => {
+    const h = neu("header", "karte-kopf");
+    const t = neu("h2", "", titel);
+    t.tabIndex = -1;
+    const x = neu("button", "schliessen", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "Tast-Übung beenden");
+    x.addEventListener("click", () => beende());
+    h.append(t, x);
+    return h;
+  };
+  function zeigeKarte3(art, kinder) {
+    ui2.tastKarte.zeige((karte) => {
+      karte.replaceChildren(...kinder);
+      karte.dataset.tast = art;
+    }, () => beende());
+    const k = dokument.getElementById("karte");
+    k.scrollTop = 0;
+    k.querySelector("h2")?.focus({ preventScroll: true });
+  }
+  function blickAuf(eintrag) {
+    const [mitte, radius] = GEGEND[eintrag.region] ?? [[0, 0.9, 0], 0.9];
+    atlas2.viewer.fliegeZuAus({ mitte, radius }, VON_HINTEN.has(eintrag.region) ? [0.25, 0.1, -1] : [-0.3, 0.08, 1]);
+  }
+  function stelleFrage() {
+    const eintrag = runde.fragen[runde.i];
+    frage2 = { eintrag, gewertet: frage2?.eintrag === eintrag && frage2.gewertet, ausgang: fortschritt2.karte(schluesselVon3(eintrag.id)) };
+    clearTimeout(durchblickTimer);
+    haut.deckkraft(anteil);
+    haut.zeigeAufloesung(null, null);
+    waehleRoh(null, { karte: false });
+    const kinder = [];
+    if (runde.fragen.length > 1) kinder.push(neu("p", "tast-runde", `Frage ${runde.i + 1} von ${runde.fragen.length}`));
+    const text2 = neu("p", "tast-frage");
+    text2.append("Wo tastest du: ", neu("strong", "", eintrag.name), "?");
+    kinder.push(kopf("Tasten üben"), text2, neu("p", "tast-leise", "Tippe dort auf die Haut. Drehen und zoomen darfst du."));
+    if (eintrag.ausgangsstellung) kinder.push(neu("p", "tast-leise", `Ausgangsstellung: ${eintrag.ausgangsstellung}`));
+    const hinweis = neu("p", "tast-leise");
+    hinweis.id = "tast-hinweis";
+    hinweis.setAttribute("role", "status");
+    const aktionen = neu("div", "tast-aktionen");
+    aktionen.append(knopf3("Ich weiß es nicht", () => loese(null)));
+    kinder.push(hinweis, aktionen);
+    zeigeKarte3("frage", kinder);
+    blickAuf(eintrag);
+    atlas2.setzeTippZiel((id, ort) => {
+      if (!ort || !haut) return;
+      const punkt = haut.trefferBei(ort.x, ort.y);
+      if (punkt) loese(punkt);
+      else hinweis.textContent = "Daneben – tippe auf die Haut.";
+    });
+  }
+  function loese(tipp) {
+    const { eintrag } = frage2;
+    atlas2.setzeTippZiel(() => {
+    });
+    const ziele = eintrag.haut;
+    const cm = tipp ? abstandCm(tipp, ziele) : null;
+    const urteil = tipp ? bewerte2(cm) : { id: "nochmal", text: "Hier liegt es", richtig: false };
+    const erste = !frage2.gewertet;
+    if (erste) {
+      frage2.gewertet = true;
+      fortschritt2.meldeAntwort?.({ kapitel: `tasten|${eintrag.region}`, richtig: urteil.richtig });
+      fortschritt2.bewerte(schluesselVon3(eintrag.id), vorgabe(urteil.richtig) ?? NOTEN[0].id, { ausgang: frage2.ausgang });
+      if (urteil.richtig) {
+        fortschritt2.merke(schluesselVon3(eintrag.id));
+        runde.richtig += 1;
+      }
+    }
+    const ziel = tipp ? naechstesZiel(tipp, ziele) : ziele[0];
+    haut.zeigeAufloesung(tipp, ziel);
+    const id = strukturDerSeite(eintrag.id, ziel[0], (k) => Boolean(atlas2.struktur(k)));
+    waehleRoh(id, { karte: false, fliegen: false, schild: false, glimm: true });
+    atlas2.viewer.zeigeMarker([]);
+    haut.deckkraft(DURCHBLICK);
+    clearTimeout(durchblickTimer);
+    if (!still()) durchblickTimer = setTimeout(() => haut.deckkraft(anteil), DURCHBLICK_MS);
+    const ergebnis = neu("p", "tast-ergebnis");
+    ergebnis.dataset.richtig = urteil.richtig ? "ja" : "nein";
+    ergebnis.setAttribute("role", "status");
+    ergebnis.append(neu("strong", "", urteil.text), neu("span", "", tipp ? `${cmText(cm)} cm daneben` : eintrag.name));
+    const aktionen = neu("div", "tast-aktionen");
+    const weiter = runde.i + 1 < runde.fragen.length;
+    aktionen.append(
+      knopf3("Nochmal", () => stelleFrage()),
+      knopf3(weiter ? "Weiter" : "Fertig", () => weiter ? (runde.i += 1, stelleFrage()) : abschluss(), "tast-haupt")
+    );
+    zeigeKarte3("ergebnis", [kopf(eintrag.name), ergebnis, aktionen, texte(eintrag)]);
+    atlas2.viewer.rueckeInsFreie(ziel);
+  }
+  function abschluss() {
+    const { richtig, fragen } = runde;
+    if (fragen.length === 1) return beende();
+    haut.zeigeAufloesung(null, null);
+    waehleRoh(null, { karte: false });
+    haut.deckkraft(anteil);
+    const aktionen = neu("div", "tast-aktionen");
+    aktionen.append(knopf3("Noch eine Runde", () => starte(), "tast-haupt"), knopf3("Schließen", () => beende()));
+    zeigeKarte3("ergebnis", [kopf("Runde geschafft"), neu("p", "tast-frage", `${richtig} von ${fragen.length} getroffen`), aktionen]);
+  }
+  async function starte({ ids = null, aus = null } = {}) {
+    if (!atlas2.viewer || !liste2.length) return false;
+    if (atlas2.quiz?.an()) {
+      const q = dokument.getElementById("quiz-an");
+      q.checked = false;
+      q.dispatchEvent(new fenster.Event("change", { bubbles: true }));
+    }
+    atlas2.touren?.beende();
+    atlas2.faelle?.schliesse({ fokus: false });
+    atlas2.pruefung?.schliesse?.({ fokus: false });
+    atlas2.bewegung?.schliesse?.();
+    if (atlas2.region() !== "alle") atlas2.setzeRegion("alle");
+    atlas2.allesZeigen();
+    const vorher = runde ? runde.hautVorher : hautAn;
+    const ebenenVorher = runde ? runde.ebenenVorher : atlas2.ebenenAn();
+    if (!await setzeHaut(true)) return false;
+    const fragen = ids ? liste2.filter((t) => ids.includes(t.id)) : waehleRunde(aus ?? liste2, { karte: fortschritt2.karte, hat: fortschritt2.hat, tag: tagVon(fortschritt2.jetzt()), zufall });
+    if (!fragen.length) return false;
+    const vorherTipp = runde ? runde.vorherTipp : atlas2.tippZiel?.() ?? null;
+    waehleRoh(null);
+    runde = { fragen, i: 0, richtig: 0, hautVorher: vorher, ebenenVorher, vorherTipp };
+    frage2 = null;
+    markerAktualisieren();
+    stelleFrage();
+    return true;
+  }
+  function beende() {
+    if (!runde) return;
+    const { hautVorher, ebenenVorher, vorherTipp } = runde;
+    runde = null;
+    frage2 = null;
+    clearTimeout(durchblickTimer);
+    atlas2.setzeTippZiel(vorherTipp);
+    haut.zeigeAufloesung(null, null);
+    haut.deckkraft(anteil);
+    waehleRoh(null, { karte: false });
+    ui2.tastKarte.verberge();
+    for (const [ebene, an] of Object.entries(ebenenVorher)) if (!an && atlas2.ebenenAn()[ebene]) atlas2.zeigeEbene(ebene, false);
+    setzeHaut(hautVorher);
+  }
+  atlas2.waehle = (id, optionen = {}) => {
+    if (runde && id && optionen.karte !== false) beende();
+    return waehleRoh(id, optionen);
+  };
+  return {
+    setzeListe: (neue) => liste2 = neue,
+    liste: () => liste2,
+    kapitel: () => kapitelTasten(liste2),
+    uebeKapitel: (kapitelId2) => {
+      const region2 = kapitelTasten(liste2).find((k) => k.id === kapitelId2)?.region;
+      return region2 ? starte({ aus: liste2.filter((t) => t.region === region2) }) : false;
+    },
+    starte,
+    beende,
+    aktiv: () => runde !== null,
+    setzeHaut,
+    setzeDeckkraft,
+    hautAn: () => hautAn,
+    haut: () => haut,
+    frage: () => frage2?.eintrag ?? null,
+    ergaenzeKarte,
+    tippeMarker,
+    markerAktualisieren
+  };
+}
+
 // app/js/main.js
 var rueckweg = erstelleRueckwegStapel({ fenster: window });
 var ui = baueOberflaeche(document, { rueckweg });
@@ -12835,6 +13534,8 @@ atlas.waehle = (id, { fliegen = true, karte = true, schild = true, zusatz = "", 
   if (struktur?.typ === "nerv" && !atlas.quiz?.an() && !ohneGebiet) zeigeGebiet(struktur);
   return true;
 };
+var tasten = erstelleTastModus({ atlas, ui, fortschritt, ladeModell: () => ladeBytes("haut") });
+atlas.tasten = tasten;
 function zielpunkt(struktur) {
   const anker = struktur.anker ?? [];
   if (anker.length) {
@@ -13007,6 +13708,7 @@ atlas.setzeDoppeltippZiel = (rueckruf) => {
   quizDoppeltipp = rueckruf;
 };
 function nimmWeg(id) {
+  if (tasten.aktiv()) return false;
   if (atlas.quiz?.an()) return quizDoppeltipp?.(id) ?? false;
   if (!atlas.viewer?.nimmWeg(id)) return false;
   if (gewaehlt && (gewaehlt === id || atlas.struktur(gewaehlt)?.knochen?.includes(id))) atlas.waehle(null);
@@ -13050,6 +13752,11 @@ var engstellenGeladen = ladeEngstellen(document).then(
   (fehler) => console.error("Engstellen nicht geladen:", fehler)
   // ohne Engstellen bleibt der Rest bedienbar
 );
+var tastenGeladen = ladeTasten(document).then(
+  (liste2) => tasten.setzeListe(liste2),
+  (fehler) => console.error("Tastpunkte nicht geladen:", fehler)
+  // ohne sie bleibt der Rest bedienbar
+);
 var bewegungenGeladen = ladeBewegungen(document).then(
   (liste2) => bewegung.setzeListe(liste2),
   (fehler) => console.error("Bewegungen nicht geladen:", fehler)
@@ -13059,7 +13766,7 @@ var zustand = new Promise((weiter) => {
   if (typeof hot?.ready === "function") hot.ready((daten) => weiter(daten ?? {}));
   else weiter(hot?.data ?? {});
 });
-atlas.bereit = Promise.all([ladeInhalte(), ladeAnsicht(), zustand, start.beendet, tourenGeladen, engstellenGeladen, bewegungenGeladen]).then(([, , daten]) => {
+atlas.bereit = Promise.all([ladeInhalte(), ladeAnsicht(), zustand, start.beendet, tourenGeladen, engstellenGeladen, bewegungenGeladen, tastenGeladen]).then(([, , daten]) => {
   stelleWiederHer(daten);
   return atlas;
 });
@@ -13078,6 +13785,7 @@ function zeigeKarte2(struktur, zusatz = "") {
     fokus: [...fokusKnoepfe(struktur), ...bewegungsKnoepfe(struktur)]
   });
   if (modell) engstellen.ergaenzeKarte(struktur);
+  if (modell) tasten.ergaenzeKarte(struktur);
 }
 function bewegungsKnoepfe(struktur) {
   if (!struktur || atlas.quiz?.an() || !bewegung.liste().length) return [];
@@ -13285,6 +13993,13 @@ function ladeEbene(name) {
   });
   return ebeneGeladen[name];
 }
+async function ladeBytes(name) {
+  const quelle = await modellQuelle(name);
+  if (typeof quelle !== "string") return quelle;
+  const { ladeMitFortschritt: ladeMitFortschritt2 } = await Promise.resolve().then(() => (init_viewer(), viewer_exports));
+  return ladeMitFortschritt2(quelle, () => {
+  });
+}
 var KONTEXT_HINWEIS = "3D-Ansicht wird neu aufgebaut …";
 async function ladeAnsicht() {
   try {
@@ -13303,7 +14018,7 @@ async function ladeAnsicht() {
     atlas.viewer.nervVorrang = () => !atlas.quiz?.an() && !atlas.nervVorrangAus;
     atlas.viewer.beiDoppeltipp(nimmWeg);
     atlas.viewer.beiWeggenommen((ids) => ui.zeigeWeg(ids.length));
-    atlas.viewer.beiTipp((id) => tippZiel ? tippZiel(id) : atlas.waehle(id, { fliegen: false }));
+    atlas.viewer.beiTipp((id, ort) => tippZiel ? tippZiel(id, ort) : tasten.tippeMarker(ort) || atlas.waehle(id, { fliegen: false }));
     atlas.viewer.beiKontext((zustand2) => {
       if (zustand2 === "verloren") ui.zeigeHinweis(KONTEXT_HINWEIS);
       else if (zustand2 === "zurueck") ui.verbirgHinweis(KONTEXT_HINWEIS);
@@ -13463,6 +14178,10 @@ async function ladeAnsicht() {
         <button type="button" id="blatt-nur">Nur diese Ebene</button>
         <button type="button" id="blatt-isolieren">Isolieren</button>
       </div>
+      <div class="blatt-haut">
+        <label><input type="checkbox" role="switch" id="haut-an"> Haut</label><output id="haut-wert" for="haut-deckkraft">35 %</output>
+        <input type="range" id="haut-deckkraft" min="10" max="70" step="5" value="35" aria-label="Deckkraft der Haut">
+      </div>
       <div class="region" role="radiogroup" aria-label="Region (gilt für alle Ebenen)">
         <span class="region-titel" aria-hidden="true">Region</span>
         <button type="button" role="radio" aria-checked="true" data-region="alle">Alle</button>
@@ -13605,6 +14324,7 @@ async function ladeAnsicht() {
 <script type="application/json" id="daten-touren">{"version":1,"touren":[{"id":"hueftgelenk","titel":"Hüftgelenk: Knochen, Bänder, Muskeln","kurz":"Pfanne, Kopf, Bänder und die Muskeln rund ums Hüftgelenk.","schritte":[{"id":"os-coxae-r","ebenen":["knochen"],"text":"aus 3 Knochen, Wachstumsfugen schließen zwischen 14. und 16. Lebensjahr"},{"id":"acetabulum","ebenen":["knochen"]},{"id":"femur-r","ebenen":["knochen"],"text":"CCD-Winkel (Hals zu Schaft): Erwachsene ca. 125° (Coxa norma)"},{"id":"labrum-acetabuli-r","ebenen":["knochen","baender"],"text":"Im Skript: Labrum acetabuli = knorpeliger Pfannenrand"},{"id":"lig-iliofemorale-r","ebenen":["knochen","baender"],"text":"Im Skript: stärkstes Band des Körpers"},{"id":"lig-pubofemorale-r","ebenen":["knochen","baender"]},{"id":"lig-ischiofemorale-r","ebenen":["knochen","baender"]},{"id":"lig-capitis-femoris-r","ebenen":["knochen","baender"],"text":"ein kleiner Ast im Lig. capitis femoris hilft bei der Versorgung des Femurkopfs"},{"id":"psoas-major-r","ebenen":["knochen","muskeln"]},{"id":"gluteus-medius-r","ebenen":["knochen","muskeln"],"text":"A: Spitze Trochanter major"},{"id":"adductor-longus-r","ebenen":["knochen","muskeln"]}]},{"id":"n-ischiadicus","titel":"N. ischiadicus vom Becken bis zum Fuß","kurz":"Vom Plexus sacralis durch das Gesäß bis in die Fußsohle.","schritte":[{"id":"os-sacrum","ebenen":["knochen"]},{"id":"plexus-sacralis-r","ebenen":["knochen","nerven","muskeln"],"text":"liegt an der hinteren Beckenwand vor dem M. piriformis"},{"id":"n-ischiadicus-r","ebenen":["knochen","nerven","muskeln"],"text":"Durch das Foramen infrapiriforme, unter dem Gluteus maximus nach unten"},{"id":"n-tibialis-r","ebenen":["knochen","nerven","muskeln"],"text":"mittig durch die Fossa poplitea"},{"id":"n-fibularis-communis-r","ebenen":["knochen","nerven","muskeln"],"text":"windet sich um das Collum fibulae (dort tastbar und druckgefährdet)"},{"id":"n-fibularis-profundus-r","ebenen":["knochen","nerven","muskeln"],"text":"Haut zwischen 1. und 2. Zehe"},{"id":"n-suralis-r","ebenen":["knochen","nerven","muskeln"],"text":"Haut am lateralen Fußrand"},{"id":"n-plantaris-medialis-r","ebenen":["knochen","nerven","muskeln"],"text":"kurze Fußsohlenmuskeln"}]},{"id":"pes-anserinus","titel":"Pes anserinus","kurz":"Sartorius, Gracilis, Semitendinosus: drei Sehnen, drei Nerven.","schritte":[{"id":"tibia-r","ebenen":["knochen"]},{"id":"sartorius-r","ebenen":["knochen","muskeln"],"text":"Pes anserinus superficialis, obere Sehne"},{"id":"gracilis-r","ebenen":["knochen","muskeln"],"text":"Pes anserinus superficialis, mittlere Sehne (Condylus medialis tibiae)"},{"id":"semitendinosus-r","ebenen":["knochen","muskeln"],"text":"Pes anserinus superficialis, untere Sehne"},{"id":"n-femoralis-r","ebenen":["knochen","nerven","muskeln"]},{"id":"n-obturatorius-r","ebenen":["knochen","nerven","muskeln"]},{"id":"n-tibialis-r","ebenen":["knochen","nerven","muskeln"]}]},{"id":"rotatorenmanschette","titel":"Rotatorenmanschette","kurz":"Supraspinatus, Infraspinatus, Teres minor, Subscapularis und ihre Nerven.","schritte":[{"id":"scapula-r","ebenen":["knochen"]},{"id":"humerus-r","ebenen":["knochen"]},{"id":"supraspinatus-r","ebenen":["knochen","muskeln"],"text":"Abduktion (bis etwa 15° wichtigster Agonist, dann Deltoideus), Außenrotation; spannt die Gelenkkapsel"},{"id":"infraspinatus-r","ebenen":["knochen","muskeln"],"text":"stärkster Außenrotator"},{"id":"teres-minor-r","ebenen":["knochen","muskeln"],"text":"Außenrotation, Retroversion, Adduktion"},{"id":"subscapularis-r","ebenen":["knochen","muskeln"],"text":"wichtigster Innenrotator"},{"id":"n-suprascapularis-r","ebenen":["knochen","nerven","muskeln"]},{"id":"n-axillaris-r","ebenen":["knochen","nerven","muskeln"],"text":"C5–C6"}]},{"id":"plexus-brachialis","titel":"Plexus brachialis und Armnerven","kurz":"Vom Plexus zu den fünf großen Nerven des Arms.","schritte":[{"id":"plexus-brachialis-r","ebenen":["knochen","nerven","muskeln"],"text":"C5–Th1"},{"id":"n-musculocutaneus-r","ebenen":["knochen","nerven","muskeln"],"text":"durchbohrt den M. coracobrachialis"},{"id":"n-axillaris-r","ebenen":["knochen","nerven","muskeln"],"text":"C5–C6"},{"id":"n-radialis-r","ebenen":["knochen","nerven","muskeln"]},{"id":"n-medianus-r","ebenen":["knochen","nerven","muskeln"]},{"id":"n-ulnaris-r","ebenen":["knochen","nerven","muskeln"],"text":"C8–Th1"}]},{"id":"organe-oberbauch","titel":"Organe im Oberbauch","kurz":"Leber, Gallenblase, Magen, Bauchspeicheldrüse, Zwölffingerdarm, Milz.","schritte":[{"id":"hepar","ebenen":["knochen","organe"],"text":"im rechten Oberbauch direkt unter dem Zwerchfell"},{"id":"vesica-biliaris","ebenen":["knochen","organe"],"text":"an der Unterseite der Leber in der Fossa vesicae felleae"},{"id":"gaster","ebenen":["knochen","organe"],"text":"linker oberer Quadrant des Abdomens, kurz unterhalb des Zwerchfells"},{"id":"pancreas","ebenen":["knochen","organe"],"text":"quer im Oberbauch hinter dem Magen"},{"id":"duodenum","ebenen":["knochen","organe"],"text":"C-förmig um den Pankreaskopf"},{"id":"splen","ebenen":["knochen","organe"],"text":"linker Oberbauch (Regio hypochondriaca sinistra) in der Milznische"}]},{"id":"kopf-hals","titel":"Kopf und Hals: Schädel, Zungenbein, Halsmuskeln","kurz":"Schädelknochen, Zungenbein und die wichtigsten Hals- und Kaumuskeln (außerhalb des Skripts, Quelle auf jeder Karte).","schritte":[{"id":"os-frontale","ebenen":["knochen"],"text":"Er gehört zum Neurocranium."},{"id":"mandibula","ebenen":["knochen"],"text":"ist der größte und stärkste Knochen des Gesichtsschädels"},{"id":"os-hyoideum","ebenen":["knochen"],"text":"besitzt keine Gelenkverbindung zu anderen Knochen"},{"id":"processus-mastoideus","ebenen":["knochen"],"text":"stärker ausgeprägt ist als bei Frauen"},{"id":"sternocleidomastoideus-r","ebenen":["knochen","muskeln"],"text":"Bei beidseitiger Kontraktion führt der Muskel eine Dorsalextension des Kopfes aus."},{"id":"scalenus-anterior-r","ebenen":["knochen","muskeln"],"text":"wirkt so als Atemhilfsmuskel"},{"id":"temporalis-r","ebenen":["knochen","muskeln"],"text":"der stärkste Schließmuskel des Kiefers"},{"id":"masseter-r","ebenen":["knochen","muskeln"],"text":"der mächtigste Kaumuskel"}]},{"id":"zns","titel":"ZNS – vom Gehirn zum Nerv","kurz":"Gehirn, Rückenmark, Cauda equina, Wurzeln und Plexus bis in den Arm – ohne Knochen sichtbar.","schritte":[{"id":"cerebrum","ebenen":["nerven"],"text":"bildet mit ungefähr 80% den größten Teil des menschlichen Gehirns"},{"id":"medulla-spinalis","ebenen":["nerven"],"text":"Es ist eine Verbindungsstruktur zwischen den Nerven der Körperperipherie und dem Gehirn."},{"id":"conus-medullaris","ebenen":["nerven"],"text":"endet beim Erwachsenen meist auf Höhe L1/L2 (Conus medullaris)"},{"id":"cauda-equina","ebenen":["nerven"],"text":"Ansammlung intradural verlaufender Spinalnervenwurzeln am Ende des Rückenmarks"},{"id":"radices-posteriores-r","ebenen":["nerven"],"text":"In die Radix posterior ist jeweils ein Spinalganglion eingeschaltet."},{"id":"plexus-brachialis-r","ebenen":["nerven","muskeln"],"text":"Geflecht aus den ventralen Ästen der Spinalnerven"},{"id":"n-medianus-r","ebenen":["nerven","muskeln"],"text":"Weiter zwischen Flexor digitorum superficialis und profundus zum Handgelenk"}]}]}</script>
 <script type="application/json" id="daten-engstellen">{"version":1,"engstellen":[{"id":"collum-fibulae-r","name":"Collum fibulae","nerv":"n-fibularis-communis-r","seite":"rechts","anker":[[-0.11548,0.38056,-0.04072]],"knochen":[],"genau":true,"saetze":[{"text":"**windet sich um das Collum fibulae** (dort tastbar und druckgefährdet)","quelle":"Abschnitt 5, N. fibularis communis"},{"text":"Druck am Fibulaköpfchen (Beine überschlagen, Gips, Lagerung), auch Fibulafraktur oder Knieluxation → Fußheberschwäche/Steppergang, Spitzklumpfuß","quelle":"Abschnitt 8c (DC N. fibularis communis)"}],"bild":{"art":"bild","titel":"Fallfuß / Steppergang","zeichen":"Hängender Fuß, Aufsetzen mit der Fußspitze, Hüfte und Knie werden stärker gebeugt (Steppergang)","quelle":"Abschnitt 8a (DC Steppergang, DC Peroneusparese)","hinweis":"","ausfall":["tibialis-anterior-r","extensor-digitorum-longus-r","extensor-hallucis-longus-r","fibularis-longus-r","fibularis-brevis-r"],"schwach":[]}},{"id":"collum-fibulae-l","name":"Collum fibulae","nerv":"n-fibularis-communis-l","seite":"links","anker":[[0.11548,0.38056,-0.04072]],"knochen":[],"genau":true,"saetze":[{"text":"**windet sich um das Collum fibulae** (dort tastbar und druckgefährdet)","quelle":"Abschnitt 5, N. fibularis communis"},{"text":"Druck am Fibulaköpfchen (Beine überschlagen, Gips, Lagerung), auch Fibulafraktur oder Knieluxation → Fußheberschwäche/Steppergang, Spitzklumpfuß","quelle":"Abschnitt 8c (DC N. fibularis communis)"}],"bild":{"art":"bild","titel":"Fallfuß / Steppergang","zeichen":"Hängender Fuß, Aufsetzen mit der Fußspitze, Hüfte und Knie werden stärker gebeugt (Steppergang)","quelle":"Abschnitt 8a (DC Steppergang, DC Peroneusparese)","hinweis":"","ausfall":["tibialis-anterior-l","extensor-digitorum-longus-l","extensor-hallucis-longus-l","fibularis-longus-l","fibularis-brevis-l"],"schwach":[]}},{"id":"sulcus-nervi-ulnaris-r","name":"Sulcus nervi ulnaris","nerv":"n-ulnaris-r","seite":"rechts","anker":[[-0.20242,1.09598,-0.03775]],"knochen":[],"genau":true,"saetze":[{"text":"läuft im **Sulcus nervi ulnaris** zwischen Epicondylus medialis und Olecranon (**hinter dem Epicondylus medialis**, hier als Strang tastbar; Stoß löst Schmerz und stromschlagähnliches Gefühl aus, „Musikantenknochen“)","quelle":"Abschnitt 5b, N. ulnaris"},{"text":"**Ulnarisrinnensyndrom** (Sulcus nervi ulnaris, DC, WP)","quelle":"Abschnitt 5b, N. ulnaris (Engstellen)"}],"bild":{"art":"bild","titel":"Krallenhand","zeichen":"Fingergrundgelenke überstreckt, Mittel- und Endgelenke gebeugt, Spreizen/Adduktion aufgehoben","quelle":"Abschnitt 8a (DC Krallenhand, DC Ulnarisparese)","hinweis":"","ausfall":["interossei-dorsales-manus-r","interossei-palmares-r","lumbricales-manus-r","adductor-pollicis-r","flexor-carpi-ulnaris-r","flexor-digitorum-profundus-r"],"schwach":[]}},{"id":"sulcus-nervi-ulnaris-l","name":"Sulcus nervi ulnaris","nerv":"n-ulnaris-l","seite":"links","anker":[[0.20242,1.09598,-0.03775]],"knochen":[],"genau":true,"saetze":[{"text":"läuft im **Sulcus nervi ulnaris** zwischen Epicondylus medialis und Olecranon (**hinter dem Epicondylus medialis**, hier als Strang tastbar; Stoß löst Schmerz und stromschlagähnliches Gefühl aus, „Musikantenknochen“)","quelle":"Abschnitt 5b, N. ulnaris"},{"text":"**Ulnarisrinnensyndrom** (Sulcus nervi ulnaris, DC, WP)","quelle":"Abschnitt 5b, N. ulnaris (Engstellen)"}],"bild":{"art":"bild","titel":"Krallenhand","zeichen":"Fingergrundgelenke überstreckt, Mittel- und Endgelenke gebeugt, Spreizen/Adduktion aufgehoben","quelle":"Abschnitt 8a (DC Krallenhand, DC Ulnarisparese)","hinweis":"","ausfall":["interossei-dorsales-manus-l","interossei-palmares-l","lumbricales-manus-l","adductor-pollicis-l","flexor-carpi-ulnaris-l","flexor-digitorum-profundus-l"],"schwach":[]}},{"id":"sulcus-nervi-radialis-r","name":"Sulcus nervi radialis","nerv":"n-radialis-r","seite":"rechts","anker":[[-0.20792,1.23315,-0.0327]],"knochen":[],"genau":false,"saetze":[{"text":"in den **Canalis/Sulcus nervi radialis** um die Rückseite des Humerus; WP: in der Mitte des Oberarms zwischen Caput laterale und mediale des Triceps, **direkt dem Knochen aufliegend**","quelle":"Abschnitt 5b, N. radialis"},{"text":"mittlere Radialislähmung „Parkbanklähmung“ im Sulcus radialis","quelle":"Abschnitt 8a (DC Fallhand)"}],"bild":{"art":"bild","titel":"Fallhand","zeichen":"Hand hängt schlaff herab, Dorsalextension im Handgelenk nicht oder kaum möglich","quelle":"Abschnitt 8a (DC Fallhand, DC Radialisparese)","hinweis":"Je weiter distal die Läsion, desto weniger fallen aus; die Ellenbogenstreckung (Triceps) fällt nur bei proximaler Schädigung aus (DC).","ausfall":["anconeus-r","brachioradialis-r","extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r","extensor-indicis-r","abductor-pollicis-longus-r","supinator-r","extensor-digitorum-r","extensor-pollicis-longus-r","extensor-pollicis-brevis-r","extensor-carpi-ulnaris-r","extensor-digiti-minimi-r"],"schwach":["triceps-brachii-caput-longum-r","triceps-brachii-caput-laterale-r","triceps-brachii-caput-mediale-r"]}},{"id":"sulcus-nervi-radialis-l","name":"Sulcus nervi radialis","nerv":"n-radialis-l","seite":"links","anker":[[0.20792,1.23315,-0.0327]],"knochen":[],"genau":false,"saetze":[{"text":"in den **Canalis/Sulcus nervi radialis** um die Rückseite des Humerus; WP: in der Mitte des Oberarms zwischen Caput laterale und mediale des Triceps, **direkt dem Knochen aufliegend**","quelle":"Abschnitt 5b, N. radialis"},{"text":"mittlere Radialislähmung „Parkbanklähmung“ im Sulcus radialis","quelle":"Abschnitt 8a (DC Fallhand)"}],"bild":{"art":"bild","titel":"Fallhand","zeichen":"Hand hängt schlaff herab, Dorsalextension im Handgelenk nicht oder kaum möglich","quelle":"Abschnitt 8a (DC Fallhand, DC Radialisparese)","hinweis":"Je weiter distal die Läsion, desto weniger fallen aus; die Ellenbogenstreckung (Triceps) fällt nur bei proximaler Schädigung aus (DC).","ausfall":["anconeus-l","brachioradialis-l","extensor-carpi-radialis-longus-l","extensor-carpi-radialis-brevis-l","extensor-indicis-l","abductor-pollicis-longus-l","supinator-l","extensor-digitorum-l","extensor-pollicis-longus-l","extensor-pollicis-brevis-l","extensor-carpi-ulnaris-l","extensor-digiti-minimi-l"],"schwach":["triceps-brachii-caput-longum-l","triceps-brachii-caput-laterale-l","triceps-brachii-caput-mediale-l"]}},{"id":"supinatorkanal-r","name":"Supinatorkanal (Supinatorloge)","nerv":"n-radialis-r","seite":"rechts","anker":[[-0.24589,1.08731,-0.02807]],"knochen":[],"genau":false,"saetze":[{"text":"**R. profundus** (motorisch): **durchbohrt den M. supinator** (Supinatorloge), windet sich um den Radius in die Extensorenloge","quelle":"Abschnitt 5b, N. radialis"},{"text":"**Untere Radialislähmung** durch Kompression in der **Supinatorloge** (Supinatortunnel-Syndrom, DC)","quelle":"Abschnitt 5b, N. radialis (Ausfall)"}],"bild":{"art":"gebiet","titel":"Supinatortunnel-Syndrom","zeichen":"","quelle":"","hinweis":"Die Quelle nennt die betroffenen Muskeln nicht: gezeigt wird das ganze Versorgungsgebiet des N. radialis.","ausfall":["brachialis-r","triceps-brachii-caput-longum-r","triceps-brachii-caput-laterale-r","triceps-brachii-caput-mediale-r","anconeus-r","brachioradialis-r","extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r","extensor-digitorum-r","extensor-digiti-minimi-r","extensor-carpi-ulnaris-r","supinator-r","abductor-pollicis-longus-r","extensor-pollicis-brevis-r","extensor-pollicis-longus-r","extensor-indicis-r"],"schwach":[]}},{"id":"supinatorkanal-l","name":"Supinatorkanal (Supinatorloge)","nerv":"n-radialis-l","seite":"links","anker":[[0.24589,1.08731,-0.02807]],"knochen":[],"genau":false,"saetze":[{"text":"**R. profundus** (motorisch): **durchbohrt den M. supinator** (Supinatorloge), windet sich um den Radius in die Extensorenloge","quelle":"Abschnitt 5b, N. radialis"},{"text":"**Untere Radialislähmung** durch Kompression in der **Supinatorloge** (Supinatortunnel-Syndrom, DC)","quelle":"Abschnitt 5b, N. radialis (Ausfall)"}],"bild":{"art":"gebiet","titel":"Supinatortunnel-Syndrom","zeichen":"","quelle":"","hinweis":"Die Quelle nennt die betroffenen Muskeln nicht: gezeigt wird das ganze Versorgungsgebiet des N. radialis.","ausfall":["brachialis-l","triceps-brachii-caput-longum-l","triceps-brachii-caput-laterale-l","triceps-brachii-caput-mediale-l","anconeus-l","brachioradialis-l","extensor-carpi-radialis-longus-l","extensor-carpi-radialis-brevis-l","extensor-digitorum-l","extensor-digiti-minimi-l","extensor-carpi-ulnaris-l","supinator-l","abductor-pollicis-longus-l","extensor-pollicis-brevis-l","extensor-pollicis-longus-l","extensor-indicis-l"],"schwach":[]}},{"id":"karpaltunnel-r","name":"Karpaltunnel","nerv":"n-medianus-r","seite":"rechts","anker":[[-0.2637,0.84631,0.02882]],"knochen":[],"genau":false,"saetze":[{"text":"Druckerhöhung im Karpaltunnel komprimiert den N. medianus; **nächtliche** Schmerzen und Kribbeln, vor allem Mittel-, Ring-, später Daumen und Zeigefinger; bei längerem Bestehen Atrophie der Thenarmuskulatur","quelle":"Abschnitt 8b (DC Karpaltunnelsyndrom)"},{"text":"**unter dem Retinaculum flexorum durch den Canalis carpi (Karpaltunnel)** in die Hohlhand","quelle":"Abschnitt 5b, N. medianus"}],"bild":{"art":"bild","titel":"Thenaratrophie (Karpaltunnelsyndrom)","zeichen":"bei längerem Bestehen Atrophie der Thenarmuskulatur","quelle":"Abschnitt 8b, 8a (Medianus-Thenar: Abductor pollicis brevis, Opponens pollicis)","hinweis":"Die Fingerbeuger sind nicht betroffen, ihre Fasern gehen vor dem Karpaltunnel ab (DC).","ausfall":["abductor-pollicis-brevis-r","opponens-pollicis-r"],"schwach":[]}},{"id":"karpaltunnel-l","name":"Karpaltunnel","nerv":"n-medianus-l","seite":"links","anker":[[0.2637,0.84631,0.02882]],"knochen":[],"genau":false,"saetze":[{"text":"Druckerhöhung im Karpaltunnel komprimiert den N. medianus; **nächtliche** Schmerzen und Kribbeln, vor allem Mittel-, Ring-, später Daumen und Zeigefinger; bei längerem Bestehen Atrophie der Thenarmuskulatur","quelle":"Abschnitt 8b (DC Karpaltunnelsyndrom)"},{"text":"**unter dem Retinaculum flexorum durch den Canalis carpi (Karpaltunnel)** in die Hohlhand","quelle":"Abschnitt 5b, N. medianus"}],"bild":{"art":"bild","titel":"Thenaratrophie (Karpaltunnelsyndrom)","zeichen":"bei längerem Bestehen Atrophie der Thenarmuskulatur","quelle":"Abschnitt 8b, 8a (Medianus-Thenar: Abductor pollicis brevis, Opponens pollicis)","hinweis":"Die Fingerbeuger sind nicht betroffen, ihre Fasern gehen vor dem Karpaltunnel ab (DC).","ausfall":["abductor-pollicis-brevis-l","opponens-pollicis-l"],"schwach":[]}},{"id":"loge-de-guyon-r","name":"Loge de Guyon (Canalis ulnaris)","nerv":"n-ulnaris-r","seite":"rechts","anker":[[-0.25298,0.84024,0.03304]],"knochen":["os-pisiforme-r"],"genau":false,"saetze":[{"text":"durch die **Guyon-Loge (Canalis ulnaris)** über dem Retinaculum flexorum, lateral begrenzt vom Os pisiforme, palmar vom Lig. palmare carpi und M. palmaris brevis","quelle":"Abschnitt 5b, N. ulnaris"},{"text":"**Loge-de-Guyon-Syndrom** (DC, WP)","quelle":"Abschnitt 5b, N. ulnaris (Engstellen)"}],"bild":{"art":"bild","titel":"Krallenhand","zeichen":"Fingergrundgelenke überstreckt, Mittel- und Endgelenke gebeugt, Spreizen/Adduktion aufgehoben","quelle":"Abschnitt 8a (DC Krallenhand: Handgelenk, Loge-de-Guyon-Syndrom)","hinweis":"Am Handgelenk fallen Flexor carpi ulnaris und Flexor digitorum profundus nicht aus (sie kommen vor der Engstelle).","ausfall":["interossei-dorsales-manus-r","interossei-palmares-r","lumbricales-manus-r","adductor-pollicis-r"],"schwach":[]}},{"id":"loge-de-guyon-l","name":"Loge de Guyon (Canalis ulnaris)","nerv":"n-ulnaris-l","seite":"links","anker":[[0.25298,0.84024,0.03304]],"knochen":["os-pisiforme-l"],"genau":false,"saetze":[{"text":"durch die **Guyon-Loge (Canalis ulnaris)** über dem Retinaculum flexorum, lateral begrenzt vom Os pisiforme, palmar vom Lig. palmare carpi und M. palmaris brevis","quelle":"Abschnitt 5b, N. ulnaris"},{"text":"**Loge-de-Guyon-Syndrom** (DC, WP)","quelle":"Abschnitt 5b, N. ulnaris (Engstellen)"}],"bild":{"art":"bild","titel":"Krallenhand","zeichen":"Fingergrundgelenke überstreckt, Mittel- und Endgelenke gebeugt, Spreizen/Adduktion aufgehoben","quelle":"Abschnitt 8a (DC Krallenhand: Handgelenk, Loge-de-Guyon-Syndrom)","hinweis":"Am Handgelenk fallen Flexor carpi ulnaris und Flexor digitorum profundus nicht aus (sie kommen vor der Engstelle).","ausfall":["interossei-dorsales-manus-l","interossei-palmares-l","lumbricales-manus-l","adductor-pollicis-l"],"schwach":[]}},{"id":"foramen-infrapiriforme-r","name":"Foramen infrapiriforme","nerv":"n-ischiadicus-r","seite":"rechts","anker":[[-0.06227,0.90917,-0.03123]],"knochen":[],"genau":true,"saetze":[{"text":"Durch das **Foramen infrapiriforme**, unter dem Gluteus maximus nach unten","quelle":"Abschnitt 5, N. ischiadicus"},{"text":"**Piriformis-Syndrom** = Irritation des N. ischiadicus durch den Muskel (DC)","quelle":"Abschnitt 8c, Piriformis"}],"bild":{"art":"gebiet","titel":"Ausfall N. ischiadicus","zeichen":"","quelle":"","hinweis":"Die Quelle nennt kein eigenes Lähmungsbild des N. ischiadicus: gezeigt wird das ganze Versorgungsgebiet.","ausfall":["adductor-magnus-r","biceps-femoris-caput-longum-r","semitendinosus-r","semimembranosus-r","popliteus-r","gastrocnemius-r","soleus-r","plantaris-r","tibialis-posterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r","abductor-hallucis-r","flexor-hallucis-brevis-r","flexor-digitorum-brevis-r","lumbricales-r","adductor-hallucis-r","quadratus-plantae-r","interossei-plantares-r","interossei-dorsales-r","abductor-digiti-minimi-r","flexor-digiti-minimi-brevis-r","opponens-digiti-minimi-r","biceps-femoris-caput-breve-r","fibularis-longus-r","fibularis-brevis-r","tibialis-anterior-r","extensor-hallucis-longus-r","extensor-digitorum-longus-r","fibularis-tertius-r","extensor-digitorum-brevis-r","extensor-hallucis-brevis-r","quadratus-femoris-r"],"schwach":[]}},{"id":"foramen-infrapiriforme-l","name":"Foramen infrapiriforme","nerv":"n-ischiadicus-l","seite":"links","anker":[[0.06227,0.90917,-0.03123]],"knochen":[],"genau":true,"saetze":[{"text":"Durch das **Foramen infrapiriforme**, unter dem Gluteus maximus nach unten","quelle":"Abschnitt 5, N. ischiadicus"},{"text":"**Piriformis-Syndrom** = Irritation des N. ischiadicus durch den Muskel (DC)","quelle":"Abschnitt 8c, Piriformis"}],"bild":{"art":"gebiet","titel":"Ausfall N. ischiadicus","zeichen":"","quelle":"","hinweis":"Die Quelle nennt kein eigenes Lähmungsbild des N. ischiadicus: gezeigt wird das ganze Versorgungsgebiet.","ausfall":["adductor-magnus-l","biceps-femoris-caput-longum-l","semitendinosus-l","semimembranosus-l","popliteus-l","gastrocnemius-l","soleus-l","plantaris-l","tibialis-posterior-l","flexor-digitorum-longus-l","flexor-hallucis-longus-l","abductor-hallucis-l","flexor-hallucis-brevis-l","flexor-digitorum-brevis-l","lumbricales-l","adductor-hallucis-l","quadratus-plantae-l","interossei-plantares-l","interossei-dorsales-l","abductor-digiti-minimi-l","flexor-digiti-minimi-brevis-l","opponens-digiti-minimi-l","biceps-femoris-caput-breve-l","fibularis-longus-l","fibularis-brevis-l","tibialis-anterior-l","extensor-hallucis-longus-l","extensor-digitorum-longus-l","fibularis-tertius-l","extensor-digitorum-brevis-l","extensor-hallucis-brevis-l","quadratus-femoris-l"],"schwach":[]}},{"id":"lacuna-musculorum-r","name":"Lacuna musculorum","nerv":"n-femoralis-r","seite":"rechts","anker":[[-0.07639,0.89614,0.04971]],"knochen":[],"genau":false,"saetze":[{"text":"durch die **Lacuna musculorum** → Iliopsoas, Pectineus, Sartorius, Quadriceps femoris","quelle":"Abschnitt 5, N. femoralis"},{"text":"unter dem Leistenband, lateral (Grenze: Arcus iliopectineus)","quelle":"Abschnitt 5, Durchtrittsstellen"}],"bild":{"art":"bild","titel":"Lähmung N. femoralis","zeichen":"Knie lässt sich nicht strecken, das Bein knickt beim Auftreten ein","quelle":"Abschnitt 8a (DC N. femoralis, DC Femoralisparese)","hinweis":"Hoher Schaden im Becken (vor der Lacuna): zusätzlich Iliopsoas und Pectineus.","ausfall":["rectus-femoris-r","vastus-medialis-r","vastus-lateralis-r","vastus-intermedius-r","sartorius-r"],"schwach":[]}},{"id":"lacuna-musculorum-l","name":"Lacuna musculorum","nerv":"n-femoralis-l","seite":"links","anker":[[0.07639,0.89614,0.04971]],"knochen":[],"genau":false,"saetze":[{"text":"durch die **Lacuna musculorum** → Iliopsoas, Pectineus, Sartorius, Quadriceps femoris","quelle":"Abschnitt 5, N. femoralis"},{"text":"unter dem Leistenband, lateral (Grenze: Arcus iliopectineus)","quelle":"Abschnitt 5, Durchtrittsstellen"}],"bild":{"art":"bild","titel":"Lähmung N. femoralis","zeichen":"Knie lässt sich nicht strecken, das Bein knickt beim Auftreten ein","quelle":"Abschnitt 8a (DC N. femoralis, DC Femoralisparese)","hinweis":"Hoher Schaden im Becken (vor der Lacuna): zusätzlich Iliopsoas und Pectineus.","ausfall":["rectus-femoris-l","vastus-medialis-l","vastus-lateralis-l","vastus-intermedius-l","sartorius-l"],"schwach":[]}},{"id":"tarsaltunnel-r","name":"Tarsaltunnel (Canalis malleolaris)","nerv":"n-tibialis-r","seite":"rechts","anker":[[-0.05275,0.07057,-0.03533]],"knochen":[],"genau":false,"saetze":[{"text":"Tarsaltunnelsyndrom (Kompression im Canalis malleolaris: Fußsohlenschmerz, Sensibilitätsstörung, selten Parese der kurzen Fußmuskeln)","quelle":"Abschnitt 8c (DC N. tibialis)"},{"text":"Hinter dem Malleolus medialis durch den **Tarsaltunnel**","quelle":"Abschnitt 5, N. tibialis"}],"bild":{"art":"bild","titel":"Tarsaltunnelsyndrom","zeichen":"","quelle":"Abschnitt 8c, 8a (alle kurzen Fußsohlenmuskeln über die Nn. plantares)","hinweis":"Selten: Parese der kurzen Fußmuskeln (DC).","ausfall":["abductor-hallucis-r","flexor-hallucis-brevis-r","flexor-digitorum-brevis-r","lumbricales-r","adductor-hallucis-r","quadratus-plantae-r","interossei-plantares-r","interossei-dorsales-r","abductor-digiti-minimi-r","flexor-digiti-minimi-brevis-r","opponens-digiti-minimi-r"],"schwach":[]}},{"id":"tarsaltunnel-l","name":"Tarsaltunnel (Canalis malleolaris)","nerv":"n-tibialis-l","seite":"links","anker":[[0.05275,0.07057,-0.03533]],"knochen":[],"genau":false,"saetze":[{"text":"Tarsaltunnelsyndrom (Kompression im Canalis malleolaris: Fußsohlenschmerz, Sensibilitätsstörung, selten Parese der kurzen Fußmuskeln)","quelle":"Abschnitt 8c (DC N. tibialis)"},{"text":"Hinter dem Malleolus medialis durch den **Tarsaltunnel**","quelle":"Abschnitt 5, N. tibialis"}],"bild":{"art":"bild","titel":"Tarsaltunnelsyndrom","zeichen":"","quelle":"Abschnitt 8c, 8a (alle kurzen Fußsohlenmuskeln über die Nn. plantares)","hinweis":"Selten: Parese der kurzen Fußmuskeln (DC).","ausfall":["abductor-hallucis-l","flexor-hallucis-brevis-l","flexor-digitorum-brevis-l","lumbricales-l","adductor-hallucis-l","quadratus-plantae-l","interossei-plantares-l","interossei-dorsales-l","abductor-digiti-minimi-l","flexor-digiti-minimi-brevis-l","opponens-digiti-minimi-l"],"schwach":[]}},{"id":"skalenusluecke-r","name":"Hintere Skalenuslücke","nerv":"plexus-brachialis-r","seite":"rechts","anker":[],"knochen":["costa-1-r"],"genau":false,"saetze":[{"text":"Die Wurzeln ziehen durch die **hintere Skalenuslücke** (Spalt zwischen M. scalenus anterior und medius)","quelle":"Abschnitt 5b, Plexus brachialis"},{"text":"**Engstelle:** die hintere Skalenuslücke (**Skalenussyndrom**; WP: ulnare Seite von Unterarm und Hand schmerzhaft, bei hängendem Arm schlimmer, Zyanose und Ödem, Adson-Test positiv)","quelle":"Abschnitt 5b, Plexus brachialis (Ausfall)"}],"bild":{"art":"bild","titel":"Untere Plexuslähmung (Klumpke)","zeichen":"Schlaffe Lähmung der kleinen Handmuskeln, Atrophie von Hypothenar und Zwischenknochenräumen, bei ausgeprägter Parese **Krallenhand**","quelle":"Abschnitt 8a (DC Klumpke-Lähmung; Ursache u. a. Skalenus-Syndrom)","hinweis":"Zweitrangig (blasser): Flexor digitorum profundus, Flexor carpi ulnaris, Flexor pollicis longus.","ausfall":["interossei-palmares-r","interossei-dorsales-manus-r","abductor-pollicis-brevis-r","flexor-pollicis-brevis-r","opponens-pollicis-r","adductor-pollicis-r","abductor-digiti-minimi-manus-r"],"schwach":["flexor-digitorum-profundus-r","flexor-carpi-ulnaris-r","flexor-pollicis-longus-r"]}},{"id":"skalenusluecke-l","name":"Hintere Skalenuslücke","nerv":"plexus-brachialis-l","seite":"links","anker":[],"knochen":["costa-1-l"],"genau":false,"saetze":[{"text":"Die Wurzeln ziehen durch die **hintere Skalenuslücke** (Spalt zwischen M. scalenus anterior und medius)","quelle":"Abschnitt 5b, Plexus brachialis"},{"text":"**Engstelle:** die hintere Skalenuslücke (**Skalenussyndrom**; WP: ulnare Seite von Unterarm und Hand schmerzhaft, bei hängendem Arm schlimmer, Zyanose und Ödem, Adson-Test positiv)","quelle":"Abschnitt 5b, Plexus brachialis (Ausfall)"}],"bild":{"art":"bild","titel":"Untere Plexuslähmung (Klumpke)","zeichen":"Schlaffe Lähmung der kleinen Handmuskeln, Atrophie von Hypothenar und Zwischenknochenräumen, bei ausgeprägter Parese **Krallenhand**","quelle":"Abschnitt 8a (DC Klumpke-Lähmung; Ursache u. a. Skalenus-Syndrom)","hinweis":"Zweitrangig (blasser): Flexor digitorum profundus, Flexor carpi ulnaris, Flexor pollicis longus.","ausfall":["interossei-palmares-l","interossei-dorsales-manus-l","abductor-pollicis-brevis-l","flexor-pollicis-brevis-l","opponens-pollicis-l","adductor-pollicis-l","abductor-digiti-minimi-manus-l"],"schwach":["flexor-digitorum-profundus-l","flexor-carpi-ulnaris-l","flexor-pollicis-longus-l"]}},{"id":"laterale-achsel-luecke-r","name":"Laterale Achsellücke","nerv":"n-axillaris-r","seite":"rechts","anker":[[-0.16725,1.35339,-0.02156]],"knochen":[],"genau":true,"saetze":[{"text":"tritt durch die **laterale Achsellücke** (DC: seitlich vom Humerus und langen Trizepskopf eingefasst, der Nerv überquert den Teres major; WP: zwischen Humerus und langem Trizepskopf, oberhalb des Teres major) unter den Deltoideus","quelle":"Abschnitt 5b, N. axillaris"},{"text":"Das Collum chirurgicum bricht besonders häufig, der Nerv ist bei Oberarmbrüchen gefährdet (Bruchstücke, Kallus), bei Schulterluxation kann er überdehnt werden.","quelle":"Abschnitt 5b, N. axillaris (WP)"}],"bild":{"art":"gebiet","titel":"Ausfall N. axillaris","zeichen":"","quelle":"","hinweis":"Die Quellen nennen kein Lähmungsbild: gezeigt wird das Versorgungsgebiet (Deltoideus, Teres minor).","ausfall":["deltoideus-clavicularis-r","deltoideus-acromialis-r","deltoideus-spinalis-r","teres-minor-r"],"schwach":[]}},{"id":"laterale-achsel-luecke-l","name":"Laterale Achsellücke","nerv":"n-axillaris-l","seite":"links","anker":[[0.16725,1.35339,-0.02156]],"knochen":[],"genau":true,"saetze":[{"text":"tritt durch die **laterale Achsellücke** (DC: seitlich vom Humerus und langen Trizepskopf eingefasst, der Nerv überquert den Teres major; WP: zwischen Humerus und langem Trizepskopf, oberhalb des Teres major) unter den Deltoideus","quelle":"Abschnitt 5b, N. axillaris"},{"text":"Das Collum chirurgicum bricht besonders häufig, der Nerv ist bei Oberarmbrüchen gefährdet (Bruchstücke, Kallus), bei Schulterluxation kann er überdehnt werden.","quelle":"Abschnitt 5b, N. axillaris (WP)"}],"bild":{"art":"gebiet","titel":"Ausfall N. axillaris","zeichen":"","quelle":"","hinweis":"Die Quellen nennen kein Lähmungsbild: gezeigt wird das Versorgungsgebiet (Deltoideus, Teres minor).","ausfall":["deltoideus-clavicularis-l","deltoideus-acromialis-l","deltoideus-spinalis-l","teres-minor-l"],"schwach":[]}},{"id":"incisura-scapulae-r","name":"Incisura scapulae","nerv":"n-suprascapularis-r","seite":"rechts","anker":[[-0.1105,1.40019,-0.03804]],"knochen":[],"genau":false,"saetze":[{"text":"**unter dem Lig. transversum scapulae superius durch die Incisura scapulae** (die A. suprascapularis zieht darüber)","quelle":"Abschnitt 5b, N. suprascapularis"},{"text":"Ausfall bzw. Engstelle: **Incisura-scapulae-Syndrom** (DC, WP); WP: Ausfall der Rotatorenmanschette, erhöhte Luxationsgefahr des Humeruskopfes.","quelle":"Abschnitt 5b, N. suprascapularis"}],"bild":{"art":"gebiet","titel":"Ausfall N. suprascapularis","zeichen":"","quelle":"","hinweis":"Die Quellen nennen kein Lähmungsbild: gezeigt wird das Versorgungsgebiet (Supraspinatus, Infraspinatus).","ausfall":["supraspinatus-r","infraspinatus-r"],"schwach":[]}},{"id":"incisura-scapulae-l","name":"Incisura scapulae","nerv":"n-suprascapularis-l","seite":"links","anker":[[0.1105,1.40019,-0.03804]],"knochen":[],"genau":false,"saetze":[{"text":"**unter dem Lig. transversum scapulae superius durch die Incisura scapulae** (die A. suprascapularis zieht darüber)","quelle":"Abschnitt 5b, N. suprascapularis"},{"text":"Ausfall bzw. Engstelle: **Incisura-scapulae-Syndrom** (DC, WP); WP: Ausfall der Rotatorenmanschette, erhöhte Luxationsgefahr des Humeruskopfes.","quelle":"Abschnitt 5b, N. suprascapularis"}],"bild":{"art":"gebiet","titel":"Ausfall N. suprascapularis","zeichen":"","quelle":"","hinweis":"Die Quellen nennen kein Lähmungsbild: gezeigt wird das Versorgungsgebiet (Supraspinatus, Infraspinatus).","ausfall":["supraspinatus-l","infraspinatus-l"],"schwach":[]}}]}</script>
 <script type="application/json" id="daten-bewegungen">{"version":1,"bewegungen":[{"id":"huefte-flexion","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Flexion (Beugung)","ausgangsstellung":"RL, Hüfte 0°","drehpunkt":"Trochanter major","gegenbewegung":["huefte-extension"],"agonisten":["psoas-major-r","iliacus-r","rectus-femoris-r"],"synergisten":["tensor-fasciae-latae-r","sartorius-r","gluteus-medius-r","gluteus-minimus-r","pectineus-r","adductor-longus-r","adductor-brevis-r","gracilis-r"],"antagonisten":["gluteus-maximus-r","biceps-femoris-caput-longum-r","semitendinosus-r","semimembranosus-r","adductor-magnus-r","piriformis-r","obturatorius-internus-r","gemellus-superior-r","gemellus-inferior-r","quadratus-femoris-r"],"hinweis":"Mittel 125° liegt zwischen NNM-Standard (120°) und Skript (130°). Literaturbereich laut A4-Abgleich: 120–140°. Physiopedia nennt mit 100° den niedrigsten Wert. Arbeitsweise: Iliopsoas = stärkster Hüftbeuger; beidseitig: Aufrichten des Rumpfes aus der Rückenlage (Iliacus). Rectus femoris: mehr Kraft in der Hüfte bei gebeugtem Knie. Sartorius: Schneidersitz","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":125,"spanne":[100,140],"rang":{"1":["psoas-major-r","iliacus-r"],"2":["rectus-femoris-r"]}},{"id":"huefte-extension","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Extension (Streckung)","ausgangsstellung":"RL, SL oder BL, Hüfte 0°, Gegenbein im Thomas-Handgriff","drehpunkt":"Trochanter major","gegenbewegung":["huefte-flexion"],"agonisten":["gluteus-maximus-r","biceps-femoris-caput-longum-r","semitendinosus-r","semimembranosus-r"],"synergisten":["gluteus-medius-r","gluteus-minimus-r","adductor-magnus-r","piriformis-r","obturatorius-internus-r","gemellus-superior-r","gemellus-inferior-r","quadratus-femoris-r"],"antagonisten":["psoas-major-r","iliacus-r","rectus-femoris-r","tensor-fasciae-latae-r","sartorius-r","pectineus-r","adductor-longus-r","adductor-brevis-r","gracilis-r"],"hinweis":"Streuung 10–30°: DGUV-nahe Quellen (WP-NNM, DC-NNM, Skript) 10°, Lehrbuch-/Wiki-Angaben 20–30°. A4-Abgleich: 10–20°. Arbeitsweise: Gluteus maximus: für den aufrechten Gang unerlässlich; verhindert bei fixiertem Bein das Abkippen des Beckens nach vorn. Ausfall: Probleme beim Aufstehen und Treppensteigen (DC)","quellen":["Muskeln: A4; A3 (DC, WP); Klinik DC (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":15,"spanne":[10,30],"rang":{"1":["gluteus-maximus-r"],"2":["biceps-femoris-caput-longum-r","semitendinosus-r","semimembranosus-r"]}},{"id":"huefte-abduktion","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Abduktion (Abspreizen)","ausgangsstellung":"RL, Hüfte 0°, Becken fixiert","drehpunkt":"SIAS","gegenbewegung":["huefte-adduktion"],"agonisten":["gluteus-medius-r","gluteus-minimus-r","tensor-fasciae-latae-r"],"synergisten":["piriformis-r","gluteus-maximus-r"],"antagonisten":["adductor-magnus-r","adductor-longus-r","adductor-brevis-r","pectineus-r","gracilis-r","obturatorius-externus-r","gluteus-maximus-r","quadratus-femoris-r"],"hinweis":"Zählung: WP-NNM und DC-NNM nennen 45°, Skript und WP-Hüfte 50°. Arbeitsweise: Gluteus medius = wichtigster Abduktor: verhindert beim Einbeinstand das Absinken des Beckens zur Spielbeinseite. Gluteus minimus stabilisiert mit dem Gluteus medius beim Gehen das Becken","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode"],"normwert":50,"spanne":[45,50],"rang":{"1":["gluteus-medius-r","gluteus-minimus-r"],"2":["tensor-fasciae-latae-r"]}},{"id":"huefte-adduktion","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Adduktion (Heranführen)","ausgangsstellung":"RL, Hüfte 0°, Becken fixiert","drehpunkt":"SIAS","gegenbewegung":["huefte-abduktion"],"agonisten":["adductor-magnus-r","adductor-longus-r"],"synergisten":["obturatorius-externus-r","pectineus-r","adductor-brevis-r","gracilis-r","gluteus-maximus-r","quadratus-femoris-r"],"antagonisten":["gluteus-medius-r","gluteus-minimus-r","tensor-fasciae-latae-r","piriformis-r","gluteus-maximus-r"],"hinweis":"Arbeitsweise: Pectineus stabilisiert das Becken in Frontal- und Sagittalebene (DC)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode"],"normwert":30,"spanne":[30,30],"rang":{"1":["adductor-magnus-r"],"2":["adductor-longus-r"]}},{"id":"huefte-innenrotation","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Innenrotation","ausgangsstellung":"RL mit gestrecktem Bein oder Hüfte + Knie 90° gebeugt; alternativ BL mit Knie 90°","gegenbewegung":["huefte-aussenrotation"],"agonisten":["gluteus-medius-r","gluteus-minimus-r","tensor-fasciae-latae-r"],"synergisten":["adductor-magnus-r"],"antagonisten":["gluteus-maximus-r","piriformis-r","obturatorius-internus-r","gemellus-superior-r","gemellus-inferior-r","quadratus-femoris-r","gluteus-medius-r","gluteus-minimus-r","adductor-magnus-r","sartorius-r","biceps-femoris-caput-longum-r","psoas-major-r","iliacus-r"],"hinweis":"Wikipedia (Hüftgelenk) nennt 40° sowohl bei gestrecktem als auch bei 90° gebeugtem Hüftgelenk. Arbeitsweise: Piriformis wird ab etwa 80° Hüftflexion Innenrotator (DC)","quellen":["Muskeln: A4; A3 (DC) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode"],"normwert":40,"spanne":[40,40],"rang":{"1":["gluteus-medius-r","gluteus-minimus-r"],"2":["tensor-fasciae-latae-r"]}},{"id":"huefte-aussenrotation","gelenk":"Hüftgelenk (Art. coxae)","bewegung":"Außenrotation","ausgangsstellung":"wie Innenrotation","gegenbewegung":["huefte-innenrotation"],"agonisten":["gluteus-maximus-r","piriformis-r","obturatorius-internus-r","gemellus-superior-r","gemellus-inferior-r","quadratus-femoris-r"],"synergisten":["gluteus-medius-r","gluteus-minimus-r","adductor-magnus-r","sartorius-r","biceps-femoris-caput-longum-r","psoas-major-r","iliacus-r"],"antagonisten":["gluteus-medius-r","gluteus-minimus-r","tensor-fasciae-latae-r","adductor-magnus-r"],"hinweis":"Wikipedia (Hüftgelenk): bei 90° gebeugter Hüfte 50°, bei gestreckter nur 30°. Hier zählt der Wert der gebeugten Hüfte (passt zur Skript-Ausgangsstellung). Mit 30° gerechnet: Mittel 45°. Arbeitsweise: Quadratus femoris = nach dem Gluteus maximus zweitstärkster Außenrotator (WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/H%C3%BCftgelenk","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Neutral-Null-Methode"],"normwert":50,"spanne":[50,50],"rang":{"1":["gluteus-maximus-r"],"2":["piriformis-r","obturatorius-internus-r","gemellus-superior-r","gemellus-inferior-r","quadratus-femoris-r"]}},{"id":"knie-flexion","gelenk":"Kniegelenk (Art. genus)","bewegung":"Flexion (Beugung)","ausgangsstellung":"RL, BL oder Sitz, Knie 0°","drehpunkt":"lateraler Kniegelenkspalt","gegenbewegung":["knie-extension"],"agonisten":["biceps-femoris-caput-longum-r","biceps-femoris-caput-breve-r","semimembranosus-r","semitendinosus-r","sartorius-r","gracilis-r","gastrocnemius-r","popliteus-r"],"synergisten":[],"antagonisten":["rectus-femoris-r","vastus-medialis-r","vastus-lateralis-r","vastus-intermedius-r"],"hinweis":"Widerspruch aufgelöst: NNM-Skript 150°, Anatomie-Skript 130°. A4 nennt Synergisten nicht getrennt; Plantaris (schwache Knieflexion, A3) bleibt draußen. WP „bis etwa 160°“ ist eine Obergrenze (passiv nahe). Arbeitsweise: Popliteus beugt das bereits gebeugte Knie und hebt die Schlussrotation auf; Sartorius: Schneidersitz (Hüfte + Knie beugen)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, NNM-Skript (content/zusammenfassung.md, Abschnitt 4)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Kniegelenk","https://flexikon.doccheck.com/de/Knee_joint","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":140,"spanne":[130,160]},{"id":"knie-extension","gelenk":"Kniegelenk (Art. genus)","bewegung":"Extension (Streckung)","ausgangsstellung":"RL, Knie 0°","drehpunkt":"lateraler Kniegelenkspalt","gegenbewegung":["knie-flexion"],"agonisten":["rectus-femoris-r","vastus-medialis-r","vastus-lateralis-r","vastus-intermedius-r"],"synergisten":[],"antagonisten":["biceps-femoris-caput-longum-r","biceps-femoris-caput-breve-r","semimembranosus-r","semitendinosus-r","sartorius-r","gracilis-r","gastrocnemius-r","popliteus-r"],"hinweis":"Widerspruch aufgelöst: NNM-Skript 0–5°, Anatomie-Skript 5–10°. Überstreckung (passiv) bis 5–10° laut DC-Knie nicht mitgezählt, dort nur die aktive Streckung bis 0°. Arbeitsweise: Vastus medialis (distaler Anteil) zentriert die Patella gegen den Seitwärtszug. Rectus femoris: zweigelenkig, wirkt auch als Hüftbeuger. Ischiokrurale helfen bei fixiertem Unterschenkel mit (Lombardsches Paradoxon, WP)","quellen":["Muskeln: A4; A3 (DC, WP); Hinweis in Abschnitt 3 (WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, NNM-Skript (content/zusammenfassung.md, Abschnitt 4)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Kniegelenk","https://flexikon.doccheck.com/de/Knee_joint","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":5,"spanne":[0,10]},{"id":"knie-innenrotation","gelenk":"Kniegelenk (Art. genus)","bewegung":"Innenrotation (Endorotation, Knie gebeugt)","ausgangsstellung":"Knie 90° gebeugt","drehpunkt":"lateraler Kniegelenkspalt","gegenbewegung":["knie-aussenrotation"],"agonisten":["semimembranosus-r","semitendinosus-r"],"synergisten":["sartorius-r","gracilis-r","popliteus-r"],"antagonisten":["biceps-femoris-caput-longum-r","biceps-femoris-caput-breve-r","vastus-lateralis-r"],"hinweis":"Rotation nur im gebeugten Knie (Kollateralbänder entspannt). Wikipedia nennt außerdem „in Beugehaltung 20–45° nach innen rotierbar“ (anderer Messansatz, nicht mitgezählt).","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/Kniegelenk","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Knee_joint"],"normwert":10,"spanne":[10,10]},{"id":"knie-aussenrotation","gelenk":"Kniegelenk (Art. genus)","bewegung":"Außenrotation (Exorotation, Knie gebeugt)","ausgangsstellung":"Knie 90° gebeugt","drehpunkt":"lateraler Kniegelenkspalt","gegenbewegung":["knie-innenrotation"],"agonisten":["biceps-femoris-caput-longum-r","biceps-femoris-caput-breve-r"],"synergisten":["vastus-lateralis-r"],"antagonisten":["semimembranosus-r","semitendinosus-r","sartorius-r","gracilis-r","popliteus-r"],"hinweis":"Wikipedia nennt außerdem „in Beugehaltung 10–20° nach außen“ (anderer Messansatz, nicht mitgezählt). Arbeitsweise: Biceps femoris Caput longum = als einziger Muskel Außenrotation im gebeugten Knie (DC, WP). Rotation geht nur gebeugt, weil die Kollateralbänder dann entspannt sind (A4)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/Kniegelenk","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Knee_joint"],"normwert":35,"spanne":[30,35]},{"id":"osg-dorsalextension","gelenk":"Oberes Sprunggelenk (OSG)","bewegung":"Dorsalextension (Fußheben)","ausgangsstellung":"RL, Knie mittel gebeugt (Knierolle), Fuß 0° (rechter Winkel zum Unterschenkel)","drehpunkt":"Malleolus lateralis","gegenbewegung":["osg-plantarflexion"],"agonisten":["tibialis-anterior-r"],"synergisten":["extensor-hallucis-longus-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"antagonisten":["gastrocnemius-r","soleus-r","tibialis-posterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r","fibularis-longus-r","fibularis-brevis-r"],"hinweis":"Streuung 20–30°. Gumpert (20°) ist der niedrigste Wert. Arbeitsweise: Tibialis anterior stabilisiert beim Gehen das Sprunggelenk und bildet mit dem Fibularis longus den „Steigbügel“ (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Fu%C3%9Fgelenk","https://flexikon.doccheck.com/de/Articulatio_talocruralis","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":25,"spanne":[20,30],"rang":{"1":["tibialis-anterior-r"]}},{"id":"osg-plantarflexion","gelenk":"Oberes Sprunggelenk (OSG)","bewegung":"Plantarflexion (Fußsenken)","ausgangsstellung":"wie Dorsalextension","drehpunkt":"Malleolus lateralis","gegenbewegung":["osg-dorsalextension"],"agonisten":["gastrocnemius-r","soleus-r"],"synergisten":["tibialis-posterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r","fibularis-longus-r","fibularis-brevis-r"],"antagonisten":["tibialis-anterior-r","extensor-hallucis-longus-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"hinweis":"Streuung 40–50°. Arbeitsweise: Soleus hält den Unterschenkel im OSG nach vorn aufrecht und sichert den Stand (DC). Flexor hallucis longus: wichtig für das Abrollen im Standbein (DC, WP). Flexor digitorum longus: wichtig in der Abstoßphase (DC)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Fu%C3%9Fgelenk","https://flexikon.doccheck.com/de/Articulatio_talocruralis","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":45,"spanne":[40,50],"rang":{"1":["gastrocnemius-r","soleus-r"]}},{"id":"usg-supination","gelenk":"Unteres Sprunggelenk (USG) und Fuß","bewegung":"Supination (Begriff NNM-Skript, ganzer Fuß)","ausgangsstellung":"Fuß steht am Bankende auf","drehpunkt":"5. Strahl","gegenbewegung":["usg-pronation"],"agonisten":["gastrocnemius-r","soleus-r","tibialis-posterior-r"],"synergisten":["tibialis-anterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r"],"antagonisten":["fibularis-longus-r","fibularis-brevis-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"hinweis":"Begriffsgruppe Pronation/Supination (NNM-Skript USG-Teil, Anatomie-Skript ganzer Fuß). Nur zwei Skript-Werte, daher dünne Datenlage. Nicht mit Inversion/Eversion (USG allein) mischen. Arbeitsweise: Tibialis posterior stabilisiert mit Fibularis longus und Adductor hallucis (Caput transversum) das Quergewölbe (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, NNM-Skript (content/zusammenfassung.md, Abschnitt 4)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)"],"normwert":45,"spanne":[25,60],"rang":{"1":["gastrocnemius-r","soleus-r"],"2":["tibialis-posterior-r"]}},{"id":"usg-inversion","gelenk":"Unteres Sprunggelenk (USG) und Fuß","bewegung":"Inversion (Begriff Anatomie-Skript, USG allein)","ausgangsstellung":"Fuß steht am Bankende auf","drehpunkt":"5. Strahl","gegenbewegung":["usg-eversion"],"agonisten":["gastrocnemius-r","soleus-r","tibialis-posterior-r"],"synergisten":["tibialis-anterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r"],"antagonisten":["fibularis-longus-r","fibularis-brevis-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"hinweis":"Begriffsgruppe Eversion/Inversion (USG allein, Anatomie-Skript und Lehrbuch). Getrennt von Pronation/Supination des ganzen Fußes gemittelt. WP und DC nennen dieselben Zahlen (20/35), vermutlich gleiche Primärquelle; hier trotzdem beide gezählt (verschiedene Artikel). Muskeln wie Supination. Arbeitsweise: Tibialis posterior stabilisiert mit Fibularis longus und Adductor hallucis (Caput transversum) das Quergewölbe (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/Fu%C3%9Fgelenk","https://flexikon.doccheck.com/de/Articulatio_subtalaris"],"normwert":30,"spanne":[20,35],"rang":{"1":["gastrocnemius-r","soleus-r"],"2":["tibialis-posterior-r"]}},{"id":"usg-pronation","gelenk":"Unteres Sprunggelenk (USG) und Fuß","bewegung":"Pronation (Begriff NNM-Skript, ganzer Fuß)","ausgangsstellung":"Fuß steht am Bankende auf","drehpunkt":"1. Strahl","gegenbewegung":["usg-supination"],"agonisten":["fibularis-longus-r"],"synergisten":["fibularis-brevis-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"antagonisten":["gastrocnemius-r","soleus-r","tibialis-posterior-r","tibialis-anterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r"],"hinweis":"Begriffsgruppe Pronation/Supination (NNM-Skript USG-Teil, Anatomie-Skript ganzer Fuß). Nur zwei Skript-Werte, daher dünne Datenlage. Nicht mit Inversion/Eversion (USG allein) mischen. Arbeitsweise: Fibularis longus verspannt das Quergewölbe, Gegenspieler des Tibialis anterior („Steigbügel“) (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, NNM-Skript (content/zusammenfassung.md, Abschnitt 4)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)"],"normwert":25,"spanne":[15,30],"rang":{"1":["fibularis-longus-r"]}},{"id":"usg-eversion","gelenk":"Unteres Sprunggelenk (USG) und Fuß","bewegung":"Eversion (Begriff Anatomie-Skript, USG allein)","ausgangsstellung":"Fuß steht am Bankende auf","drehpunkt":"1. Strahl","gegenbewegung":["usg-inversion"],"agonisten":["fibularis-longus-r"],"synergisten":["fibularis-brevis-r","extensor-digitorum-longus-r","fibularis-tertius-r"],"antagonisten":["gastrocnemius-r","soleus-r","tibialis-posterior-r","tibialis-anterior-r","flexor-digitorum-longus-r","flexor-hallucis-longus-r"],"hinweis":"Begriffsgruppe Eversion/Inversion (USG allein). Getrennt von Pronation/Supination des ganzen Fußes gemittelt. WP und DC nennen dieselben Zahlen, vermutlich gleiche Primärquelle; hier beide gezählt. Muskeln wie Pronation. Arbeitsweise: Fibularis longus verspannt das Quergewölbe, Gegenspieler des Tibialis anterior („Steigbügel“) (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4, Anatomie-Skript (content/zusammenfassung.md, Abschnitt 4)","https://de.wikipedia.org/wiki/Fu%C3%9Fgelenk","https://flexikon.doccheck.com/de/Articulatio_subtalaris"],"normwert":15,"spanne":[10,20],"rang":{"1":["fibularis-longus-r"]}},{"id":"zehe1-mtp-extension","gelenk":"Zehengelenke","bewegung":"Großzehe, Grundgelenk (MTP I): Extension","ausgangsstellung":"Zehe in 0°","gegenbewegung":["zehe1-mtp-flexion"],"agonisten":["extensor-hallucis-longus-r","extensor-hallucis-brevis-r"],"synergisten":[],"antagonisten":["flexor-hallucis-longus-r","flexor-hallucis-brevis-r"],"hinweis":"Widerspruch aufgelöst, drei Quellen: Skript 45° (laut A4-Abgleich vertauscht), Norkin 70°, QUT 70–90°. Ohne den Skript-Wert wäre das Mittel 75°. Im Unterricht nachfragen.","quellen":["Muskeln: A4; A3 (DC) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://highered.mheducation.com/sites/0071474013/student_view0/chapter8/goniometry.html (Norkin & White, Measurement of Joint Motion) (nur über Websuche belegt, Seite nicht abrufbar)","https://podiatry-anatomy-app.qut.edu.au/content/joints/1st-mtp-joint-rom.html (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":65,"spanne":[45,80]},{"id":"zehe1-mtp-flexion","gelenk":"Zehengelenke","bewegung":"Großzehe, Grundgelenk (MTP I): Flexion","ausgangsstellung":"Zehe in 0°","gegenbewegung":["zehe1-mtp-extension"],"agonisten":["flexor-hallucis-longus-r","flexor-hallucis-brevis-r"],"synergisten":["abductor-hallucis-r"],"antagonisten":["extensor-hallucis-longus-r","extensor-hallucis-brevis-r"],"hinweis":"Widerspruch aufgelöst, drei Quellen: Skript 70° (laut A4-Abgleich vertauscht), Norkin 45°, QUT ca. 45°. Ohne den Skript-Wert wäre das Mittel 45°. Im Unterricht nachfragen. Arbeitsweise: Flexor hallucis brevis hilft beim Abstoßen des Fußes beim Gehen, Laufen, Springen (DC, WP). Flexor hallucis longus: Abrollen im Standbein (DC, WP)","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://highered.mheducation.com/sites/0071474013/student_view0/chapter8/goniometry.html (Norkin & White, Measurement of Joint Motion) (nur über Websuche belegt, Seite nicht abrufbar)","https://podiatry-anatomy-app.qut.edu.au/content/joints/1st-mtp-joint-rom.html (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":55,"spanne":[45,70]},{"id":"zehe1-ip-flexion","gelenk":"Zehengelenke","bewegung":"Großzehe, Endgelenk (IP): Flexion","ausgangsstellung":"Zehe in 0°","gegenbewegung":[],"agonisten":["flexor-hallucis-longus-r"],"synergisten":[],"antagonisten":[],"hinweis":"Nur Skript 80° und Norkin 90°. Der A4-Abgleich nennt „0/0/90 (mehrere Quellen)“.","quellen":["Muskeln: A4 (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://highered.mheducation.com/sites/0071474013/student_view0/chapter8/goniometry.html (Norkin & White, Measurement of Joint Motion) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":85,"spanne":[80,90]},{"id":"zehen2-5-mtp-extension","gelenk":"Zehengelenke","bewegung":"Zehen II–V, Grundgelenke (MTP): Extension","ausgangsstellung":"Zehe in 0°","gegenbewegung":["zehen2-5-mtp-flexion"],"agonisten":["extensor-digitorum-longus-r","extensor-digitorum-brevis-r"],"synergisten":[],"antagonisten":["flexor-digitorum-longus-r","lumbricales-r","interossei-plantares-r","interossei-dorsales-r"],"hinweis":"Skript und Norkin stimmen überein (40°).","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://highered.mheducation.com/sites/0071474013/student_view0/chapter8/goniometry.html (Norkin & White, Measurement of Joint Motion) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":40,"spanne":[40,40]},{"id":"zehen2-5-mtp-flexion","gelenk":"Zehengelenke","bewegung":"Zehen II–V, Grundgelenke (MTP): Flexion","ausgangsstellung":"Zehe in 0°","gegenbewegung":["zehen2-5-mtp-extension"],"agonisten":["flexor-digitorum-longus-r","lumbricales-r","interossei-plantares-r","interossei-dorsales-r"],"synergisten":["flexor-digitorum-brevis-r","quadratus-plantae-r"],"antagonisten":["extensor-digitorum-longus-r","extensor-digitorum-brevis-r"],"hinweis":"Widerspruch aufgelöst, zwei Quellen: Skript 80°, Norkin 40°. Der A4-Abgleich nennt „40/0/40 (mehrere Quellen)“. Ohne Skript-Wert wäre das Mittel 40°. Im Unterricht nachfragen.","quellen":["Muskeln: A4; A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://highered.mheducation.com/sites/0071474013/student_view0/chapter8/goniometry.html (Norkin & White, Measurement of Joint Motion) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":60,"spanne":[40,80]},{"id":"zehen2-5-pip-flexion","gelenk":"Zehengelenke","bewegung":"Zehen II–V, Mittelgelenke (PIP): Flexion","ausgangsstellung":"Zehe in 0°","gegenbewegung":[],"agonisten":["flexor-digitorum-longus-r","flexor-digitorum-brevis-r"],"synergisten":[],"antagonisten":[],"hinweis":"OrthopaedicsOne-Wert kommt nur über den A4-Abgleich (passiv gemessen).","quellen":["Muskeln: A4 (siehe docs/inhalte/bewegungen.md)","Skript A4 (content/zusammenfassung.md, Abschnitt 4)","https://www.orthopaedicsone.com/orthopaedicsone-articles-lesser-toe-joints-passive-range-of-motion/ (passiv gemessen; nur über den Abgleich in Skript-Abschnitt 4 belegt, Seite nicht abrufbar)"],"normwert":35,"spanne":[35,35]},{"id":"zehe1-abduktion","gelenk":"Zehengelenke","bewegung":"Großzehe: Abduktion","gegenbewegung":["zehe1-adduktion"],"agonisten":["abductor-hallucis-r"],"synergisten":[],"antagonisten":["adductor-hallucis-r"],"hinweis":"Nur Sichtbefund, kein Normwert in den Quellen. Arbeitsweise: Abductor hallucis verspannt das Längsgewölbe (DC, WP)","quellen":["Muskeln: A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"zehe1-adduktion","gelenk":"Zehengelenke","bewegung":"Großzehe: Adduktion","gegenbewegung":["zehe1-abduktion"],"agonisten":["adductor-hallucis-r"],"synergisten":[],"antagonisten":["abductor-hallucis-r"],"hinweis":"Nur Sichtbefund, kein Normwert in den Quellen. Arbeitsweise: Adductor hallucis unterstützt die Querverspannung des Fußgewölbes (DC, WP)","quellen":["Muskeln: A3 (DC, WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"zehen2-5-abduktion","gelenk":"Zehengelenke","bewegung":"Zehen II–V: Abduktion","gegenbewegung":["zehen2-5-adduktion"],"agonisten":["interossei-dorsales-r"],"synergisten":[],"antagonisten":["interossei-plantares-r"],"hinweis":"Nur Sichtbefund, kein Normwert in den Quellen.","quellen":["Muskeln: A3 (DC) (siehe docs/inhalte/bewegungen.md)"]},{"id":"zehen2-5-adduktion","gelenk":"Zehengelenke","bewegung":"Zehen II–V: Adduktion","gegenbewegung":["zehen2-5-abduktion"],"agonisten":["interossei-plantares-r"],"synergisten":["lumbricales-r"],"antagonisten":["interossei-dorsales-r"],"hinweis":"Nur Sichtbefund, kein Normwert in den Quellen.","quellen":["Muskeln: A3 (DC) (siehe docs/inhalte/bewegungen.md)"]},{"id":"kleinzehe-abduktion","gelenk":"Zehengelenke","bewegung":"Kleinzehe: Abduktion","gegenbewegung":[],"agonisten":["abductor-digiti-minimi-r"],"synergisten":[],"antagonisten":[],"hinweis":"Nur Sichtbefund, kein Normwert in den Quellen. Arbeitsweise: Verspannt das Längsgewölbe (DC)","quellen":["Muskeln: A3 (DC) (siehe docs/inhalte/bewegungen.md)"]},{"id":"schulter-anteversion","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Anteversion (Vorheben)","gegenbewegung":["schulter-retroversion"],"agonisten":["deltoideus-clavicularis-r","pectoralis-major-r"],"synergisten":["deltoideus-acromialis-r","coracobrachialis-r","biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r"],"antagonisten":["deltoideus-spinalis-r","teres-major-r","teres-minor-r","latissimus-dorsi-r","triceps-brachii-caput-longum-r"],"hinweis":"Messdefinition: Gesamtbewegung des Arms (NNM, Schultergelenk + Schultergürtel + Wirbelsäule). Das Schultergelenk allein erreicht nur etwa 90° (WP, DC); mit 90° gerechnet wäre das Ergebnis eine andere Größe und nicht vergleichbar. Hier nicht gemittelt. Arbeitsweise: Armerhebung über die Horizontale braucht zusätzlich den Schultergürtel (Serratus anterior: Anteversion und Elevation des Arms; siehe Schultergürtel)","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":170,"spanne":[160,180]},{"id":"schulter-retroversion","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Retroversion (Rückheben)","gegenbewegung":["schulter-anteversion"],"agonisten":["deltoideus-spinalis-r","teres-major-r","teres-minor-r"],"synergisten":["deltoideus-acromialis-r","latissimus-dorsi-r","triceps-brachii-caput-longum-r"],"antagonisten":["deltoideus-clavicularis-r","pectoralis-major-r","coracobrachialis-r","biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r"],"hinweis":"Spanne 40–50°. AMBOSS nennt für das Schultergelenk isoliert 30° (nicht gezählt, andere Messdefinition). Arbeitsweise: Teres major: Schürzengriff","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":45,"spanne":[40,50]},{"id":"schulter-abduktion","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Abduktion (Abspreizen)","gegenbewegung":["schulter-adduktion"],"agonisten":["deltoideus-acromialis-r","supraspinatus-r"],"synergisten":["deltoideus-clavicularis-r","deltoideus-spinalis-r","infraspinatus-r","biceps-brachii-caput-longum-r"],"antagonisten":["pectoralis-major-r","latissimus-dorsi-r","teres-major-r","teres-minor-r","coracobrachialis-r","subscapularis-r"],"hinweis":"Messdefinition: Gesamtbewegung des Arms. Im Schultergelenk allein nur bis 90° (WP, DC); über 90° hilft der Schultergürtel (Elevation bis 150–170°), 180° nur mit Wirbelsäule und Außenrotation. DC-NNM und DC-Schulter sind verschiedene Artikel mit derselben Zahl, beide gezählt. Arbeitsweise: Supraspinatus ist bis etwa 15° wichtigster Agonist, dann übernimmt der Deltoideus; Deltoideus (Pars acromialis) leistet bis etwa 60° die Hauptarbeit","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":175,"spanne":[160,180]},{"id":"schulter-adduktion","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Adduktion (Heranführen)","gegenbewegung":["schulter-abduktion"],"agonisten":["pectoralis-major-r","latissimus-dorsi-r","teres-major-r"],"synergisten":["teres-minor-r","coracobrachialis-r","subscapularis-r","triceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r","infraspinatus-r"],"antagonisten":["deltoideus-acromialis-r","supraspinatus-r"],"hinweis":"Spanne 30–45°. AMBOSS nennt für das Schultergelenk isoliert 20° (nicht gezählt). Arbeitsweise: Latissimus dorsi zieht bei fixiertem Arm den Rumpf heran (Klettern). Pectoralis major ist bei fixierten Armen Atemhilfsmuskel","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Neutral-Null-Methode","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":35,"spanne":[30,45]},{"id":"schulter-innenrotation","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Innenrotation","gegenbewegung":["schulter-aussenrotation"],"agonisten":["subscapularis-r","pectoralis-major-r","latissimus-dorsi-r","teres-major-r"],"synergisten":["deltoideus-clavicularis-r","coracobrachialis-r","biceps-brachii-caput-longum-r"],"antagonisten":["infraspinatus-r","teres-minor-r","supraspinatus-r","deltoideus-spinalis-r"],"hinweis":"Oberarm am Körper anliegend. Bei 90° abduziertem Oberarm 70° (WP). AMBOSS nennt isoliert 70° (nicht gezählt). Arbeitsweise: Subscapularis spannt die Kapsel","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":85,"spanne":[70,95]},{"id":"schulter-aussenrotation","gelenk":"Schultergelenk (Art. humeri)","bewegung":"Außenrotation","gegenbewegung":["schulter-innenrotation"],"agonisten":["infraspinatus-r","teres-minor-r"],"synergisten":["supraspinatus-r","deltoideus-spinalis-r"],"antagonisten":["subscapularis-r","pectoralis-major-r","latissimus-dorsi-r","teres-major-r","deltoideus-clavicularis-r"],"hinweis":"Oberarm anliegend. Bei 90° abduziertem Oberarm 70° (WP). Gumpert 90° ist der höchste Wert (Ausreißer nach oben, wegen der Mittelungs-Regel mitgezählt). AMBOSS nennt isoliert 60° (nicht gezählt). Arbeitsweise: Rotatorenmanschette (Supraspinatus, Infraspinatus, Teres minor, Subscapularis) führt und sichert das Gelenk, trägt mehr zur Stabilität bei als die Bänder (DC, WP)","quellen":["Muskeln: A3b (DC/WP); [DC Schultergelenk](https://flexikon.doccheck.com/de/Schultergelenk), [WP Schultergelenk](https://de.wikipedia.org/wiki/Schultergelenk) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Schultergelenk","https://de.wikipedia.org/wiki/Schultergelenk","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":65,"spanne":[50,90]},{"id":"schultergurtel-elevation","gelenk":"Schultergürtel","bewegung":"Elevation (Schulter heben)","gegenbewegung":["schultergurtel-depression"],"agonisten":["trapezius-descendens-r","levator-scapulae-r"],"synergisten":["rhomboideus-major-r","rhomboideus-minor-r"],"antagonisten":["trapezius-ascendens-r","pectoralis-minor-r","subclavius-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Trapezius (Pars descendens): Lastentragen (zieht Scapula nach kranial-medial)","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"schultergurtel-depression","gelenk":"Schultergürtel","bewegung":"Depression (Schulter senken)","gegenbewegung":["schultergurtel-elevation"],"agonisten":["trapezius-ascendens-r","pectoralis-minor-r"],"synergisten":["subclavius-r"],"antagonisten":["trapezius-descendens-r","levator-scapulae-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Subclavius hält mit dem Pectoralis minor die V. subclavia offen","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"schultergurtel-protraktion","gelenk":"Schultergürtel","bewegung":"Protraktion (Scapula nach ventral)","gegenbewegung":["schultergurtel-retraktion"],"agonisten":["serratus-anterior-r","pectoralis-minor-r"],"synergisten":[],"antagonisten":["trapezius-transversa-r","rhomboideus-major-r","rhomboideus-minor-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Serratus anterior fixiert die Scapula am Thorax; Pectoralis minor ist bei fixierten Armen Atemhilfsmuskel","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"schultergurtel-retraktion","gelenk":"Schultergürtel","bewegung":"Retraktion (Scapula zur Wirbelsäule)","gegenbewegung":["schultergurtel-protraktion"],"agonisten":["trapezius-transversa-r","rhomboideus-major-r","rhomboideus-minor-r"],"synergisten":[],"antagonisten":["serratus-anterior-r","pectoralis-minor-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Rhomboideus major/minor fixieren die Scapula am Rumpf","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"schultergurtel-scapula-rotation","gelenk":"Schultergürtel","bewegung":"Scapula-Rotation (Angulus inferior nach lateral)","gegenbewegung":[],"agonisten":["serratus-anterior-r","trapezius-descendens-r","trapezius-ascendens-r"],"synergisten":[],"antagonisten":["levator-scapulae-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Armerhebung über die Horizontale: Trapezius (Pars ascendens) und Serratus anterior drehen die Scapula mit","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"ellenbogen-flexion","gelenk":"Ellenbogengelenk (Art. cubiti)","bewegung":"Flexion (Beugung)","ausgangsstellung":"gestreckter Ellenbogen, Unterarm in Mittelstellung zwischen Supination und Pronation (Daumen zeigt nach vorn)","gegenbewegung":["ellenbogen-extension"],"agonisten":["brachialis-r","biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r"],"synergisten":["brachioradialis-r","pronator-teres-r","extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r"],"antagonisten":["triceps-brachii-caput-longum-r","triceps-brachii-caput-laterale-r","triceps-brachii-caput-mediale-r","anconeus-r"],"hinweis":"Mittel 145° (Spanne 140–150°). Neutralstellung laut WP: gestreckter Ellenbogen, Unterarm in Mittelstellung. Arbeitsweise: Aktive Ellenbogenbewegung kommt hauptsächlich von der Oberarmmuskulatur (WP)","quellen":["Muskeln: A3b (DC/WP); [WP Ellenbogengelenk](https://de.wikipedia.org/wiki/Ellenbogengelenk) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Ellenbogengelenk","https://flexikon.doccheck.com/de/Ellenbogengelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":145,"spanne":[140,150]},{"id":"ellenbogen-extension","gelenk":"Ellenbogengelenk (Art. cubiti)","bewegung":"Extension (Streckung)","ausgangsstellung":"gestreckter Ellenbogen, Unterarm in Mittelstellung zwischen Supination und Pronation (Daumen zeigt nach vorn)","gegenbewegung":["ellenbogen-flexion"],"agonisten":["triceps-brachii-caput-longum-r","triceps-brachii-caput-laterale-r","triceps-brachii-caput-mediale-r"],"synergisten":["anconeus-r"],"antagonisten":["brachialis-r","biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r","brachioradialis-r","pronator-teres-r","extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r"],"hinweis":"Überstreckung; bei Kindern und Frauen ca. 10° (WP). Physiopedia nennt 0°. Arbeitsweise: Triceps brachii (Caput laterale) fixiert das Gelenk bei Feinbewegungen der Hand","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Neutral-Null-Methode","https://de.wikipedia.org/wiki/Ellenbogengelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":10,"spanne":[0,10]},{"id":"unterarm-pronation","gelenk":"Unterarm (Articulationes radioulnares)","bewegung":"Pronation","ausgangsstellung":"Mittelstellung des Unterarms (Daumen zeigt nach vorn)","gegenbewegung":["unterarm-supination"],"agonisten":["pronator-teres-r","pronator-quadratus-r"],"synergisten":["flexor-carpi-radialis-r","brachioradialis-r","anconeus-r"],"antagonisten":["supinator-r","biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r","abductor-pollicis-longus-r"],"hinweis":"Pro-/Supination im proximalen und distalen Radioulnargelenk (DC, WP). Dippold (LMU) nennt als akzeptabel Pronation bis 75° (nicht gezählt, keine Normwert-Angabe). Arbeitsweise: Pronator quadratus stabilisiert das distale Radioulnargelenk","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Ellenbogengelenk","https://de.wikipedia.org/wiki/Ellenbogengelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":85,"spanne":[80,90]},{"id":"unterarm-supination","gelenk":"Unterarm (Articulationes radioulnares)","bewegung":"Supination","ausgangsstellung":"Mittelstellung des Unterarms (Daumen zeigt nach vorn)","gegenbewegung":["unterarm-pronation"],"agonisten":["biceps-brachii-caput-longum-r","biceps-brachii-caput-breve-r","supinator-r"],"synergisten":["abductor-pollicis-longus-r","brachioradialis-r"],"antagonisten":["pronator-teres-r","pronator-quadratus-r","flexor-carpi-radialis-r"],"hinweis":"Dippold (LMU) nennt als akzeptabel Supination bis 85° (nicht gezählt, keine Normwert-Angabe). Arbeitsweise: Supinator supiniert aus Pronation oder Neutral-Null-Stellung.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://flexikon.doccheck.com/de/Ellenbogengelenk","https://de.wikipedia.org/wiki/Ellenbogengelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://www.amboss.com/de/wissen/orthopadische-untersuchungszeichen (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":85,"spanne":[80,90]},{"id":"handgelenk-palmarflexion","gelenk":"Handgelenk (Articulationes radiocarpalis + mediocarpalis)","bewegung":"Palmarflexion","gegenbewegung":["handgelenk-dorsalextension"],"agonisten":["flexor-carpi-radialis-r","flexor-carpi-ulnaris-r","palmaris-longus-r"],"synergisten":["flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r","flexor-pollicis-longus-r"],"antagonisten":["extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r","extensor-carpi-ulnaris-r","extensor-digitorum-r"],"hinweis":"Spanne 55–80°; WP (80°) ist der höchste Wert. Arbeitsweise: Palmaris longus spannt die Palmaraponeurose und fehlt in etwa 20 % (DC) bzw. 9–13 % (WP) der Fälle","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Handgelenk","https://flexikon.doccheck.com/de/Handgelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":65,"spanne":[55,80]},{"id":"handgelenk-dorsalextension","gelenk":"Handgelenk (Articulationes radiocarpalis + mediocarpalis)","bewegung":"Dorsalextension","gegenbewegung":["handgelenk-palmarflexion"],"agonisten":["extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r","extensor-carpi-ulnaris-r"],"synergisten":["extensor-digitorum-r"],"antagonisten":["flexor-carpi-radialis-r","flexor-carpi-ulnaris-r","palmaris-longus-r","flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r","flexor-pollicis-longus-r"],"hinweis":"Spanne 40–70°; Gumpert (40°) der niedrigste, WP (70°) der höchste Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Handgelenk","https://flexikon.doccheck.com/de/Handgelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":55,"spanne":[40,70]},{"id":"handgelenk-radialabduktion","gelenk":"Handgelenk (Articulationes radiocarpalis + mediocarpalis)","bewegung":"Radialabduktion","gegenbewegung":["handgelenk-ulnarabduktion"],"agonisten":["flexor-carpi-radialis-r","abductor-pollicis-longus-r"],"synergisten":["extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r"],"antagonisten":["flexor-carpi-ulnaris-r","extensor-carpi-ulnaris-r","extensor-digitorum-r","extensor-digiti-minimi-r"],"hinweis":"Spanne 20–25°.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Handgelenk","https://flexikon.doccheck.com/de/Handgelenk","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":20,"spanne":[20,25]},{"id":"handgelenk-ulnarabduktion","gelenk":"Handgelenk (Articulationes radiocarpalis + mediocarpalis)","bewegung":"Ulnarabduktion","gegenbewegung":["handgelenk-radialabduktion"],"agonisten":["flexor-carpi-ulnaris-r","extensor-carpi-ulnaris-r"],"synergisten":["extensor-digitorum-r","extensor-digiti-minimi-r"],"antagonisten":["flexor-carpi-radialis-r","abductor-pollicis-longus-r","extensor-carpi-radialis-longus-r","extensor-carpi-radialis-brevis-r"],"hinweis":"Spanne 20–40°.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://de.wikipedia.org/wiki/Handgelenk","https://flexikon.doccheck.com/de/Handgelenk","https://www.dr-gumpert.de/html/normalwerte_gelenke.html (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Range_of_Motion_Normative_Values (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":30,"spanne":[20,40]},{"id":"finger-mcp-flexion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Flexion im Grundgelenk (MCP)","gegenbewegung":["finger-mcp-extension"],"agonisten":["lumbricales-manus-r","interossei-palmares-r","interossei-dorsales-manus-r"],"synergisten":["flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r"],"antagonisten":["extensor-digitorum-r","extensor-indicis-r","extensor-digiti-minimi-r"],"hinweis":"Nur zwei Quellen. Wert gilt für Zeigefinger bis Kleinfinger nur als Richtwert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://pmc.ncbi.nlm.nih.gov/articles/PMC9218764/table/T1 (nur über Websuche belegt, Seite nicht abrufbar)","https://pmc.ncbi.nlm.nih.gov/articles/PMC11436331 (Messstudie, Mittelwert Zeigefinger) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":90,"spanne":[86,90]},{"id":"finger-pip-flexion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Flexion im Mittelgelenk (PIP)","gegenbewegung":["finger-pip-dip-extension"],"agonisten":["flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r"],"synergisten":[],"antagonisten":["extensor-digitorum-r","lumbricales-manus-r","interossei-palmares-r","interossei-dorsales-manus-r"],"hinweis":"Drei Quellen; PMC9218764 und WP-Finger gleiche Zahl, evtl. gleiche Primärquelle.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://pmc.ncbi.nlm.nih.gov/articles/PMC9218764/table/T1 (nur über Websuche belegt, Seite nicht abrufbar)","https://de.wikipedia.org/wiki/Fingergelenk","https://pmc.ncbi.nlm.nih.gov/articles/PMC11436331 (Messstudie, Mittelwert Zeigefinger) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":100,"spanne":[97,100]},{"id":"finger-dip-flexion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Flexion im Endgelenk (DIP)","gegenbewegung":["finger-pip-dip-extension"],"agonisten":["flexor-digitorum-profundus-r"],"synergisten":[],"antagonisten":["extensor-digitorum-r","lumbricales-manus-r","interossei-palmares-r","interossei-dorsales-manus-r"],"hinweis":"Spanne 70–82°: Tabellen/WP 70°, Messstudie Zeigefinger ca. 82°. Arbeitsweise: Flexor digitorum profundus = Ursprung der Mm. lumbricales","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://pmc.ncbi.nlm.nih.gov/articles/PMC9218764/table/T1 (nur über Websuche belegt, Seite nicht abrufbar)","https://de.wikipedia.org/wiki/Fingergelenk","https://pmc.ncbi.nlm.nih.gov/articles/PMC11436331 (Messstudie, Mittelwert Zeigefinger) (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":75,"spanne":[70,82]},{"id":"finger-mcp-extension","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Extension im Grundgelenk (MCP)","gegenbewegung":["finger-mcp-flexion"],"agonisten":["extensor-digitorum-r","extensor-indicis-r","extensor-digiti-minimi-r"],"synergisten":[],"antagonisten":["flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r","lumbricales-manus-r","interossei-palmares-r","interossei-dorsales-manus-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"finger-pip-dip-extension","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Extension in Mittel- und Endgelenken (PIP/DIP)","gegenbewegung":["finger-pip-flexion","finger-dip-flexion"],"agonisten":["extensor-digitorum-r","lumbricales-manus-r","interossei-palmares-r","interossei-dorsales-manus-r"],"synergisten":[],"antagonisten":["flexor-digitorum-superficialis-r","flexor-digitorum-profundus-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"finger-abduktion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Abduktion (Spreizen)","gegenbewegung":["finger-adduktion"],"agonisten":["interossei-dorsales-manus-r"],"synergisten":["abductor-digiti-minimi-manus-r"],"antagonisten":["interossei-palmares-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"finger-adduktion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Adduktion (zum Mittelfinger)","gegenbewegung":["finger-abduktion"],"agonisten":["interossei-palmares-r"],"synergisten":[],"antagonisten":["interossei-dorsales-manus-r","abductor-digiti-minimi-manus-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"kleinfinger-mcp-flexion","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Kleinfinger: Flexion im Grundgelenk","gegenbewegung":[],"agonisten":["flexor-digiti-minimi-brevis-manus-r"],"synergisten":[],"antagonisten":["extensor-digiti-minimi-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"kleinfinger-opposition","gelenk":"Fingergelenke (Finger II–V)","bewegung":"Kleinfinger: Opposition","gegenbewegung":[],"agonisten":["opponens-digiti-minimi-manus-r"],"synergisten":[],"antagonisten":[],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"daumen-flexion","gelenk":"Daumengelenke","bewegung":"Daumen: Flexion","gegenbewegung":["daumen-extension"],"agonisten":["flexor-pollicis-longus-r","flexor-pollicis-brevis-r"],"synergisten":[],"antagonisten":["extensor-pollicis-longus-r","extensor-pollicis-brevis-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert. Arbeitsweise: Flexor pollicis longus unterstützt die Beugung im Handgelenk","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"daumen-extension","gelenk":"Daumengelenke","bewegung":"Daumen: Extension","gegenbewegung":["daumen-flexion"],"agonisten":["extensor-pollicis-longus-r","extensor-pollicis-brevis-r"],"synergisten":[],"antagonisten":["flexor-pollicis-longus-r","flexor-pollicis-brevis-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"daumen-abduktion","gelenk":"Daumengelenke","bewegung":"Daumen: Abduktion (Palmar- und Radialabduktion)","gegenbewegung":["daumen-adduktion"],"agonisten":["abductor-pollicis-brevis-r","abductor-pollicis-longus-r"],"synergisten":["extensor-pollicis-brevis-r"],"antagonisten":["adductor-pollicis-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"daumen-adduktion","gelenk":"Daumengelenke","bewegung":"Daumen: Adduktion (zum Zeigefinger)","gegenbewegung":["daumen-abduktion"],"agonisten":["adductor-pollicis-r"],"synergisten":[],"antagonisten":["abductor-pollicis-brevis-r","abductor-pollicis-longus-r"],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"daumen-opposition","gelenk":"Daumengelenke","bewegung":"Daumen: Opposition","gegenbewegung":[],"agonisten":["opponens-pollicis-r"],"synergisten":["flexor-pollicis-brevis-r","abductor-pollicis-brevis-r","adductor-pollicis-r"],"antagonisten":[],"hinweis":"Kein Normwert belegbar: weder Skript noch abrufbare Quelle noch Suchtreffer nennen einen Wert.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)"]},{"id":"ws-flexion","gelenk":"Wirbelsäule (BWS, LWS)","bewegung":"Flexion (Rumpfbeugung), beidseitig","gegenbewegung":["ws-extension-bws-lws"],"agonisten":["rectus-abdominis-r"],"synergisten":["obliquus-externus-abdominis-r","obliquus-internus-abdominis-r","psoas-major-r","iliacus-r"],"antagonisten":["iliocostalis-lumborum-r","iliocostalis-thoracis-r","longissimus-thoracis-r","spinalis-thoracis-r","multifidi-r","quadratus-lumborum-r"],"hinweis":"Gemischte Messregion: Thorakolumbal (WikEM) bzw. nur LWS (Physiopedia-LWS) bzw. nur BWS (DC-BWS). Richtwert für die Rumpfbeugung, kein segmentgenauer Wert. HWS-Flexion fehlt. Arbeitsweise: M. rectus abdominis: Bauchpresse, hebt das Becken, Atemhilfsmuskel (forcierte Exspiration). Iliacus beidseitig: Aufrichten des Rumpfes aus der Rückenlage","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Lumbar_Spine_Range_Of_Motion (nur über Websuche belegt, Seite nicht abrufbar)","https://flexikon.doccheck.com/de/Brustwirbels%C3%A4ule"],"normwert":50,"spanne":[45,50]},{"id":"ws-extension-bws-lws","gelenk":"Wirbelsäule (BWS, LWS)","bewegung":"Extension BWS + LWS, beidseitig","gegenbewegung":["ws-flexion"],"agonisten":["iliocostalis-lumborum-r","iliocostalis-thoracis-r","longissimus-thoracis-r","spinalis-thoracis-r"],"synergisten":["multifidi-r","quadratus-lumborum-r"],"antagonisten":["rectus-abdominis-r","obliquus-externus-abdominis-r","obliquus-internus-abdominis-r","psoas-major-r","iliacus-r"],"hinweis":"Gemischte Messregion (Thorakolumbal, LWS, BWS). Richtwert. Arbeitsweise: Mm. multifidi stabilisieren die Wirbelsäule segmental. M. quadratus lumborum fixiert die 12. Rippe","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Lumbar_Spine_Range_Of_Motion (nur über Websuche belegt, Seite nicht abrufbar)","https://flexikon.doccheck.com/de/Brustwirbels%C3%A4ule"],"normwert":20,"spanne":[15,26]},{"id":"ws-extension-hws","gelenk":"Wirbelsäule (HWS)","bewegung":"Extension HWS, beidseitig","gegenbewegung":[],"agonisten":["iliocostalis-cervicis-r","longissimus-cervicis-r","longissimus-capitis-r","spinalis-cervicis-r"],"synergisten":[],"antagonisten":[],"hinweis":"Nur zwei Quellen mit großem Abstand (AMBOSS 45°, WikEM 75°). Dünne Datenlage.","quellen":["Muskeln: A3b (WP) (siehe docs/inhalte/bewegungen.md)","https://www.amboss.com/de/wissen/Orthopädische_Untersuchung_der_Wirbelsäule (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":60,"spanne":[45,75]},{"id":"ws-seitneigung-bws-lws","gelenk":"Wirbelsäule (BWS, LWS)","bewegung":"Seitneigung BWS + LWS (einseitig)","gegenbewegung":[],"agonisten":["iliocostalis-lumborum-r","iliocostalis-thoracis-r","longissimus-thoracis-r","quadratus-lumborum-r"],"synergisten":["obliquus-externus-abdominis-r","obliquus-internus-abdominis-r","multifidi-r","psoas-major-r"],"antagonisten":[],"hinweis":"Gemischte Messregion (Thorakolumbal, LWS, BWS). Richtwert je Seite. Arbeitsweise: M. quadratus lumborum hebt bei fixiertem Thorax den Beckenrand und zieht die 12. Rippe nach unten","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://www.physio-pedia.com/Lumbar_Spine_Range_Of_Motion (nur über Websuche belegt, Seite nicht abrufbar)","https://flexikon.doccheck.com/de/Brustwirbels%C3%A4ule"],"normwert":25,"spanne":[20,29]},{"id":"ws-seitneigung-hws","gelenk":"Wirbelsäule (HWS)","bewegung":"Seitneigung HWS (einseitig)","gegenbewegung":[],"agonisten":["iliocostalis-cervicis-r","longissimus-cervicis-r","longissimus-capitis-r"],"synergisten":["levator-scapulae-r"],"antagonisten":[],"hinweis":"Je Seite.","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://www.amboss.com/de/wissen/Orthopädische_Untersuchung_der_Wirbelsäule (nur über Websuche belegt, Seite nicht abrufbar)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)"],"normwert":45,"spanne":[45,45]},{"id":"ws-rotation","gelenk":"Wirbelsäule (HWS, BWS, LWS)","bewegung":"Rotation (einseitig, Rumpf)","gegenbewegung":[],"agonisten":["obliquus-externus-abdominis-r","obliquus-internus-abdominis-r","multifidi-r"],"synergisten":["longissimus-capitis-r","trapezius-descendens-r"],"antagonisten":[],"hinweis":"Rumpfrotation (BWS+LWS). Die HWS-Rotation liegt deutlich höher: 80° je Seite (AMBOSS, WikEM); sie ist hier nicht in den Mittelwert gemischt. Rotation im Atlantoaxialgelenk allein etwa 30° je Seite (DC-HWS).","quellen":["Muskeln: A3b (DC/WP) (siehe docs/inhalte/bewegungen.md)","https://wikem.org/wiki/Range_of_motion_by_joint (nur über Websuche belegt, Seite nicht abrufbar)","https://flexikon.doccheck.com/de/Brustwirbels%C3%A4ule"],"normwert":30,"spanne":[30,33]}]}</script>
+<script type="application/json" id="daten-tasten">{"tasten":[{"id":"spina-iliaca-anterior-superior","name":"Spina iliaca anterior superior (SIAS)","region":"Becken","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"liegt kranial der Spina iliaca anterior inferior am Vorderrand der Darmbeinschaufel; Orientierungspunkt für Therapeuten (McBurney-Punkt, Lanz-Punkt, Leistenregion) und bei i.m. Injektionen in der Glutealgegend","klinik":"","quellen":["DC: Spina iliaca anterior superior (https://flexikon.doccheck.com/de/Spina_iliaca_anterior_superior)","WP: Os ilium (https://de.wikipedia.org/wiki/Os_ilium)"],"anker":[[-0.1206,0.9451,0.0557],[0.1206,0.9451,0.0557]],"haut":[[-0.1206,0.9451,0.0743],[0.1206,0.9451,0.0743]]},{"id":"crista-iliaca","name":"Crista iliaca (Darmbeinkamm)","region":"Becken","art":"Knochenrand","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"läuft vorn in die SIAS aus; Tuberculum iliacum etwa 4 cm hinter der SIAS (siehe „Ohne passende ID“)","klinik":"Wegen des leichten Zugangs Entnahmestelle für Knochenmark.","quellen":["content/zusammenfassung.md, Zeile 28, 40","DC: Crista iliaca (https://flexikon.doccheck.com/de/Crista_iliaca)","DC: Os ilium (Tastpunkte) (https://flexikon.doccheck.com/de/Os_ilium)"],"anker":[[-0.1238,0.9782,0.0342],[-0.126,0.9882,0.0236],[-0.125,0.9971,0.0111],[-0.1179,1.0047,-0.0009],[-0.1135,1.0083,-0.0114],[-0.096,1.0119,-0.0276],[-0.096,1.0119,-0.0276],[-0.0739,1.0045,-0.0459],[-0.0383,0.9492,-0.0818],[0.1238,0.9782,0.0342],[0.126,0.9882,0.0236],[0.125,0.9971,0.0111],[0.1179,1.0047,-0.0009],[0.1135,1.0083,-0.0114],[0.096,1.0119,-0.0276],[0.096,1.0119,-0.0276],[0.0739,1.0045,-0.0459],[0.0383,0.9492,-0.0818]],"haut":[[-0.1431,0.979,0.0418],[-0.1481,0.9863,0.0276],[-0.151,0.9943,0.0115],[-0.1512,1.0001,-0.005],[-0.1493,1.0026,-0.02],[-0.1331,1.0125,-0.0569],[-0.1331,1.0125,-0.0569],[-0.0822,1.0129,-0.0886],[-0.0392,0.9594,-0.1054],[0.1431,0.979,0.0418],[0.1481,0.9863,0.0276],[0.151,0.9943,0.0115],[0.1512,1.0001,-0.005],[0.1493,1.0026,-0.02],[0.1331,1.0125,-0.0569],[0.1331,1.0125,-0.0569],[0.0822,1.0129,-0.0886],[0.0392,0.9594,-0.1054]]},{"id":"spina-iliaca-posterior-superior","name":"Spina iliaca posterior superior (SIPS)","region":"Becken","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"bildet den seitlichen Eckpunkt der Lendenraute","klinik":"","quellen":["DC: Os ilium (Tastpunkte) (https://flexikon.doccheck.com/de/Os_ilium)"],"anker":[[-0.0383,0.9492,-0.0818],[0.0383,0.9492,-0.0818]],"haut":[[-0.0383,0.9492,-0.1102],[0.0383,0.9492,-0.1102]]},{"id":"tuber-ischiadicum","name":"Tuber ischiadicum (Sitzbeinhöcker)","region":"Becken","art":"Knochenpunkt","schwierigkeit":2,"anleitung":"","ausgangsstellung":"","orientierung":"hinterer unterer Rand des Sitzbeins; Muskelursprung und Sitzpunkt; von einem Fettpolster überlagert","klinik":"","quellen":["WP: Os ischii (https://de.wikipedia.org/wiki/Os_ischii)"],"anker":[[-0.0678,0.8152,-0.0474],[0.0678,0.8152,-0.0474]],"haut":[[-0.0678,0.7892,-0.134],[0.0678,0.7892,-0.134]]},{"id":"spina-ischiadica","name":"Spina ischiadica (Sitzbeindorn)","region":"Becken","art":"Knochenpunkt","schwierigkeit":3,"anleitung":"","ausgangsstellung":"","orientierung":"oberhalb des Tuber ischiadicum; teilt Incisura ischiadica major und minor","klinik":"Nur bei sehr mageren Menschen tastbar.","quellen":["WP: Os ischii (https://de.wikipedia.org/wiki/Os_ischii)"],"anker":[[-0.0428,0.8671,-0.052],[0.0428,0.8671,-0.052]],"haut":[[-0.0428,0.8671,-0.15],[0.0428,0.8671,-0.15]]},{"id":"trochanter-major","name":"Trochanter major","region":"Femur","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"","klinik":"","quellen":["content/zusammenfassung.md, Zeile 28 (Plan Haut + Tasten), 40"],"anker":[[-0.1454,0.8432,-0.0145],[0.1454,0.8432,-0.0145]],"haut":[[-0.1753,0.8432,-0.0145],[0.1753,0.8432,-0.0145]]},{"id":"tuberositas-tibiae","name":"Tuberositas tibiae","region":"Unterschenkel","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Direkt unterhalb der beiden Tibiakondylen gut zu palpieren; hier strahlt die Patellasehne ein.","ausgangsstellung":"","orientierung":"direkt unterhalb der Tibiakondylen; Ansatz der Patellasehne (Kraftübertragung des M. quadriceps femoris)","klinik":"","quellen":["DC: Tuberositas tibiae (https://flexikon.doccheck.com/de/Tuberositas_tibiae)"],"anker":[[-0.0882,0.3979,0.0042],[0.0882,0.3979,0.0042]],"haut":[[-0.079,0.3939,0.0168],[0.079,0.3939,0.0168]]},{"id":"facies-medialis-tibiae","name":"Facies medialis tibiae","region":"Unterschenkel","art":"Knochenfläche","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"der Rest der medialen Fläche (distal des Pes anserinus superficialis) liegt sehr oberflächlich, nicht von Muskeln bedeckt","klinik":"","quellen":["content/zusammenfassung.md, Zeile 28, 86","DC: Tibia (https://flexikon.doccheck.com/de/Tibia)"],"anker":[[-0.0776,0.2546,-0.0116],[-0.0757,0.2994,-0.01],[-0.0731,0.3442,-0.0078],[-0.0705,0.3738,-0.0056],[0.0776,0.2546,-0.0116],[0.0757,0.2994,-0.01],[0.0731,0.3442,-0.0078],[0.0705,0.3738,-0.0056]],"haut":[[-0.0752,0.2542,-0.0077],[-0.0729,0.2989,-0.0047],[-0.0687,0.3434,-0.0026],[-0.0649,0.3721,-0.0001],[0.0752,0.2542,-0.0077],[0.0729,0.2989,-0.0047],[0.0687,0.3434,-0.0026],[0.0649,0.3721,-0.0001]]},{"id":"caput-fibulae","name":"Caput fibulae (Wadenbeinköpfchen)","region":"Unterschenkel","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Gut an der lateralen Seite des Knies zu ertasten; ebenso der anschließende Hals (Collum fibulae).","ausgangsstellung":"","orientierung":"laterale Kniegelenkseite; Gelenk zum Condylus lateralis tibiae","klinik":"","quellen":["DC: Fibula (https://flexikon.doccheck.com/de/Fibula)"],"anker":[[-0.1246,0.3988,-0.0402],[0.1246,0.3988,-0.0402]],"haut":[[-0.1415,0.4015,-0.0382],[0.1415,0.4015,-0.0382]]},{"id":"collum-fibulae","name":"Collum fibulae","region":"Unterschenkel","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Wie das Köpfchen gut an der lateralen Seite des Knies zu ertasten.","ausgangsstellung":"","orientierung":"unmittelbar am Caput fibulae","klinik":"Der N. fibularis communis windet sich um das Collum fibulae; dort tastbar und druckgefährdet.","quellen":["DC: Fibula (https://flexikon.doccheck.com/de/Fibula)","content/zusammenfassung.md, Zeile 1323"],"anker":[[-0.1155,0.3806,-0.0407],[0.1155,0.3806,-0.0407]],"haut":[[-0.1439,0.3839,-0.0387],[0.1439,0.3839,-0.0387]]},{"id":"meniscus-medialis-r","name":"Innenmeniskus (Gelenkspalt Knie)","region":"Knie","art":"Gelenkspalt","schwierigkeit":2,"anleitung":"Im Gelenkspalt zur Mitte hin am Kniescheibenband tastbar.","ausgangsstellung":"","orientierung":"Gelenkspalt zur Mitte hin, am Kniescheibenband","klinik":"Bei Innenmeniskusschäden ist hier ein Druckschmerz auslösbar.","quellen":["WP: Kniegelenk (https://de.wikipedia.org/wiki/Kniegelenk)"],"anker":[[-0.0452,0.4309,-0.0242],[0.0452,0.4309,-0.0242]],"haut":[[-0.0299,0.4244,-0.0173],[0.0299,0.4244,-0.0173]]},{"id":"tibialis-anterior-r","name":"Sehne des M. tibialis anterior","region":"Sprunggelenkmuskeln (Unterschenkel)","art":"Sehne","schwierigkeit":2,"anleitung":"","ausgangsstellung":"","orientierung":"von außen tastbare Sehne; wird von den Bändern des Sprunggelenks umgelenkt und endet an der Fußinnenseite etwa in der Mitte der Fußwölbung","klinik":"","quellen":["WP: Musculus tibialis anterior (https://de.wikipedia.org/wiki/Musculus_tibialis_anterior)"],"anker":[[-0.0723,0.0903,-0.009],[-0.0799,0.1202,-0.0168],[0.0723,0.0903,-0.009],[0.0799,0.1202,-0.0168]],"haut":[[-0.0675,0.0947,-0.0034],[-0.0782,0.1222,-0.0098],[0.0675,0.0947,-0.0034],[0.0782,0.1222,-0.0098]]},{"id":"clavicula-r","name":"Clavicula (laterales Drittel, Oberseite)","region":"Schultergürtel","art":"Knochenfläche","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"zwischen Ansatz des M. deltoideus (anterior) und M. trapezius (posterior); S-förmig, nahezu waagerecht über dem vorderen oberen Thorax","klinik":"","quellen":["content/zusammenfassung.md, Zeile 242","DC: Clavicula (https://flexikon.doccheck.com/de/Clavicula)"],"anker":[[-0.1397,1.4242,-0.0265],[-0.1319,1.425,-0.0391],[-0.1164,1.4244,-0.0323],[0.1397,1.4242,-0.0265],[0.1319,1.425,-0.0391],[0.1164,1.4244,-0.0323]],"haut":[[-0.1429,1.4319,-0.0222],[-0.1378,1.4392,-0.0345],[-0.1245,1.4402,-0.0231],[0.1429,1.4319,-0.0222],[0.1378,1.4392,-0.0345],[0.1245,1.4402,-0.0231]]},{"id":"acromion","name":"Acromion","region":"Schultergürtel","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"höchster Punkt des Schulterblatts; Facies superior und lateraler Rand liegen direkt subkutan; mediale Fläche zur Clavicula (AC-Gelenk)","klinik":"","quellen":["content/zusammenfassung.md, Zeile 256","DC: Acromion (https://flexikon.doccheck.com/de/Acromion)","WP: Acromion (https://de.wikipedia.org/wiki/Acromion)"],"anker":[[-0.1617,1.415,-0.0473],[0.1617,1.415,-0.0473]],"haut":[[-0.1676,1.4287,-0.0519],[0.1676,1.4287,-0.0519]]},{"id":"spina-scapulae","name":"Spina scapulae","region":"Schultergürtel","art":"Knochenrand","schwierigkeit":1,"anleitung":"Beim Menschen auf ihrer ganzen Länge tastbare Knochenleiste quer über die Rückenfläche.","ausgangsstellung":"","orientierung":"teilt Fossa supraspinata (kleiner) und Fossa infraspinata (größer); Acromion als lateraler Fortsatz","klinik":"","quellen":["content/zusammenfassung.md, Zeile 255","WP: Spina scapulae (https://de.wikipedia.org/wiki/Spina_scapulae)"],"anker":[[-0.1131,1.3877,-0.092],[-0.1245,1.3952,-0.0801],[-0.1378,1.4011,-0.0699],[-0.1471,1.4094,-0.0576],[-0.1617,1.415,-0.0473],[0.1131,1.3877,-0.092],[0.1245,1.3952,-0.0801],[0.1378,1.4011,-0.0699],[0.1471,1.4094,-0.0576],[0.1617,1.415,-0.0473]],"haut":[[-0.1204,1.3935,-0.1128],[-0.1343,1.4051,-0.1036],[-0.1489,1.4173,-0.0885],[-0.1571,1.4285,-0.0662],[-0.1676,1.4287,-0.0519],[0.1204,1.3935,-0.1128],[0.1343,1.4051,-0.1036],[0.1489,1.4173,-0.0885],[0.1571,1.4285,-0.0662],[0.1676,1.4287,-0.0519]]},{"id":"incisura-jugularis","name":"Incisura jugularis","region":"Brustkorb","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Am oberen Ende des Manubrium sterni zwischen den medialen Enden der Schlüsselbeine durch die Haut zu tasten.","ausgangsstellung":"","orientierung":"zwischen den medialen Schlüsselbeinenden; seitlich die Gelenkflächen der Sternoklavikulargelenke","klinik":"","quellen":["content/zusammenfassung.md, Zeile 434","DC: Sternum (https://flexikon.doccheck.com/de/Sternum)","WP: Sternum (https://de.wikipedia.org/wiki/Sternum)"],"anker":[[0.0001,1.3995,0.0439]],"haut":[[0.0001,1.3995,0.0606]]},{"id":"angulus-sterni","name":"Angulus sterni","region":"Brustkorb","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"stumpfer Winkel zwischen Manubrium und Corpus sterni; hier setzt die 2. Rippe an","klinik":"","quellen":["content/zusammenfassung.md, Zeile 435","DC: Sternum (https://flexikon.doccheck.com/de/Sternum)"],"anker":[[0,1.3578,0.084]],"haut":[[0,1.3578,0.0893]]},{"id":"epicondylus-medialis-humeri","name":"Epicondylus medialis humeri","region":"Oberarm","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"kräftiger als der laterale; Ursprung der oberflächlichen Flexoren","klinik":"Hinter dem Epicondylus medialis ist der N. ulnaris als Strang tastbar (Sulcus nervi ulnaris); Stoß löst Schmerz und stromschlagähnliches Gefühl aus („Musikantenknochen“).","quellen":["content/zusammenfassung.md, Zeile 292, 1492","WP: Humerus (https://de.wikipedia.org/wiki/Humerus)"],"anker":[[-0.1841,1.1098,-0.0361],[0.1841,1.1098,-0.0361]],"haut":[[-0.1788,1.1099,-0.037],[0.1788,1.1099,-0.037]]},{"id":"olecranon","name":"Olecranon","region":"Unterarm","art":"Knochenfläche","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"hintere Fläche direkt unter der Haut (Bursa olecrani); Ansatz der Trizepssehne","klinik":"","quellen":["content/zusammenfassung.md, Zeile 313"],"anker":[[-0.2147,1.1051,-0.0552],[0.2147,1.1051,-0.0552]],"haut":[[-0.2027,1.0945,-0.0749],[0.2027,1.0945,-0.0749]]},{"id":"processus-styloideus-ulnae","name":"Proc. styloideus ulnae","region":"Unterarm","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"tastbarer „Handknöchel“ an der Kleinfingerseite oberhalb des Handgelenks; Teil des Ellenkopfs","klinik":"","quellen":["content/zusammenfassung.md, Zeile 318","WP: Ulna (https://de.wikipedia.org/wiki/Ulna)"],"anker":[[-0.2436,0.856,0.0117],[0.2436,0.856,0.0117]],"haut":[[-0.2354,0.8531,0.0051],[0.2354,0.8531,0.0051]]},{"id":"os-pisiforme-r","name":"Os pisiforme (Erbsenbein)","region":"Hand","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Bei Pronation und Supination des Unterarms lässt es sich auf dem Os triquetrum hin und her bewegen.","ausgangsstellung":"","orientierung":"am proximalen Ende des Kleinfingerballens, lateral und distal der Ulna; in die Sehne des M. flexor carpi ulnaris eingebettet","klinik":"Lateral begrenzt es die Guyon-Loge (Canalis ulnaris).","quellen":["WP: Os pisiforme (https://de.wikipedia.org/wiki/Os_pisiforme)","content/zusammenfassung.md, Zeile 1492"],"anker":[[-0.2437,0.8451,0.0331],[0.2437,0.8451,0.0331]],"haut":[[-0.2385,0.8487,0.0373],[0.2385,0.8487,0.0373]]},{"id":"tuberculum-ossis-scaphoidei","name":"Tuberculum ossis scaphoidei","region":"Hand","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Auf der Handinnenfläche (palmar) gut durch die Haut zu tasten.","ausgangsstellung":"","orientierung":"Hypomochlion für die Sehne des M. flexor carpi radialis","klinik":"","quellen":["WP: Os scaphoideum (https://de.wikipedia.org/wiki/Os_scaphoideum)"],"anker":[[-0.2744,0.8524,0.0246],[0.2744,0.8524,0.0246]],"haut":[[-0.2789,0.8632,0.0388],[0.2789,0.8632,0.0388]]},{"id":"vertebra-prominens","name":"Vertebra prominens (C7)","region":"Wirbelsäule","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"Der lange, nicht gespaltene Dornfortsatz lässt sich im Nacken durch die Haut tasten.","ausgangsstellung":"","orientierung":"In der Regel ist der Dornfortsatz C6 der oberste, der durch die Haut gut zu tasten ist; C7 ist besonders gut tastbar und klinisch wichtig.","klinik":"","quellen":["content/zusammenfassung.md, Zeile 408","DC: Vertebra prominens (https://flexikon.doccheck.com/de/Vertebra_prominens)","DC: Processus spinosus (https://flexikon.doccheck.com/de/Processus_spinosus)"],"anker":[[0,1.4434,-0.0772]],"haut":[[0,1.4434,-0.0971]]},{"id":"costa-11-r","name":"Rippe 11 (Spitze)","region":"Brustkorb","art":"Knochenpunkt","schwierigkeit":2,"anleitung":"","ausgangsstellung":"","orientierung":"Spitze der Rippe 11 seitlich tastbar","klinik":"","quellen":["content/zusammenfassung.md, Zeile 447 (WP: Brustkorb)"],"anker":[[-0.1167,1.0664,-0.0009],[0.1167,1.0664,-0.0009]],"haut":[[-0.1442,1.0702,-0.0059],[0.1442,1.0702,-0.0059]]},{"id":"costa-12-r","name":"Rippe 12 (Spitze)","region":"Brustkorb","art":"Knochenpunkt","schwierigkeit":2,"anleitung":"","ausgangsstellung":"","orientierung":"Spitze der Rippe 12 hinten tastbar","klinik":"","quellen":["content/zusammenfassung.md, Zeile 447 (WP: Brustkorb)"],"anker":[[-0.0828,1.0625,-0.0397],[0.0828,1.0625,-0.0397]],"haut":[[-0.1098,1.0644,-0.0717],[0.1098,1.0644,-0.0717]]},{"id":"processus-mastoideus","name":"Processus mastoideus","region":"Kopf","art":"Knochenpunkt","schwierigkeit":1,"anleitung":"","ausgangsstellung":"","orientierung":"","klinik":"Bei Mastoiditis oder Otitis media ist das Mastoid klopfschmerzhaft.","quellen":["DC: Processus mastoideus (https://flexikon.doccheck.com/de/Processus_mastoideus)"],"anker":[[-0.0554,1.5617,-0.0161],[0.0554,1.5617,-0.0161]],"haut":[[-0.0647,1.5617,-0.0161],[0.0647,1.5617,-0.0161]]}]}</script>
 <script type="application/json" id="daten-faelle">{"version":1,"faelle":[{"id":"oe-01-haengende-hand","titel":"Hängende Hand nach der Parkbank","region":"obere Extremität","schwierigkeit":1,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Ein Mann ist nachts mit dem Oberarm über einer Parkbanklehne eingeschlafen. Seitdem hängt die Hand schlaff herab, das Handgelenk lässt sich nicht mehr anheben und der Faustschluss ist kraftlos.","loesung":["n-radialis-r"],"modus":"eine","erklaerung":"Typisches Bild der Fallhand: Der Nerv liegt in der Mitte des Oberarms direkt dem Knochen auf und wird dort gedrückt (mittlere Lähmung, „Parkbanklähmung“). Die Handgelenksstrecker fallen aus, Triceps- und Radiusperiostreflex sind abgeschwächt.","quellen":["zusammenfassung 8a Fallhand","zusammenfassung 5b N. radialis","https://flexikon.doccheck.com/de/Fallhand","https://flexikon.doccheck.com/de/Nervus_radialis"]},{"id":"oe-02-schwurhand","titel":"Faust schließt nicht vollständig","region":"obere Extremität","schwierigkeit":2,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Nach einer suprakondylären Humerusfraktur kann eine Patientin keine vollständige Faust mehr machen: Daumen, Zeige- und Mittelfinger bleiben gestreckt, Ring- und Kleinfinger beugen normal. Der Daumenballen ist abgemagert, die Unterarmdrehung nach innen ist geschwächt.","loesung":["n-medianus-r"],"modus":"eine","erklaerung":"Schwurhand beim Faustschluss entsteht bei proximaler Schädigung des Nerven am Ellenbogen: Flexor pollicis longus und der radiale Anteil des Flexor digitorum profundus fallen aus, dazu Pronationsschwäche und Thenaratrophie. Ring- und Kleinfinger sind nicht betroffen.","quellen":["zusammenfassung 8a Schwurhand","https://flexikon.doccheck.com/de/Schwurhand","https://flexikon.doccheck.com/de/Medianusparese"],"hinweis":"Die Schwurhand gilt nur für die proximale Läsion; bei distaler Läsion fällt nur die Thenarmuskulatur aus (DC Medianusparese)."},{"id":"oe-03-krallenhand","titel":"Klauenstellung der Finger","region":"obere Extremität","schwierigkeit":2,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Nach einer Fraktur am inneren Knochenvorsprung des Ellenbogens stehen die Fingergrundgelenke überstreckt, Mittel- und Endgelenke gebeugt. Die Finger lassen sich nicht spreizen, der Kleinfinger und die Kleinfingerseite des Ringfingers sind gefühllos; beim Festhalten eines Blatts Papier gibt der Daumen nach (Froment-Zeichen).","loesung":["n-ulnaris-r"],"modus":"eine","erklaerung":"Krallenhand: Interossei, ulnare Lumbricales und Adductor pollicis fallen aus; bei proximaler Läsion zusätzlich Flexor carpi ulnaris und ulnarer Teil des Flexor digitorum profundus. Das Froment-Zeichen prüft die Daumenadduktion.","quellen":["zusammenfassung 8a Krallenhand","https://flexikon.doccheck.com/de/Krallenhand","https://flexikon.doccheck.com/de/Ulnarisparese"]},{"id":"oe-04-ellenbogen-stromschlag","titel":"Stromschlag am Ellenbogen","region":"obere Extremität","schwierigkeit":3,"frage":"Wo liegt die Engstelle? Zeige sie.","fall":"Eine Patientin stößt sich an der Ellenbogeninnenseite und spürt einen stromschlagartigen Schmerz, der in den Kleinfinger zieht. Seit Wochen kribbelt der Kleinfinger, später magern der Kleinfingerballen und die Räume zwischen den Mittelhandknochen ab.","loesung":["sulcus-nervi-ulnaris"],"modus":"eine","erklaerung":"Der Nerv läuft hinter dem Epicondylus medialis in einer Rinne und ist dort tastbar („Musikantenknochen“). Druckschädigung dort heißt Ulnarisrinnensyndrom; ein Stoß löst Schmerz und ein stromschlagähnliches Gefühl aus.","quellen":["zusammenfassung 2b Ulna (Sulcus nervi ulnaris)","zusammenfassung 5b N. ulnaris","zusammenfassung 8c N. ulnaris","https://flexikon.doccheck.com/de/Nervus_ulnaris"],"hinweis":"Beide Engstellen am Nerven (Ellenbogenrinne und Guyon-Loge am Handgelenk) nennt die Quelle; im Modell ist nur die Rinne als eigene Struktur angelegt."},{"id":"oe-05-nachts-kribbeln","titel":"Nachts kribbelnde Finger","region":"obere Extremität","schwierigkeit":3,"frage":"Welcher Nerv wird wo eingeengt? Zeige Nerv und Engstelle.","fall":"Eine Büroangestellte wacht nachts mit Schmerzen und Kribbeln in Mittel- und Ringfinger auf; später betrifft es auch Daumen und Zeigefinger. Ausschütteln bessert die Beschwerden, der Daumenballen ist abgemagert und das Flaschenzeichen ist positiv.","loesung":["n-medianus-r","retinaculum-flexorum-manus-r"],"modus":"alle","erklaerung":"Karpaltunnelsyndrom: Der Nerv wird unter dem Retinaculum flexorum (Lig. carpi transversum) komprimiert. Die Fingerbeuger sind nicht betroffen, weil ihre Äste vor dem Tunnel abgehen; das Flaschenzeichen prüft den Abductor pollicis brevis.","quellen":["zusammenfassung 8b Karpaltunnelsyndrom","zusammenfassung 2c Hand (Retinaculum flexorum)","https://flexikon.doccheck.com/de/Karpaltunnelsyndrom","https://flexikon.doccheck.com/de/Medianusparese"],"hinweis":"„Karpalband = Retinaculum flexorum (Hand)“ ist die App-Bezeichnung; DC nennt als Engstelle das Ligamentum carpi transversum."},{"id":"oe-06-fallfinger","titel":"Zwei Finger fallen beim Strecken zurück","region":"obere Extremität","schwierigkeit":3,"frage":"Welcher Nerv ist betroffen und in welchem Muskel wird er eingeengt? Zeige beides.","fall":"Nach einer Radiusfraktur kann ein Mann Mittel- und Ringfinger nicht mehr strecken, Zeige- und Kleinfinger strecken normal. Das Handgelenk lässt sich noch anheben, es gibt keine Gefühlsstörung, nur einen dumpfen Druckschmerz am Unterarm nahe dem Ellenbogen.","loesung":["n-radialis-r","supinator-r"],"modus":"alle","erklaerung":"Supinatortunnel-Syndrom (untere Radialislähmung): Der tiefe motorische Ast durchbohrt den Supinator und wird in der Supinatorloge eingeengt (Frohse-Arkade). Sensibilität und Extensor carpi radialis bleiben intakt, es fallen die langen Finger- und Daumenstrecker aus.","quellen":["zusammenfassung 5b N. radialis","https://flexikon.doccheck.com/de/Supinatorsyndrom","https://flexikon.doccheck.com/de/Nervus_radialis"],"hinweis":"Der Ast (R. profundus / N. interosseus posterior) hat im Modell keine eigene Struktur; als Lösung gilt der Hauptnerv."},{"id":"oe-07-fluegelschulter","titel":"Abstehendes Schulterblatt nach dem Rucksack","region":"obere Extremität","schwierigkeit":2,"frage":"Welcher Muskel fällt aus und welcher Nerv versorgt ihn? Zeige beides.","fall":"Nach einer langen Wanderung mit sehr schwerem Rucksack steht das Schulterblatt flügelartig vom Brustkorb ab, besonders beim Heben des Arms. Über die Waagerechte gelingt das Anheben nicht mehr; beim Drücken gegen eine Wand wird das Abstehen deutlich.","loesung":["serratus-anterior-r","n-thoracicus-longus-r"],"modus":"alle","erklaerung":"Scapula alata durch Ausfall des Serratus anterior bei Druckschädigung des N. thoracicus longus (häufigste Ursache). Seltener entsteht sie durch Ausfall des Trapezius (N. accessorius) oder der Rhomboidei und des Levator scapulae (N. dorsalis scapulae).","quellen":["zusammenfassung 8a Scapula alata","zusammenfassung 5b N. thoracicus longus","https://flexikon.doccheck.com/de/Scapula_alata","https://flexikon.doccheck.com/de/Nervus_thoracicus_longus"],"hinweis":"Richtung des Abstehens: DC N. thoracicus longus nennt „medial“, DC Scapula alata „flügelartig“; beides meint den medialen Rand."},{"id":"oe-08-schlaffer-arm-neugeborenes","titel":"Schlaffer Arm nach der Geburt","region":"obere Extremität","schwierigkeit":3,"frage":"Welche große Nervenstruktur ist geschädigt? Zeige sie.","fall":"Ein Neugeborenes liegt nach schwerer Geburt mit schlaff herabhängendem Arm in Pronation und Adduktion. Der Handgreifreflex ist auslösbar, der Bizepssehnenreflex fehlt, am Oberarm und an der Speichenseite des Unterarms fehlt die Empfindung.","loesung":["plexus-brachialis-r"],"modus":"eine","erklaerung":"Obere Plexuslähmung (Erb-Duchenne) mit Schaden der oberen Anteile, Segmente C5–C6: Deltoideus, Biceps brachii, Teres minor u. a. fallen aus, der Handgreifreflex bleibt erhalten, weil die Handmuskeln (C8/Th1) intakt sind. Bizepssehnenreflex und Radius-Periost-Reflex fallen aus.","quellen":["zusammenfassung 8a Obere Plexuslähmung (Erb-Duchenne)","https://flexikon.doccheck.com/de/Erb-L%C3%A4hmung","https://flexikon.doccheck.com/de/Plexus_brachialis"],"hinweis":"Segmente: DC C5–C6, WP laut Zusammenfassung 5b C4–C6. Die Aussage, die Handmuskeln seien deshalb intakt, ist eine Ableitung aus „Handgreifreflex erhalten“ (DC), nicht wörtlich zitiert."},{"id":"oe-09-handmuskeln-gelaehmt","titel":"Gelähmte kleine Handmuskeln und hängendes Lid","region":"obere Extremität","schwierigkeit":3,"frage":"Welche große Nervenstruktur ist geschädigt (nicht nur ein Einzelnerv)? Zeige sie.","fall":"Ein Mann hat sich bei einem Sturz den Arm nach oben gerissen. Die kleinen Handmuskeln sind schlaff gelähmt, Kleinfingerballen und Zwischenknochenräume magern ab, die Hand steht in Krallenstellung, die Kleinfingerkante von Hand und Unterarm ist gefühllos; zusätzlich hängt das Oberlid und die Pupille ist eng (Horner-Syndrom).","loesung":["plexus-brachialis-r"],"modus":"eine","erklaerung":"Untere Plexuslähmung (Klumpke), Segmente C8 und Th1: Lähmung der kleinen Handmuskeln mit Atrophie und Krallenhand. Das Horner-Syndrom entsteht bei Mitbeteiligung des Halssympathikus; Ursachen sind u. a. Hyperabduktion, Geburtstrauma, Pancoast-Tumor, Skalenus-Syndrom.","quellen":["zusammenfassung 8a Untere Plexuslähmung (Klumpke)","https://flexikon.doccheck.com/de/Klumpke-L%C3%A4hmung","https://flexikon.doccheck.com/de/Plexus_brachialis"],"hinweis":"Segmente: DC Klumpke-Lähmung C8–Th1, DC Plexus brachialis C7–Th1 (WP laut 5b C7–Th1). Abgrenzung zur Ulnarislähmung: Horner und Ausdehnung der Sensibilität."},{"id":"oe-10-schulter-abduktion","titel":"Schulterschmerz beim Armheben","region":"obere Extremität","schwierigkeit":2,"frage":"Welcher Muskel ist am häufigsten betroffen? Zeige ihn.","fall":"Ein älterer Mann hat seit Monaten Schmerzen in der Schulter, vor allem beim seitlichen Anheben des Arms (Abduktion und Elevation). Er erinnert sich an kein Trauma; der Jobe-Test ist positiv.","loesung":["supraspinatus-r"],"modus":"eine","erklaerung":"Rotatorenmanschettenruptur: meist chronisch-degenerativ ohne Trauma, am häufigsten ist die Sehne des Supraspinatus betroffen. Der Jobe-Test prüft den Supraspinatus.","quellen":["zusammenfassung 8b Rotatorenmanschettenruptur","https://flexikon.doccheck.com/de/Rotatorenmanschettenruptur"]},{"id":"oe-11-hand-nicht-vom-ruecken","titel":"Hand lässt sich nicht vom Rücken abheben","region":"obere Extremität","schwierigkeit":3,"frage":"Welcher Muskel der Rotatorenmanschette ist betroffen? Zeige ihn.","fall":"Eine ältere Patientin kann nach einem Sturz die Hand nicht mehr vom Rücken abheben, der Lift-Off-Test ist positiv. Auch der Belly-Press-Test gelingt nur schwach.","loesung":["subscapularis-r"],"modus":"eine","erklaerung":"Lift-Off, Innenrotations-Lag-Zeichen und Belly-Press/Napoleon prüfen den Subscapularis, die vierte Sehne der Rotatorenmanschette. Die Ruptur ist meist degenerativ, im Alter oft nach einem Sturz.","quellen":["zusammenfassung 8b Rotatorenmanschettenruptur","https://flexikon.doccheck.com/de/Rotatorenmanschettenruptur"]},{"id":"oe-12-aussenrotation-lag","titel":"Arm bleibt nicht in Außendrehung stehen","region":"obere Extremität","schwierigkeit":3,"frage":"Welche beiden Muskeln der Rotatorenmanschette sind betroffen? Zeige beide.","fall":"Ein älterer Patient hat nach einem Sturz Schulterschmerzen bei Abduktion und Elevation. Das Außenrotations-Lag-Zeichen ist positiv.","loesung":["infraspinatus-r","teres-minor-r"],"modus":"alle","erklaerung":"Das Außenrotations-Lag-Zeichen prüft Infraspinatus und Teres minor; der Innenrotations-Lag prüft dagegen den Subscapularis. Die Ruptur der Rotatorenmanschette verläuft meist chronisch-degenerativ.","quellen":["zusammenfassung 8b Rotatorenmanschettenruptur","https://flexikon.doccheck.com/de/Rotatorenmanschettenruptur"]},{"id":"ue-01-haengender-fuss","titel":"Hängender Fuß nach dem Gips","region":"untere Extremität","schwierigkeit":1,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Nach einem zu engen Gips bis unter das Knie kann ein Mann den Fuß nicht mehr heben und setzt beim Gehen mit der Fußspitze auf; Hüfte und Knie werden stark gebeugt (Steppergang). Gefühllos sind die Außenseite des Unterschenkels und der Fußrücken, am Köpfchen des Wadenbeins besteht Druckschmerz.","loesung":["n-fibularis-communis-r"],"modus":"eine","erklaerung":"Fallfuß/Steppergang: Der Nerv windet sich um das Collum fibulae und ist dort druckgefährdet (Gips, Überschlagen der Beine, Lagerung). Sensibilitätsstörung am lateralen Unterschenkel und Fußrücken, Druckschmerz und Tinel-Zeichen am Fibulaköpfchen.","quellen":["zusammenfassung 8a Fallfuß / Steppergang","zusammenfassung 5 Nerven (N. fibularis communis)","https://flexikon.doccheck.com/de/Steppergang","https://flexikon.doccheck.com/de/Peroneusparese","https://flexikon.doccheck.com/de/Nervus_fibularis_communis"],"hinweis":"Fallfuß kann auch bei L5-Syndrom, Ischiadicus-Schaden oder Polyneuropathie vorkommen (DC)."},{"id":"ue-02-fersengang-unmoeglich","titel":"Fußspitze hebt sich nicht","region":"untere Extremität","schwierigkeit":2,"frage":"Welche drei Muskeln, die den Fuß und die Zehen heben, fallen aus? Zeige alle.","fall":"Eine Patientin kann nicht auf den Fersen gehen, die Fußspitze bleibt beim Abrollen unten und schleift. Die Fußhebung gegen Widerstand ist stark geschwächt, die Wadenmuskeln arbeiten normal.","loesung":["tibialis-anterior-r","extensor-digitorum-longus-r","extensor-hallucis-longus-r"],"modus":"alle","erklaerung":"Beim Fallfuß fallen Tibialis anterior, Extensor digitorum longus und Extensor hallucis longus aus (alle vom N. fibularis profundus). Geprüft werden Fußheberkraft gegen Widerstand sowie Zehenspitzen- und Fersengang.","quellen":["zusammenfassung 8a Fallfuß / Steppergang","https://flexikon.doccheck.com/de/Steppergang","https://flexikon.doccheck.com/de/Peroneusparese"],"hinweis":"Die Quelle nennt Fersengang als Prüfung beim Fallfuß; dass Fersengang-Unfähigkeit genau die Fußheber betrifft, ist eine Schlussfolgerung aus dieser Zeile."},{"id":"ue-03-spitzklumpfuss","titel":"Fuß steht nach unten und innen","region":"untere Extremität","schwierigkeit":3,"frage":"Welcher Nerv ist komplett ausgefallen, und welche zwei Muskeln fallen zusätzlich zu den Fußhebern aus? Zeige alle drei.","fall":"Nach einer Knieluxation steht der Fuß schlaff in Plantarflexion und Supination, ein Spitzklumpfuß. Er lässt sich weder heben noch nach außen kippen; die Gefühlsstörung betrifft den seitlichen Unterschenkel und den Fußrücken.","loesung":["n-fibularis-communis-r","fibularis-longus-r","fibularis-brevis-r"],"modus":"alle","erklaerung":"Fällt der ganze N. fibularis communis aus, entfallen zusätzlich zu den Fußhebern (N. fibularis profundus) auch Fibularis longus und brevis (Pronatoren/Plantarflexoren). Es entsteht ein Spitzklumpfuß; Ursachen u. a. Fibulafraktur oder Knieluxation.","quellen":["zusammenfassung 8a Fallfuß / Steppergang","zusammenfassung 8c N. fibularis communis","https://flexikon.doccheck.com/de/Nervus_fibularis_communis"],"hinweis":"Die Funktionsrichtung der Fibularis-Muskeln (Pronation, Plantarflexion) steht in Abschnitt 3 der Zusammenfassung, nicht in der Klinikzeile."},{"id":"ue-04-trendelenburg","titel":"Becken sinkt beim Einbeinstand ab","region":"untere Extremität","schwierigkeit":2,"frage":"Welcher Nerv ist geschädigt? Zeige ihn.","fall":"Nach einer Spritze, die versehentlich im falschen Teil des Gesäßes gesetzt wurde, sinkt das Becken beim Stand auf dem rechten Bein zur linken Seite ab.","loesung":["n-gluteus-superior-r"],"modus":"eine","erklaerung":"Trendelenburg-Zeichen: Beim Stand auf dem erkrankten Bein sinkt das Becken zur gesunden Seite. Der Nerv versorgt Gluteus medius, Gluteus minimus und Tensor fasciae latae (Injektionslähmung); er zieht durch das Foramen suprapiriforme.","quellen":["zusammenfassung 8a Trendelenburg-Zeichen","zusammenfassung 5 Nerven (N. gluteus superior)","https://flexikon.doccheck.com/de/Trendelenburg-Zeichen","https://flexikon.doccheck.com/de/Nervus_gluteus_superior"],"hinweis":"Weitere Ursachen laut DC: L5-Wurzel (dann auch Fuß- und Großzehenheberschwäche), Hüftluxation, geschädigtes Hüftgelenk."},{"id":"ue-05-duchenne-hinken","titel":"Watschelgang","region":"untere Extremität","schwierigkeit":3,"frage":"Welche beiden Muskeln sind zu schwach? Zeige beide.","fall":"Ein Mann mit Hüftdysplasie geht beidseits watschelnd. Im Gang sackt das Becken zur Spielbeinseite ab, während sich der Rumpf kompensatorisch zum Standbein neigt.","loesung":["gluteus-medius-r","gluteus-minimus-r"],"modus":"alle","erklaerung":"Duchenne-Hinken: schwache Abduktoren (Gluteus medius und minimus), der Rumpf neigt sich zum Standbein; beidseitiger Ausfall gibt den Watschelgang. Ursachen laut DC u. a. Coxa valga/vara, Hüftdysplasie, Hüftluxation, Schaden des N. gluteus superior.","quellen":["zusammenfassung 8a Duchenne-Hinken","zusammenfassung 8c Gluteus medius","https://flexikon.doccheck.com/de/Duchenne-Hinken","https://flexikon.doccheck.com/de/Musculus_gluteus_medius"]},{"id":"ue-06-aufstehen-treppe","titel":"Probleme beim Aufstehen und Treppensteigen","region":"untere Extremität","schwierigkeit":2,"frage":"Welcher Muskel fällt aus und welcher Nerv versorgt ihn? Zeige beides.","fall":"Nach einer fehlerhaften intramuskulären Injektion im Gesäß hat eine Patientin einseitig Mühe beim Aufstehen aus dem Sitzen und beim Treppensteigen. Normales Gehen gelingt weitgehend, Kribbeln besteht nicht; Streckung und Außenrotation der Hüfte sind stark geschwächt.","loesung":["n-gluteus-inferior-r","gluteus-maximus-r"],"modus":"alle","erklaerung":"Der Ausfall des Gluteus maximus durch den N. gluteus inferior (Injektion, Kompression) beeinträchtigt Streckung und Außenrotation der Hüfte. Normales Gehen ist weniger betroffen, weil die ischiokruralen Muskeln kompensieren.","quellen":["zusammenfassung 8a Ausfall Gluteus maximus","https://flexikon.doccheck.com/de/Nervus_gluteus_inferior","https://flexikon.doccheck.com/de/Musculus_gluteus_maximus"]},{"id":"ue-07-knie-knickt-ein","titel":"Knie knickt beim Auftreten ein","region":"untere Extremität","schwierigkeit":2,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Nach einer Operation mit Hämatom in der Leiste kann ein Patient das Knie nicht mehr strecken; das Bein knickt beim Auftreten ein, Treppensteigen ist unmöglich. Der Patellarsehnenreflex fehlt, vorne am Oberschenkel und an der Innenseite des Unterschenkels fehlt die Empfindung.","loesung":["n-femoralis-r"],"modus":"eine","erklaerung":"Die Femoralislähmung lähmt den Quadriceps femoris und Sartorius; bei hohem Schaden fallen zusätzlich Iliopsoas und Pectineus aus. Der Patellarsehnenreflex erlischt, der N. saphenus (Innenseite des Unterschenkels) ist sensibel mitbetroffen.","quellen":["zusammenfassung 8a Lähmung N. femoralis","https://flexikon.doccheck.com/de/Nervus_femoralis","https://flexikon.doccheck.com/de/Femoralisparese"]},{"id":"ue-08-zehengang","titel":"Zehengang gelingt nicht","region":"untere Extremität","schwierigkeit":2,"frage":"Welcher Nerv ist betroffen? Zeige ihn.","fall":"Nach einer ausgedehnten Verletzung in der Kniekehle kann eine Patientin weder auf den Zehenspitzen stehen noch gehen. Der Fuß steht proniert und dorsalextendiert (Hackenfuß); Fußsohle und kurze Fußmuskeln sind mitbetroffen.","loesung":["n-tibialis-r"],"modus":"eine","erklaerung":"Bei Ausfall des ganzen Nerven fallen Triceps surae, tiefe Flexoren, ischiokrurale Muskeln und alle kurzen Fußsohlenmuskeln aus; Zehenstand/Zehengang sind unmöglich, der Fuß steht als Hackenfuß.","quellen":["zusammenfassung 8a Lähmung N. tibialis","https://flexikon.doccheck.com/de/Nervus_tibialis"],"hinweis":"Die Ursache „Verletzung in der Kniekehle“ im Falltext ist aus dem Verlauf (Fossa poplitea, Abschnitt 5) abgeleitet; die Quelle nennt für die Lähmung keine bestimmte Ursache."},{"id":"ue-09-peitschenknall","titel":"Peitschenknall in der Wade","region":"untere Extremität","schwierigkeit":1,"frage":"Welche Struktur ist gerissen? Zeige sie.","fall":"Ein 40-jähriger Hobbysportler hört beim Sprint am Wochenende einen peitschenknallartigen Knall an der Ferse. Die aktive Plantarflexion ist deutlich eingeschränkt, der Einbeinzehenstand gelingt nicht; der Thompson-Test ist positiv.","loesung":["tendo-calcaneus-r"],"modus":"eine","erklaerung":"Achillessehnenruptur: meist Vorschädigung plus akute Überlastung (Männer 30–50), Riss typischerweise 2–6 cm oberhalb des Ansatzes am Tuber calcanei, wo die Durchblutung am schlechtesten ist. Geprüft werden Thompson-Test und Einbeinzehenstand.","quellen":["zusammenfassung 8b Achillessehnenruptur","https://flexikon.doccheck.com/de/Achillessehnenruptur"]},{"id":"ue-10-fusssohle-brennt","titel":"Brennende Fußsohle nach Umknicken","region":"untere Extremität","schwierigkeit":3,"frage":"Welcher Nerv wird hinter dem Innenknöchel eingeengt? Zeige ihn.","fall":"Nach einer Sprunggelenksfraktur klagt ein Mann über Schmerzen und Kribbeln an der Fußsohle und am Innenrand des Fußes, nachts und bei Belastung. Die Zehen lassen sich schlecht spreizen; an der Stelle hinter dem Innenknöchel ist das Hoffmann-Tinel-Zeichen positiv.","loesung":["n-tibialis-r"],"modus":"eine","erklaerung":"Hinteres Tarsaltunnelsyndrom: Der Nerv wird im Tarsaltunnel (Canalis malleolaris) unter dem Retinaculum mm. flexorum komprimiert. Folgen: Schmerzen und Sensibilitätsstörungen an medialem Fußrand und Fußsohle, bei ausgeprägtem Befund Parese der kurzen Fußmuskeln (gestörte Zehenspreizung, Krallenfuß).","quellen":["zusammenfassung 5 Durchtrittsstellen (Tarsaltunnel)","zusammenfassung 8c N. tibialis","https://flexikon.doccheck.com/de/Tarsaltunnelsyndrom","https://flexikon.doccheck.com/de/Nervus_tibialis"],"hinweis":"Der Tarsaltunnel selbst (Retinaculum mm. flexorum pedis) ist im Modell keine eigene Struktur; als Lösung gilt der Nerv. Das vordere Tarsaltunnelsyndrom betrifft dagegen den N. fibularis profundus (DC)."},{"id":"ue-11-meralgia","titel":"Brennen an der Oberschenkelaußenseite","region":"untere Extremität","schwierigkeit":3,"frage":"Welcher rein sensible Nerv ist betroffen? Zeige ihn.","fall":"Ein Patient hat brennende, stechende Missempfindungen an der Außenseite des Oberschenkels bis oberhalb des Knies, die bei längerem Stehen und Überstrecken des Beins zunehmen und bei Hüftbeugung nachlassen. Zwei Querfinger medial der Spina iliaca anterior superior besteht Druckschmerz; Kraft und Reflexe sind normal.","loesung":["n-cutaneus-femoris-lateralis-r"],"modus":"eine","erklaerung":"Meralgia paraesthetica: Kompression des N. cutaneus femoris lateralis (L2–L3) unter dem Leistenband bzw. beim Durchtritt zwischen den Fasern der schrägen Bauchmuskeln. Der Nerv ist rein sensibel und versorgt die Haut an der Außenseite des Oberschenkels; deshalb gibt es keine Lähmung.","quellen":["zusammenfassung 5 Nerven (N. cutaneus femoris lateralis)","https://flexikon.doccheck.com/de/Meralgia_paraesthetica"],"hinweis":"Die Klinik (Meralgia paraesthetica) steht nicht in Abschnitt 8 der Zusammenfassung, sondern wurde ergänzend aus DC/WP gelesen; „keine Lähmung“ folgt aus „rein sensibel“."},{"id":"ue-12-lachman","titel":"Knie gibt beim Sport nach","region":"untere Extremität","schwierigkeit":2,"frage":"Welche Struktur ist verletzt? Zeige sie.","fall":"Eine Fußballspielerin erleidet beim Drehen im Sprint einen Knieschmerz mit Erguss. Später gibt das Knie immer wieder nach (Giving-way); der Lachman-Test ist positiv.","loesung":["lig-cruciatum-anterius-r"],"modus":"eine","erklaerung":"Der Lachman-Test ist der wichtigste Test für das vordere Kreuzband, das Godfrey-Zeichen prüft das hintere. Kreuzbandrisse sind meist Sportverletzungen; häufig sind Kombinationsverletzungen mit Menisken und Seitenbändern, Spätfolge ist die Kniearthrose.","quellen":["zusammenfassung 8b Kreuzbandriss","https://flexikon.doccheck.com/de/Kreuzbandruptur"]},{"id":"ue-13-steinmann","titel":"Gelenkspaltschmerz und Blockade im Knie","region":"untere Extremität","schwierigkeit":3,"frage":"Welche Struktur ist wahrscheinlich geschädigt? Zeige sie.","fall":"Ein junger Mann hat sich beim Drehen unter Belastung das Knie verletzt. Er hat Schmerz am Gelenkspalt, spürt ein Schnappen und das Knie lässt sich zeitweise weder beugen noch strecken. Bei Steinmann-I-Test entsteht der Schmerz bei Außenrotation.","loesung":["meniscus-medialis-r"],"modus":"eine","erklaerung":"Beim Steinmann-I-Zeichen weist Schmerz bei Außenrotation auf den Innenmeniskus, bei Innenrotation auf den Außenmeniskus. Der mediale Meniskus ist häufiger betroffen, weil er weniger beweglich ist; die Einklemmung führt zur Gelenkblockade.","quellen":["zusammenfassung 8b Meniskusläsion","https://flexikon.doccheck.com/de/Menisksl%C3%A4sion"]},{"id":"ue-14-unhappy-triad","titel":"Skiunfall mit Dreifachverletzung","region":"untere Extremität","schwierigkeit":3,"frage":"Welche drei Strukturen bilden die „Unhappy Triad“? Zeige alle drei.","fall":"Ein Skifahrer stürzt mit verdrehtem Knie. Es besteht Erguss, Schmerz an der Innenseite des Kniegelenks und ein Gefühl der Instabilität beim Gehen.","loesung":["meniscus-medialis-r","lig-collaterale-tibiale-r","lig-cruciatum-anterius-r"],"modus":"alle","erklaerung":"Die „Unhappy Triad“ ist die Kombination aus Innenmeniskus, Innenband (Lig. collaterale tibiale) und vorderem Kreuzband. Häufigste Kombinationsverletzung bei Kreuzbandriss und Meniskusläsion.","quellen":["zusammenfassung 8b Meniskusläsion / Kreuzbandriss","https://flexikon.doccheck.com/de/Menisksl%C3%A4sion"],"hinweis":"Der Unfallhergang „Skisturz“ ist als Beispiel gewählt; die Quelle nennt nur die Struktur-Kombination."},{"id":"ue-15-umknicken-aussen","titel":"Krachen beim Umknicken nach außen","region":"untere Extremität","schwierigkeit":2,"frage":"Welches Band reißt zuerst? Zeige es.","fall":"Ein Mann knickt beim Laufen mit dem Fuß nach außen um (Supination und Adduktion) und hört ein Krachen. Das Sprunggelenk schwillt an, ein Bluterguss entsteht, Auftreten ist kaum möglich; der Talus lässt sich nach vorn verschieben.","loesung":["lig-talofibulare-anterius-r"],"modus":"eine","erklaerung":"Die Außenbandruptur ist die häufigste Bandverletzung; zuerst reißt das Lig. talofibulare anterius, bei schwerem Trauma auch Lig. calcaneofibulare und Lig. talofibulare posterius. Zum Ausschluss einer Fraktur wird geröntgt.","quellen":["zusammenfassung 8b Außenbandruptur OSG","https://flexikon.doccheck.com/de/Au%C3%9Fenbandruptur"],"hinweis":"DC nennt die drei Außenbänder im Text beim „unteren“ Sprunggelenk, die Untersuchung aber am „oberen“ Sprunggelenk."},{"id":"ue-16-bein-verkuerzt-aussen","titel":"Verkürztes, nach außen gedrehtes Bein nach Sturz","region":"untere Extremität","schwierigkeit":1,"frage":"Welcher Knochenabschnitt ist gebrochen? Zeige ihn.","fall":"Eine 82-jährige Frau mit Osteoporose stürzt in der Wohnung. Das rechte Bein ist verkürzt und nach außen gedreht, Stauchungsschmerz in der Leiste.","loesung":["collum-femoris"],"modus":"eine","erklaerung":"Schenkelhalsfraktur: Das Bein steht verkürzt und außenrotiert (Zug der Glutealmuskeln am Trochanter major). Je größer die Dislokation (Garden I–IV, Pauwels I–III), desto höher das Risiko einer Femurkopfnekrose; hohes Thromboserisiko.","quellen":["zusammenfassung 8b Schenkelhalsfraktur","https://flexikon.doccheck.com/de/Schenkelhalsfraktur"]},{"id":"ue-17-gesaessschwellung-ischias","titel":"Ischiasschmerz bei Schwellung im Gesäß","region":"untere Extremität","schwierigkeit":3,"frage":"Welcher Muskel reizt welchen Nerv? Zeige beide.","fall":"Eine Frau hat Schmerzen im Gesäß mit Ausstrahlung ins Bein. Im Gesäß tastet man eine tennisballgroße, harte Schwellung; das Lasègue-Zeichen ist positiv.","loesung":["piriformis-r","n-ischiadicus-r"],"modus":"alle","erklaerung":"Piriformis-Syndrom: Irritation des N. ischiadicus durch den Piriformis; eine tennisballgroße Schwellung im Gesäß kann auf eine Piriformis-Kontraktur hinweisen. Der Nerv zieht durch das Foramen infrapiriforme unter dem Gluteus maximus nach unten.","quellen":["zusammenfassung 8c Piriformis, N. ischiadicus","https://flexikon.doccheck.com/de/Musculus_piriformis","https://flexikon.doccheck.com/de/Nervus_ischiadicus"],"hinweis":"Die tennisballgroße Schwellung nennt DC im Artikel Gluteus maximus als möglichen Hinweis."},{"id":"ue-18-leistenschmerz-adduktion","titel":"Leistenschmerz nach Richtungswechsel","region":"untere Extremität","schwierigkeit":2,"frage":"Welche beiden Muskeln sind verletzungsanfällig? Zeige beide.","fall":"Ein Fußballer hat nach schnellen Richtungswechseln Leistenschmerz, der sich verstärkt, wenn er das Bein gegen Widerstand nach innen zieht. Am Schambein besteht ein Ansatzschmerz.","loesung":["adductor-longus-r","adductor-brevis-r"],"modus":"alle","erklaerung":"Adductor longus und Adductor brevis sind bei schnellen Richtungswechseln verletzungsanfällig (Zerrung, Muskelfaserriss, Insertionstendopathie am Os pubis); der Leistenschmerz nimmt bei Adduktion gegen Widerstand zu.","quellen":["zusammenfassung 8c Adductor longus / brevis","https://flexikon.doccheck.com/de/Musculus_adductor_longus","https://flexikon.doccheck.com/de/Musculus_adductor_brevis"]},{"id":"rumpf-01-ruecken-bein","titel":"Rückenschmerz mit Ausstrahlung ins Bein","region":"Rumpf","schwierigkeit":2,"frage":"Dieser Befund tritt zu etwa 90 % in zwei Höhen der Lendenwirbelsäule auf. Zeige die drei beteiligten Knochen.","fall":"Eine Frau hat Rückenschmerz mit Ausstrahlung ins Bein, dazu eine Gefühlsstörung und eine Schwäche im zugehörigen Versorgungsgebiet des Beins. Das Lasègue-Zeichen ist positiv; Blasen- und Mastdarmfunktion sind ungestört.","loesung":["vertebra-l4","vertebra-l5","os-sacrum"],"modus":"alle","erklaerung":"Bandscheibenvorfall: Nucleus pulposus komprimiert eine Nervenwurzel (Radikulopathie mit radikulärem Schmerz, Sensibilitätsstörung, Parese). An der LWS liegen 90 % in LWK 4/5 und LWK 5/SWK 1; Lasègue-, Bragard- und Neri-Zeichen sind die Tests.","quellen":["zusammenfassung 8b Bandscheibenvorfall","https://flexikon.doccheck.com/de/Bandscheibenvorfall"],"hinweis":"Welche Wurzel (L5, S1) welches Dermatom und welchen Kennmuskel betrifft, steht nicht in den Quellen und ist bewusst nicht Teil des Falls. Konus-Kauda-Syndrom (Reithosenanästhesie, Inkontinenz) wird in der Erklärung nicht ausgeführt."},{"id":"rumpf-02-nacken-arm","titel":"Nackenschmerz mit Armbeschwerden","region":"Rumpf","schwierigkeit":2,"frage":"An der Halswirbelsäule betrifft dieser Befund meist zwei Wirbel. Zeige sie.","fall":"Ein Mann hat Nackenschmerzen mit Ausstrahlung in den Arm, dazu Sensibilitätsstörung und Parese im Versorgungsgebiet. Eine Nervenwurzel ist gereizt, das Rückenmark ist nicht betroffen.","loesung":["vertebra-c6","vertebra-c7"],"modus":"alle","erklaerung":"Beim Bandscheibenvorfall an der HWS ist meist die Höhe HWK 6/7 betroffen. Viele Vorfälle sind symptomlos; bei Wurzelreizung entsteht eine Radikulopathie, bei Druck auf das Rückenmark kommen weitere Ausfälle hinzu.","quellen":["zusammenfassung 8b Bandscheibenvorfall","https://flexikon.doccheck.com/de/Bandscheibenvorfall"],"hinweis":"Die Quelle nennt nur die Höhe („meist HWK 6/7“), keine Wurzel-Zuordnung. Der Falltext ist aus dem allgemeinen Radikulopathie-Bild gebaut."},{"id":"rumpf-03-unterbauch-beugen","titel":"Schmerz im Unterbauch beim Beinheben","region":"Rumpf","schwierigkeit":2,"frage":"Welche beiden Muskeln werden bei diesem Zeichen gedehnt bzw. gereizt? Zeige beide.","fall":"Ein Jugendlicher hat Bauchschmerzen. Beim Beugen des rechten Oberschenkels (gegen Widerstand) verstärkt sich der Schmerz im rechten Unterbauch; die Ärztin denkt an eine Blinddarmentzündung.","loesung":["psoas-major-r","iliacus-r"],"modus":"alle","erklaerung":"Psoas-Zeichen: Schmerz im rechten Unterbauch beim Beugen des Oberschenkels weist auf eine Appendizitis hin. Der Iliopsoas besteht aus Psoas major und Iliacus; weitere Klinik: Psoas-Abszess, Iliopsoas-Syndrom (Leistenschmerz), Bursitis.","quellen":["zusammenfassung 8c Iliopsoas","https://flexikon.doccheck.com/de/Musculus_iliopsoas","https://de.wikipedia.org/wiki/Musculus_iliopsoas"],"hinweis":"Das Psoas-Zeichen nennt nur WP (nicht DC). Die Zuordnung zur Appendizitis ist eine klinische Hilfsaussage; sie ist nicht Teil der Lösung."},{"id":"rumpf-04-schulter-haengt","titel":"Hängende Schulter mit abstehendem Schulterblatt","region":"Rumpf","schwierigkeit":3,"frage":"Welcher Nerv ist betroffen und welche drei Anteile des Muskels fallen aus? Zeige alle.","fall":"Bei einem Patienten hängt die Schulter, das Schulterblatt steht seitlich verschoben und sein innerer Rand steht vom Brustkorb ab. Bei Armhebung wird das deutlicher; es besteht keine Rucksack-Anamnese.","loesung":["n-accessorius-r","trapezius-descendens-r","trapezius-transversa-r","trapezius-ascendens-r"],"modus":"alle","erklaerung":"Seltenere Ursache der Scapula alata: Ausfall des Trapezius bei Schaden des N. accessorius (Schulterblatt nach lateral, medialer Rand steht ab). Der Ramus externus (C1–C5/6) versorgt den Muskel; häufiger ist die Scapula alata durch den Serratus anterior (N. thoracicus longus).","quellen":["zusammenfassung 8a Scapula alata","zusammenfassung 5b N. accessorius","https://flexikon.doccheck.com/de/Scapula_alata"],"hinweis":"Die Quelle nennt keinen Auslöser, deshalb steht im Falltext keine Ursache. Das Trapezius-Feld ist in der App in drei Teile gegliedert."}]}</script>
 <script type="application/json" id="modell-urls">{}</script>
 </body>
