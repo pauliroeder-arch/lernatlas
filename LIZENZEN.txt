@@ -11,7 +11,8 @@ Lernatlas Bewegungsapparat – Lizenzen und Quellen
 
   Die Modelle dieser App sind aus Z-Anatomy abgeleitet (Auswahl, Bereinigung, Glättung, Vereinfachung,
   Zahlenformate verkleinert und mit meshopt gepackt; Bänder aus den Modifiern nachgebaut; Gelenkknorpel
-  erzeugt; Nerven teils aus Linien als Röhren konstruiert). Sie stehen daher ebenfalls unter CC BY-SA 4.0:
+  erzeugt; Nerven teils aus Linien als Röhren konstruiert; Gefäße aus den Linien als Röhren gebaut und, wo sie
+  in Knochen lagen, an deren Oberfläche geschoben). Sie stehen daher ebenfalls unter CC BY-SA 4.0:
   Wer sie weitergibt oder weiter bearbeitet, nennt Z-Anatomy und BodyParts3D, gibt die Änderungen an und
   verwendet dieselbe Lizenz.
 
