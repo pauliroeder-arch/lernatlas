@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "cfccd1e8c61022cd",
- "seite": "e93c2d27703bd5948dcf2e15f501b92b9eac06630c56a82cc7463ea160813680",
+ "bau": "5d92e05d97737f2c",
+ "seite": "5558f2052fc7b065d08b1b41ad10bc2cf1af75db5a905c3a388beadc3ce57e29",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -15,7 +15,7 @@ const PLAN = {
   "models/knochen.glb?v=6d851e27a506e13d"
  ],
  "modelle": [
-  "models/baender.glb?v=d17875cad6764e9a",
+  "models/baender.glb?v=99c27efb49ad76fe",
   "models/knorpel.glb?v=eb0f7b8bb330f410",
   "models/muskeln.glb?v=9a606068b91e1e73",
   "models/nerven.glb?v=a912d6b1ab1ff01a",
