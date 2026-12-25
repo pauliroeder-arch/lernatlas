@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "c9b9e2816f53937b",
- "seite": "24299abd8ac17056002343010581c97cf625ab3249d199bdd629e66c70211165",
+ "bau": "ff124e12b1cd3bb5",
+ "seite": "fefd13ec68f83d2be2e3213f283eb05282766b96332daad7a700241486be3504",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -23,6 +23,7 @@ const PLAN = {
   "models/haut.glb?v=88e99975af792fd9",
   "models/ansaetze.glb?v=b5cbce673179bd50",
   "models/gefaesse.glb?v=21a42e573b0cd642",
+  "models/weiblich.glb?v=6dd0a2b9c4b3ddc4",
   "models/faszien.glb?v=919eed1973bd59ad"
  ],
  "klein": [

@@ -1,7 +1,7 @@
 Lernatlas Bewegungsapparat – Lizenzen und Quellen
 =================================================
 
-3D-MODELLE (models/*.glb)
+3D-MODELLE (models/*.glb, außer weiblich.glb)
   Quelle: Z-Anatomy, "Models of human anatomy"
   https://github.com/Z-Anatomy/Models-of-human-anatomy
   Lizenz: Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)
@@ -15,6 +15,14 @@ Lernatlas Bewegungsapparat – Lizenzen und Quellen
   in Knochen lagen, an deren Oberfläche geschoben; Faszien bereinigt, links gespiegelt). Sie stehen daher ebenfalls unter CC BY-SA 4.0:
   Wer sie weitergibt oder weiter bearbeitet, nennt Z-Anatomy und BodyParts3D, gibt die Änderungen an und
   verwendet dieselbe Lizenz.
+
+WEIBLICHES BECKEN (models/weiblich.glb)
+  Quelle: Human Reference Atlas (HuBMAP), "3D Reference Object Library" v1.3, erstellt aus Daten der
+  Visible Human Female (National Library of Medicine) von Kristen Browne und Heidi Schlehlein
+  https://github.com/hubmapconsortium/ccf-releases
+  Lizenz: Creative Commons Namensnennung 4.0 (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/deed.de
+  Geändert: Teile zusammengefasst, verschoben, vereinfacht und mit meshopt gepackt.
 
 PROGRAMM
   three.js (https://threejs.org/), MIT-Lizenz, wird beim Öffnen von cdn.jsdelivr.net geladen.
