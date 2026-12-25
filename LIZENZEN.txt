@@ -1,7 +1,7 @@
 Lernatlas Bewegungsapparat – Lizenzen und Quellen
 =================================================
 
-3D-MODELLE (models/*.glb, außer weiblich.glb)
+3D-MODELLE (models/*.glb, außer weiblich.glb und koerperform.glb)
   Quelle: Z-Anatomy, "Models of human anatomy"
   https://github.com/Z-Anatomy/Models-of-human-anatomy
   Lizenz: Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)
@@ -16,13 +16,20 @@ Lernatlas Bewegungsapparat – Lizenzen und Quellen
   Wer sie weitergibt oder weiter bearbeitet, nennt Z-Anatomy und BodyParts3D, gibt die Änderungen an und
   verwendet dieselbe Lizenz.
 
-WEIBLICHES BECKEN (models/weiblich.glb)
-  Quelle: Human Reference Atlas (HuBMAP), "3D Reference Object Library" v1.3, erstellt aus Daten der
-  Visible Human Female (National Library of Medicine) von Kristen Browne und Heidi Schlehlein
-  https://github.com/hubmapconsortium/ccf-releases
+WEIBLICHER KÖRPER: BECKENORGANE UND BRUSTDRÜSE (models/weiblich.glb)
+  Quelle: Human Reference Atlas (HuBMAP), "3D Reference Object Library" v1.3 und "3D Reference Organ Set
+  for Female" v1.10 (https://doi.org/10.48539/HBM637.DWBM.744), erstellt aus Daten der Visible Human Female
+  (National Library of Medicine) von Kristen Browne und Heidi Schlehlein
+  https://github.com/hubmapconsortium/ccf-releases, https://humanatlas.io/3d-reference-library
   Lizenz: Creative Commons Namensnennung 4.0 (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/deed.de
-  Geändert: Teile zusammengefasst, verschoben, vereinfacht und mit meshopt gepackt.
+  Geändert: Teile zusammengefasst, in der Größe angepasst, verschoben, vereinfacht und mit meshopt gepackt;
+  Brustdrüse an die Brustwand angelegt und gespiegelt.
+
+WEIBLICHER KÖRPER: KÖRPERFORM (models/koerperform.glb)
+  Verschiebungen, die das Modell aus Z-Anatomy (CC BY-SA 4.0, siehe oben) in eine weibliche Körperform bringen.
+  Beckenform nach dem Human Reference Atlas (CC BY 4.0, siehe oben), übrige Maße nach Durchschnittswerten.
+  Lizenz: CC BY-SA 4.0
 
 PROGRAMM
   three.js (https://threejs.org/), MIT-Lizenz, wird beim Öffnen von cdn.jsdelivr.net geladen.
