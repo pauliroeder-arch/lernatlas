@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "9cc157d0a5f53294",
- "seite": "92a6228941ad8c5af13e3dba62845f1ab727a97bdaebeab84de844f2eb738207",
+ "bau": "c9b9e2816f53937b",
+ "seite": "24299abd8ac17056002343010581c97cf625ab3249d199bdd629e66c70211165",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -18,10 +18,12 @@ const PLAN = {
   "models/baender.glb?v=3fd84ee15220441f",
   "models/knorpel.glb?v=eb0f7b8bb330f410",
   "models/muskeln.glb?v=4f18e6ecd7b661d7",
-  "models/nerven.glb?v=d041fa34b1587843",
+  "models/nerven.glb?v=6fa42ee5894cce58",
   "models/organe.glb?v=9aafd60df09a13a2",
   "models/haut.glb?v=88e99975af792fd9",
-  "models/gefaesse.glb?v=21a42e573b0cd642"
+  "models/ansaetze.glb?v=b5cbce673179bd50",
+  "models/gefaesse.glb?v=21a42e573b0cd642",
+  "models/faszien.glb?v=919eed1973bd59ad"
  ],
  "klein": [
   "manifest.webmanifest",
