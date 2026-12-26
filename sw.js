@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "0397741bc701e294",
- "seite": "6d82d7e487bfaacb4aa44ce30012704f61a888ca851a8bf8186f13ef1bcd936a",
+ "bau": "d3bc40f27bdcac64",
+ "seite": "9d9b8c6bbc9a0a14a3d40caa275b91f9caddca5a4cf6b1ad90b83033348e7f16",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -19,7 +19,7 @@ const PLAN = {
   "models/knorpel.glb?v=eb0f7b8bb330f410",
   "models/muskeln.glb?v=4f18e6ecd7b661d7",
   "models/nerven.glb?v=6fa42ee5894cce58",
-  "models/organe.glb?v=9aafd60df09a13a2",
+  "models/organe.glb?v=7c69b6d19c0c3c09",
   "models/haut.glb?v=88e99975af792fd9",
   "models/ansaetze.glb?v=b5cbce673179bd50",
   "models/gefaesse.glb?v=21a42e573b0cd642",
@@ -32,19 +32,17 @@ const PLAN = {
   "symbol-192.png",
   "apple-touch-icon.png",
   "LIZENZEN.txt"
- ],
- "schrift": "https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,600&display=swap"
+ ]
 };
 // Service Worker der Web-Ausgabe: Seite netzzuerst, Modelle und three.js nach Inhalt versioniert aus dem Speicher.
-// scripts/web.mjs setzt PLAN davor: { bau, seite, drei, kern, modelle, klein, schrift }. Entwurf: docs/superpowers/specs/2026-12-22-offline-design.md
+// scripts/web.mjs setzt PLAN davor: { bau, seite, drei, kern, modelle, klein }. Entwurf: docs/superpowers/specs/2026-12-22-offline-design.md
 // Regel: Jeder Speicherzugriff darf scheitern (voll, gesperrt); dann antwortet das Netz wie ohne Service Worker.
 const BASIS = self.registration.scope;
 // github.io teilt sich die Speicher aller Projektseiten: Namen tragen den Pfad, gelöscht wird nur, was so beginnt.
 const VORSATZ = `lernatlas:${new URL(BASIS).pathname}:`;
 const SEITE = `${VORSATZ}seite:${PLAN.bau}`;
 const INHALT = `${VORSATZ}inhalt`; // Schlüssel ist die Adresse samt Prüfsumme bzw. Versionsnummer: nie zweideutig
-const SCHRIFT = `${VORSATZ}schrift`;
-const SCHRIFT_CSS = new URL(PLAN.schrift).href;
+
 const FRIST = 3000; // ms: so lange darf das Netz für die Seite brauchen, bevor die gespeicherte kommt
 
 const voll = (pfad) => new URL(pfad, BASIS).href;
@@ -108,7 +106,7 @@ async function installiere() {
 self.addEventListener("activate", (ereignis) => ereignis.waitUntil(raeumeAuf().catch(() => {}).then(() => self.clients.claim())));
 async function raeumeAuf() {
   for (const name of await caches.keys()) {
-    if (name.startsWith(VORSATZ) && ![SEITE, INHALT, SCHRIFT].includes(name)) await caches.delete(name);
+    if (name.startsWith(VORSATZ) && ![SEITE, INHALT].includes(name)) await caches.delete(name);
   }
   const inhalt = await caches.open(INHALT);
   for (const anfrage of await inhalt.keys()) if (!EIGENE.has(anfrage.url)) await inhalt.delete(anfrage);
@@ -120,7 +118,6 @@ self.addEventListener("message", (ereignis) => {
   if (typ === "uebernimm") ereignis.waitUntil(uebernimm(bau));
   if (typ === "stand") ereignis.waitUntil(stand(bau).then(antworte));
   if (typ === "lade" && EIGENE.has(url)) ereignis.waitUntil(hole(url).then(() => antworte({ ok: true }), () => antworte({ ok: false })));
-  if (typ === "schrift") ereignis.waitUntil(holeSchrift().catch(() => {}));
 });
 /** Sofort übernehmen nur auf Wunsch der Seite desselben Baus und wenn kein anderer Tab offen ist: ein Tab mit der alten
  *  Seite verlöre sonst seine Modelle. Sonst übernimmt der Browser von selbst, sobald alle Tabs zu sind. */
@@ -146,10 +143,6 @@ self.addEventListener("fetch", (ereignis) => {
     return ereignis.respondWith(modell(anfrage, ereignis));
   } else if (DREI.has(url.href)) {
     return ereignis.respondWith(ausSpeicher(INHALT, url.href).then((da) => da ?? fetch(anfrage)));
-  } else if (url.href === SCHRIFT_CSS) {
-    return ereignis.respondWith(schriftCss(anfrage));
-  } else if (url.origin === "https://fonts.gstatic.com") {
-    return ereignis.respondWith(ausSpeicher(SCHRIFT, url.href).then((da) => da ?? fetch(anfrage)));
   }
   if (KLEIN.includes(url.href)) ereignis.respondWith(fetch(anfrage).catch(async (fehler) => (await ausSpeicher(SEITE, url.href)) ?? Promise.reject(fehler)));
 });
@@ -199,24 +192,4 @@ async function modell(anfrage, ereignis) {
     },
   });
   return new Response(strom, { headers: netz.headers });
-}
-
-/** Die Schrift-CSS hält das erste Bild auf: aus dem Speicher, sonst höchstens FRIST lang warten, dann ohne Schrift. */
-async function schriftCss(anfrage) {
-  const da = await ausSpeicher(SCHRIFT, anfrage.url);
-  if (da) return da;
-  const netz = await Promise.race([fetch(anfrage).catch(() => null), pause(FRIST)]);
-  return netz ?? new Response("", { headers: { "content-type": "text/css" } });
-}
-async function holeSchrift() {
-  if (await ausSpeicher(SCHRIFT, SCHRIFT_CSS)) return;
-  const antwort = await fetch(SCHRIFT_CSS, { mode: "cors", credentials: "omit" });
-  if (!antwort.ok) return;
-  const css = await antwort.clone().text();
-  const speicher = await caches.open(SCHRIFT);
-  // Nur die lateinischen Schnitte (unicode-range ab U+0000); alles andere fällt offline auf die Ersatzschrift zurück.
-  const bloecke = (css.match(/@font-face\s*{[^}]*}/g) ?? []).filter((b) => /unicode-range:\s*U\+0000/i.test(b));
-  const adressen = new Set(bloecke.flatMap((b) => b.match(/https:\/\/fonts\.gstatic\.com\/[^)"']+/g) ?? []));
-  for (const url of adressen) await speicher.add(new Request(url, { mode: "cors", credentials: "omit" }));
-  await speicher.put(SCHRIFT_CSS, antwort);
 }

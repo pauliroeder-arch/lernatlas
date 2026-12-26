@@ -35,10 +35,6 @@ PROGRAMM
   three.js (https://threejs.org/), MIT-Lizenz, wird beim Öffnen von cdn.jsdelivr.net geladen.
   Der Code der App steht unter der MIT-Lizenz.
 
-SCHRIFT
-  Literata (Google Fonts), SIL Open Font License 1.1, wird beim Öffnen von fonts.googleapis.com geladen.
-  Ohne diese Verbindung nutzt die App eine Ersatzschrift.
-
 INHALTE
   Die Karten zeigen Stichpunkte aus einer eigenen Zusammenfassung von Unterrichtsmaterial einer
   Physiotherapie-Ausbildung, ergänzt um Angaben mit Beleg aus DocCheck (https://flexikon.doccheck.com/)
