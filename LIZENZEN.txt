@@ -31,6 +31,12 @@ WEIBLICHER KÖRPER: KÖRPERFORM (models/koerperform.glb)
   Beckenform nach dem Human Reference Atlas (CC BY 4.0, siehe oben), übrige Maße nach Durchschnittswerten.
   Lizenz: CC BY-SA 4.0
 
+STIMME DER HÖR-RUNDE (stimme/*.mp3)
+  Künstlich erzeugt mit Chatterbox Multilingual (Resemble AI, https://github.com/resemble-ai/chatterbox), MIT-Lizenz.
+  Vorlage für den Klang: Thorsten Müller, Thorsten-Voice Dataset (https://www.thorsten-voice.de/), CC0 1.0
+  https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full
+  Es ist keine Aufnahme eines Menschen; die Dateien tragen das unhörbare Wasserzeichen von Chatterbox.
+
 PROGRAMM
   three.js (https://threejs.org/), MIT-Lizenz, wird beim Öffnen von cdn.jsdelivr.net geladen.
   Der Code der App steht unter der MIT-Lizenz.

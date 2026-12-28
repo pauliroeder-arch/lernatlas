@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "30383f76f91ec8cf",
- "seite": "ff131d2800f0dad94a3adbe90829fe64506908e6461f94d6def09bbfc773e297",
+ "bau": "7de29b2e8027d077",
+ "seite": "970725f95654a37afe71da2b32a7d40c1a73e372266614ce3ab2b4cf3211a91a",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -27,6 +27,43 @@ const PLAN = {
   "models/koerperform.glb?v=b2a6b2ad532498d6",
   "models/faszien.glb?v=919eed1973bd59ad"
  ],
+ "stimme": [
+  "stimme/01.mp3?v=811e902f3f95137e",
+  "stimme/02.mp3?v=ad5aaca810136e0a",
+  "stimme/03.mp3?v=23335152ec56af81",
+  "stimme/04.mp3?v=e1a4ac313fc4f4bc",
+  "stimme/05.mp3?v=7db61bfc114c20e2",
+  "stimme/06.mp3?v=a490d98561ae8fb5",
+  "stimme/07.mp3?v=8375b0c5c40ad1b9",
+  "stimme/08.mp3?v=4100a843fc0f5963",
+  "stimme/09.mp3?v=99c3b1c33001219c",
+  "stimme/10.mp3?v=40b898caaef122f3",
+  "stimme/11.mp3?v=eda01efd453239c6",
+  "stimme/12.mp3?v=45f88e3e57f26621",
+  "stimme/13.mp3?v=37c99cdc4daa6be5",
+  "stimme/14.mp3?v=b249cd6087522f59",
+  "stimme/15.mp3?v=36b0b1a7e5b4d4bb",
+  "stimme/16.mp3?v=80c93e118d71729b",
+  "stimme/17.mp3?v=e2f677be49b4e3c3",
+  "stimme/18.mp3?v=6cb45a3700d445b5",
+  "stimme/19.mp3?v=3101a95e69d02b6c",
+  "stimme/20.mp3?v=c95bdb61f8ea94cc",
+  "stimme/21.mp3?v=d6a24f697affea5b",
+  "stimme/22.mp3?v=950c901a1449b78d",
+  "stimme/23.mp3?v=80b4d12c2256f7e7",
+  "stimme/24.mp3?v=355de8d422ba2c06",
+  "stimme/25.mp3?v=ce72bcf2832e8333",
+  "stimme/26.mp3?v=c56a6b3df2c85f6e",
+  "stimme/27.mp3?v=02913413e58b1ba6",
+  "stimme/28.mp3?v=601f6811072406e5",
+  "stimme/29.mp3?v=09a34aad595c1be9",
+  "stimme/30.mp3?v=d0d1ce8a0f171063",
+  "stimme/31.mp3?v=f47080acb11c29db",
+  "stimme/32.mp3?v=c276fe053ffe0b28",
+  "stimme/33.mp3?v=e8912e0358dfd7ce",
+  "stimme/34.mp3?v=5f7318d95bebe051",
+  "stimme/35.mp3?v=efe9eaff59091d60"
+ ],
  "klein": [
   "manifest.webmanifest",
   "symbol-192.png",
@@ -35,7 +72,7 @@ const PLAN = {
  ]
 };
 // Service Worker der Web-Ausgabe: Seite netzzuerst, Modelle und three.js nach Inhalt versioniert aus dem Speicher.
-// scripts/web.mjs setzt PLAN davor: { bau, seite, drei, kern, modelle, klein }. Entwurf: docs/superpowers/specs/2026-12-22-offline-design.md
+// scripts/web.mjs setzt PLAN davor: { bau, seite, drei, kern, modelle, stimme, klein }. Entwurf: docs/superpowers/specs/2026-12-22-offline-design.md
 // Regel: Jeder Speicherzugriff darf scheitern (voll, gesperrt); dann antwortet das Netz wie ohne Service Worker.
 const BASIS = self.registration.scope;
 // github.io teilt sich die Speicher aller Projektseiten: Namen tragen den Pfad, gelöscht wird nur, was so beginnt.
@@ -50,7 +87,8 @@ const DREI = new Map(Object.entries(PLAN.drei)); // Adresse → SRI-Prüfsumme a
 const KERN = [...DREI.keys(), ...PLAN.kern.map(voll), BASIS]; // die Seite zuletzt: liegt sie da, ist der Kern vollständig
 const MODELLE = PLAN.modelle.map(voll);
 const KLEIN = PLAN.klein.map(voll);
-const EIGENE = new Set([...KERN, ...MODELLE]);
+const VORRAT = [...KERN, ...MODELLE]; // lädt die Seite im Hintergrund vollständig
+const EIGENE = new Set([...VORRAT, ...PLAN.stimme.map(voll)]); // die Aufnahmen kommen dazu, sobald man sie hört
 const speicherFuer = (url) => (url === BASIS ? SEITE : INHALT);
 const laufend = new Map(); // Adresse → Versprechen: Hintergrund und App laden dieselbe Datei nicht doppelt
 
@@ -128,8 +166,8 @@ async function uebernimm(bau) {
 /** Gehört dieser Service Worker zum Bau der Seite, und was fehlt noch im Speicher? */
 async function stand(bau) {
   if (bau !== PLAN.bau) return { passt: false, fehlend: [] };
-  const da = await Promise.all([...EIGENE].map((url) => ausSpeicher(speicherFuer(url), url)));
-  return { passt: true, fehlend: [...EIGENE].filter((_, i) => !da[i]) };
+  const da = await Promise.all(VORRAT.map((url) => ausSpeicher(speicherFuer(url), url)));
+  return { passt: true, fehlend: VORRAT.filter((_, i) => !da[i]) };
 }
 
 self.addEventListener("fetch", (ereignis) => {
@@ -139,7 +177,7 @@ self.addEventListener("fetch", (ereignis) => {
   const ohneFrage = url.origin + url.pathname;
   if (anfrage.mode === "navigate") {
     if (ohneFrage === BASIS || ohneFrage === `${BASIS}index.html`) return ereignis.respondWith(seite(anfrage));
-  } else if (url.href.startsWith(`${BASIS}models/`) && /^[0-9a-f]{16}$/.test(url.searchParams.get("v") ?? "")) {
+  } else if (["models/", "stimme/"].some((ordner) => url.href.startsWith(BASIS + ordner)) && /^[0-9a-f]{16}$/.test(url.searchParams.get("v") ?? "")) {
     return ereignis.respondWith(modell(anfrage, ereignis));
   } else if (DREI.has(url.href)) {
     return ereignis.respondWith(ausSpeicher(INHALT, url.href).then((da) => da ?? fetch(anfrage)));
