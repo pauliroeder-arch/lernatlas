@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "7de29b2e8027d077",
- "seite": "970725f95654a37afe71da2b32a7d40c1a73e372266614ce3ab2b4cf3211a91a",
+ "bau": "7a3c7d8123ca49f6",
+ "seite": "93c9b66783549f72a8fa28ec172e776f739d5893097521a51b067016b8298395",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
@@ -25,7 +25,8 @@ const PLAN = {
   "models/gefaesse.glb?v=8103a63bdc5cdea9",
   "models/weiblich.glb?v=405de05f7d4d89ca",
   "models/koerperform.glb?v=b2a6b2ad532498d6",
-  "models/faszien.glb?v=919eed1973bd59ad"
+  "models/faszien.glb?v=919eed1973bd59ad",
+  "models/lymphknoten.glb?v=851e235640485728"
  ],
  "stimme": [
   "stimme/01.mp3?v=811e902f3f95137e",
@@ -38,15 +39,15 @@ const PLAN = {
   "stimme/08.mp3?v=4100a843fc0f5963",
   "stimme/09.mp3?v=99c3b1c33001219c",
   "stimme/10.mp3?v=40b898caaef122f3",
-  "stimme/11.mp3?v=eda01efd453239c6",
-  "stimme/12.mp3?v=45f88e3e57f26621",
-  "stimme/13.mp3?v=37c99cdc4daa6be5",
+  "stimme/11.mp3?v=93e5c428f56586f3",
+  "stimme/12.mp3?v=543abc67bba524c0",
+  "stimme/13.mp3?v=074841a3f4eb011b",
   "stimme/14.mp3?v=b249cd6087522f59",
-  "stimme/15.mp3?v=36b0b1a7e5b4d4bb",
-  "stimme/16.mp3?v=80c93e118d71729b",
-  "stimme/17.mp3?v=e2f677be49b4e3c3",
-  "stimme/18.mp3?v=6cb45a3700d445b5",
-  "stimme/19.mp3?v=3101a95e69d02b6c",
+  "stimme/15.mp3?v=bf1299f8997d6e7d",
+  "stimme/16.mp3?v=d7d870b257cce3c7",
+  "stimme/17.mp3?v=814a8c28788a1f5d",
+  "stimme/18.mp3?v=bc9af050871b9489",
+  "stimme/19.mp3?v=e337fe906e7336ab",
   "stimme/20.mp3?v=c95bdb61f8ea94cc",
   "stimme/21.mp3?v=d6a24f697affea5b",
   "stimme/22.mp3?v=950c901a1449b78d",
