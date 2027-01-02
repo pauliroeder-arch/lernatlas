@@ -1,6 +1,6 @@
 const PLAN = {
- "bau": "c5b294c34b85c041",
- "seite": "7388e3d67f2b4a3ccde8ff94ce224986c5a7ec696b71c2ce75204246c9b4b877",
+ "bau": "8b685df92d849d9d",
+ "seite": "1b75aed6100630110ea9541f446b2f8f4c14ee05b9645233dbff3bb83399a331",
  "drei": {
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
   "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
